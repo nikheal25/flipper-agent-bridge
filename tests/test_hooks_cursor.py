@@ -159,6 +159,41 @@ def test_subagent_events_go_to_the_subagent_op(monkeypatch, capsys):
     calls, out, _ = run(monkeypatch, capsys, p, result={"queued": True})
     ((op, _, params),) = calls
     assert op == "subagent" and params["event"] == "stop" and params["result"] == "found it"
+    # no summary (what Cursor sends for most subagents): the short description is the result
+    p = ev("subagentStop", subagent_id="s1", subagent_type="explore", description="Explore the auth flow")
+    calls, _, _ = run(monkeypatch, capsys, p, result={"queued": True})
+    assert calls[0][2]["result"] == "Explore the auth flow"
+
+
+PARENT = "6a948c24-0000-4000-8000-000000000001"
+CHILD = "3c04dbed-0000-4000-8000-000000000002"
+
+
+def test_a_subagents_own_events_never_open_a_row_of_their_own(monkeypatch, capsys):
+    """Cursor gives a subagent its own conversation id and names its parent in `parent_agent_id`.
+    Its tool calls must not make a second row: they are dropped, and nothing is printed."""
+    for name in ("postToolUse", "postToolUseFailure", "stop", "sessionEnd"):
+        p = ev(name, conversation_id=CHILD, parent_agent_id=PARENT, tool_name="Shell", tool_input={})
+        calls, out, err = run(monkeypatch, capsys, p, result={"queued": True})
+        assert calls == [] and out == "" and err == "", name
+    p = ev("beforeSubmitPrompt", conversation_id=CHILD, parent_agent_id=PARENT, prompt="go")
+    calls, out, _ = run(monkeypatch, capsys, p, result={"queued": True})
+    assert calls == [] and json.loads(out) == CONTINUE, "an event that must answer still answers"
+
+
+def test_subagent_start_and_stop_go_to_the_parents_row(monkeypatch, capsys):
+    """As Cursor sends them: on start and stop `conversation_id` is the parent's and equals
+    `parent_agent_id`, so the row is the parent's. A nested one names its parent the same way."""
+    p = ev("subagentStart", conversation_id=PARENT, parent_agent_id=PARENT, subagent_id="0_tool_x")
+    calls, out, _ = run(monkeypatch, capsys, p, result={"queued": True})
+    assert calls[0][2]["sid"] == "cursor:6a948c24" and json.loads(out) == ALLOW
+    p = ev("subagentStop", conversation_id=PARENT, parent_agent_id=PARENT, subagent_id="0_tool_x")
+    calls, _, _ = run(monkeypatch, capsys, p, result={"queued": True})
+    assert calls[0][2]["sid"] == "cursor:6a948c24" and calls[0][2]["agent_id"] == "0_tool_x"
+    p = ev("subagentStart", conversation_id=CHILD, parent_agent_id=PARENT, subagent_id="1_tool_y")
+    calls, _, _ = run(monkeypatch, capsys, p, result={"queued": True})
+    assert calls[0][2]["sid"] == "cursor:6a948c24"
+    assert hc.parent_of({"conversation_id": PARENT}) == "" and hc.parent_of({"parent_agent_id": 7}) == ""
 
 
 def test_pre_compact_updates_the_context_stat(monkeypatch, capsys):

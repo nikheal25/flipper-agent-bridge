@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from bridge import client
-from bridge.hooks_pi import _load, _save  # JSON settings: {} when empty, refuse when broken, atomic
+from bridge.hooks_pi import _load, _save
 
 AGENT = "cursor"
 MARK = "bridge.hooks_cursor"  # module path; also how we recognise our own entries in hooks.json
@@ -91,9 +91,6 @@ STOP_TEXT = {
 }
 
 
-# ---- the hook ---------------------------------------------------------------------------------
-
-
 def one_line(v: Any, limit: int = 200) -> str:
     """Flatten a value for the 128x64 screen: one line, whitespace folded, at most `limit` chars."""
     if v is None:
@@ -119,10 +116,20 @@ def project_of(data: dict) -> str:
     return os.path.basename(root_of(data).rstrip("/")) or "home"
 
 
+def parent_of(data: dict) -> str:
+    """The parent conversation's id when the event fires inside a subagent, else "". Cursor gives a
+    subagent its own `conversation_id` and names the conversation that started it in
+    `parent_agent_id`; on the parent's own events the two are the same, or the key is missing."""
+    parent = data.get("parent_agent_id")
+    if isinstance(parent, str) and parent.strip() and parent != data.get("conversation_id"):
+        return parent.strip()
+    return ""
+
+
 def sid_of(data: dict, project: str) -> str:
     """Row key: the Cursor conversation (`cursor:1a2b3c4d`), so one conversation keeps one row
     whatever folder it works in; `cursor:<project>` when the payload has no conversation id."""
-    cid = data.get("conversation_id")
+    cid = parent_of(data) or data.get("conversation_id")  # a subagent's event belongs to its parent's row
     if isinstance(cid, str) and cid.strip():
         return f"{AGENT}:{cid.strip()[:8]}"
     return f"{AGENT}:{project[:24]}"
@@ -197,6 +204,10 @@ def handle(event: str, data: dict) -> dict | None:
     """
     if event in RETIRED:
         return RETIRED[event]
+    if parent_of(data) and event not in ("subagentStart", "subagentStop"):
+        # fired inside a subagent (its tool calls, mostly): the row is about the main conversation
+        # only, and the subagent is on the Subs tab from subagentStart until subagentStop
+        return FALLBACK.get(event)
     project = project_of(data)
     common = {"sid": sid_of(data, project), "agent": AGENT, "project": project, "cwd": root_of(data)}
 
@@ -250,7 +261,8 @@ def handle(event: str, data: dict) -> dict | None:
         return None
     if event in ("subagentStart", "subagentStop"):
         stop = event == "subagentStop"
-        summary = one_line(data.get("summary"), 200) if stop else ""
+        # Cursor often sends no summary; the short description then says what the subagent was for
+        summary = one_line(data.get("summary") or data.get("description"), 200) if stop else ""
         client.call(
             "subagent",
             wait=NOTIFY_WAIT,
@@ -348,9 +360,6 @@ def main(argv: list[str] | None = None) -> None:
     if out is not None:
         print(json.dumps(out))
     sys.exit(0)
-
-
-# ---- ~/.cursor/hooks.json ------------------------------------------------------------------------
 
 
 def entries() -> dict[str, list[dict]]:
