@@ -13,7 +13,7 @@ def test_defaults_are_the_table():
     assert config.defaults() == {
         "idle_disconnect_s": 900,
         "session_ttl_s": 21600,
-        "permission_wait_s": 30,
+        "permission_wait_s": 600,  # the buttons stay on the Flipper while the terminal prompt waits
         "night_mode": 0,
         "night_start_h": 22,
         "night_end_h": 6,
@@ -40,9 +40,9 @@ def test_bad_values_fall_back_to_the_default_with_a_warning(caplog):
         out = config.load(bad)
     assert out == config.defaults()
     assert caplog.text.count("ignored") == 3
-    assert config.clamp("permission_wait_s", 10**9) == 30
-    assert config.clamp("permission_wait_s", 1.5) == 30
-    assert config.clamp("permission_wait_s", None) == 30
+    assert config.clamp("permission_wait_s", 10**9) == 600
+    assert config.clamp("permission_wait_s", 1.5) == 600
+    assert config.clamp("permission_wait_s", None) == 600
     assert config.clamp("permission_wait_s", 45) == 45
 
 

@@ -39,7 +39,7 @@ SETTINGS: dict[str, Setting] = {
         6 * 3600, 5 * 60, 7 * 24 * 3600, "seconds a session row stays on the Flipper without an update"
     ),
     "permission_wait_s": Setting(
-        30,
+        600,  # as long as the range allows: the buttons stay while the terminal prompt waits
         0,
         600,
         "seconds a permission question shows on the Flipper as Allow / Deny, while the computer shows "
