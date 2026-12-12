@@ -1,6 +1,6 @@
 [project]
 name = "flipper-agent-bridge"
-version = "1.0.10"
+version = "1.0.11"
 description = "See your AI coding agents on a Flipper Zero and answer them with its buttons: hooks for Claude Code, Cursor and pi, and an MCP server"
 readme = "README.md"
 license = {text = "MIT"}

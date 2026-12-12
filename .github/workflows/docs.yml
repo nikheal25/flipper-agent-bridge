@@ -6,6 +6,7 @@ on:
     paths:
       - "website/**"
       - ".github/workflows/docs.yml"
+      - "pyproject.toml"
   workflow_dispatch:
 
 permissions:

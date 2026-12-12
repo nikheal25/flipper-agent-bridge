@@ -6,9 +6,7 @@ description: What actually runs when a hook fires, a permission waits, a queued 
 
 # How a turn runs
 
-A hook is a short process. It is not the daemon, and it does not open Bluetooth. Claude Code or Cursor starts it, writes one JSON object to its stdin, reads whatever it prints, and then the process exits.
-
-The daemon is the process that already holds the Flipper.
+A hook is a short process. The agent starts it, writes one JSON object to its stdin, reads what it prints, and the process exits. It never opens Bluetooth: the daemon already holds the Flipper.
 
 ```mermaid
 sequenceDiagram
@@ -27,202 +25,84 @@ sequenceDiagram
   Hook-->>Agent: stdout, then exit 0
 ```
 
-Three agent adapters use this socket: `python -P -m bridge.cli hook` (Claude Code), `python -P -m bridge.hooks_cursor` (Cursor), and the pi extension, which runs inside pi and writes to the socket itself. An HTTP MCP client does not. HTTP MCP calls `BridgeDevice` inside the daemon.
-
-That split is [MCP server](../architecture/mcp.md). Event tables are on [Claude Code](claude-code.md) and [Cursor](cursor.md).
+Three adapters use the socket: `python -P -m bridge.cli hook` (Claude Code), `python -P -m bridge.hooks_cursor` (Cursor), and the pi extension, which writes to the socket from inside pi. An HTTP MCP client does not: the daemon calls `BridgeDevice` itself ([MCP server](../architecture/mcp.md)). Event tables: [Agent hooks](../architecture/agent-hooks.md).
 
 ## The hook process
 
-Claude Code's installed command is the Python interpreter, not the `flipper-bridge` launcher:
+`-P` keeps the working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package. From a clone the command gets `PYTHONPATH=<clone>`, because the hook runs in the agent's directory and macOS can hide the venv's `.pth` files.
 
-```
-"<python>" -P -m bridge.cli hook
-```
-
-Cursor's is the same idea with `-P -m bridge.hooks_cursor <event>`, and the status line is `-P -m bridge.cli statusline`. `-P` keeps the working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package.
-
-With a `uv tool` install, `<python>` is the interpreter of the tool's environment, which has `bridge` installed. From a clone the command is prefixed with `PYTHONPATH=<clone>`.
-
-The prefix is needed because the hook's working directory is the agent's directory, not the clone. On macOS, Python 3.12 also skips hidden `.pth` files, and the venv's `.pth` files can be hidden. The prefix covers both.
-
-`cmd_hook` (`bridge/cli.py`) reads stdin with `json.load`; bad JSON becomes `{}`. It never raises out of the process: the `except` prints one line to stderr and the process exits 0, so a dead Flipper does not fail the agent's turn. Cursor's `main` does the same, and on an exception it prints that event's `FALLBACK` JSON first.
-
-It never exits 2, which Cursor reads as deny.
-
-If the payload contains `cursor_version`, or `CURSOR_VERSION` is set, `cmd_hook` exits immediately and sends nothing. Cursor also runs commands from `~/.claude/settings.json`.
+The hook never fails the agent. Bad JSON becomes `{}`. Any error prints one line to stderr and exits 0 (Cursor's hook prints that event's fallback first). It never exits 2, which Cursor reads as deny. A payload with `cursor_version`, or `CURSOR_VERSION` set, is ignored by the Claude hook, because Cursor also runs `~/.claude/settings.json` commands.
 
 ## Finding the daemon
 
-`client.call` opens `~/.config/flipper-agent-bridge/bridge.sock` (`FZ_HOME` moves it) and writes one line, `{"op": "...", ...}`. It waits for one reply line. If the socket is missing, `spawn_daemon` starts `python -m bridge.daemon` in its own session, unless `~/Library/LaunchAgents/com.flipper-agent-bridge.daemon.plist` exists.
+The client writes one line to `~/.config/flipper-agent-bridge/bridge.sock` and waits for one reply line. If the socket is missing it starts `python -m bridge.daemon`, unless the login service plist exists. With the plist, launchd owns the daemon and the client waits up to 20 seconds. The first call of a daemon's life also waits for Bluetooth.
 
-With that plist, launchd owns the daemon and the client only waits, up to 20 seconds.
+## Fire-and-forget and waiting calls
 
-The first call of a daemon's life spends that wait on Bluetooth as well. Later calls are a socket round trip.
+Most hook updates pass `fire` and `quiet`. The daemon updates its memory, schedules the Bluetooth push in the background and answers `{"queued": true}` at once. A failed push is logged after the hook exited.
 
-## Fire-and-forget, and the calls that wait
+`quiet` changes the row without moving the screen. The device may still blink, because the message carries `ev` (`tool`, `task`, `session`) and that event's alert level applies.
 
-Most hook updates pass `fire: true` and `quiet: true`.
+These calls wait for the daemon:
 
-`quiet` becomes `quiet=1` on the Flipper. The row changes. The screen stays where it is.
-
-The device may still blink, because the message also carries `ev` (`tool`, `task`, `session`, …) and the alert level for that event still applies. These three events are off by default. Set Tool call to light for a cyan blink, at most once a second.
-
-`fire` is only on the daemon. `Daemon.dispatch` does the in-memory work first (including the activity feed), schedules `BridgeDevice.notify` as a background task, and answers `{"queued": true}`.
-
-- The hook does not wait for Bluetooth.
-- A failed push is logged after the hook has already exited 0.
-- The session row in `BridgeDevice.sessions` is written when the background call runs.
-
-These calls do not use `fire`. The hook process stays alive until the daemon answers:
-
-| Call | Who | Why it waits |
+| Call | Who | Why |
 |---|---|---|
-| `ask` | Claude `PermissionRequest` | The button is the result the agent is waiting for. |
-| `outbox_pop` | both Stop hooks | The hook must know whether to continue the agent with your line. |
-| `remove` | `SessionEnd` / `sessionEnd` | The row has to be gone before the process exits. The call still returns if the Flipper is unreachable. The daemon forgets the session anyway. |
+| `ask` | Claude `PermissionRequest` | The button press is the result. |
+| `outbox_pop` | Both Stop hooks | The hook must know whether to continue the agent. |
+| `remove` | `SessionEnd` / `sessionEnd` | The row must be gone first. It returns even when the Flipper is unreachable. |
 
-`Daemon.handle` treats `ask` specially. `_dispatch_until_gone` waits on the work and on the socket at the same time. If the hook process exits, the socket closes, the ask is cancelled, and the question leaves the Flipper.
-
-The log line is `asker gone`.
+For `ask`, the daemon watches the socket. If the hook process exits, the question is cancelled and leaves the Flipper (log: `asker gone`).
 
 ## One tool call
 
-Claude is about to run a tool. It starts the `PreToolUse` hook with the tool name and `tool_input`.
+`PreToolUse` sends the tool name and `tool_input`. The title is the tool name, cut to 40 characters (`mcp__server__name` shows as `name`). The detail is one line of at most 80 characters from the first field present: `description`, `command` (a leading `cd <dir> &&` removed), the file name, `pattern`, `url`, `query`, `prompt`.
 
-`describe_tool` builds two strings. The title is `tool_label`: the name the agent sent, cut to 40 characters. An MCP tool `mcp__server__name` is shown as `name`.
+The hook sends a quiet, fire-and-forget `notify` with `state=running`, `activity=true` and `ev=tool`. The daemon keeps the last 4 details per session and sends them oldest first, each starting `> `. A later notify without `activity` clears them. HTTP `flipper_notify` never touches them.
 
-The detail is one line, at most 80 characters, from the first of these that the call has: `description`, the command with one leading `cd <dir> &&` or `;` removed (`plain_command`), the file name, `pattern`, then `url` or `query` or `prompt`.
-
-The hook calls:
-
-```
-notify  title, body=detail, state=running, quiet, fire, activity=true, ev=tool, sid, agent, project
-```
-
-plus the stats keys when the transcript has them.
-
-`activity: true` is handled in `Daemon._activity_body` before `BridgeDevice.notify`. The daemon keeps a deque of the last 4 details for that `sid` (`ACTIVITY_KEEP`), each cut to 80 characters. The body it sends is those lines oldest first, newest last, each prefixed with `> `.
-
-A later notify without `activity` deletes that deque and sends its own body. HTTP `flipper_notify` never sets `activity` and never touches this deque. It calls `BridgeDevice.notify` directly.
-
-On the Flipper the home row's right side becomes the tool name. Feed shows the four lines.
-
-Cursor's `postToolUse` does the same quiet notify after the tool has run, prints nothing and exits. So a Cursor tool call shows when it has finished, not while it runs.
+Cursor's `postToolUse` does the same after the tool has run.
 
 ## One permission
 
-### Claude Code
+Claude Code's `PermissionRequest` runs `bridge.cli hook --timeout <permission_wait_s>` (default 600, 0 to 600). The hook timeout is that wait plus 30 seconds. With `0` the hook sends one `notify` (state idle, "Needs you") and exits, so the terminal asks.
 
-`PermissionRequest` is installed as `bridge.cli hook --timeout <permission_wait_s>`. The default wait is 600 seconds, 10 minutes (`permission_wait_s` in `config.json`, 0 to 600, or `flipper-bridge hooks install --permission-wait`). With the default, the buttons stay on the Flipper until you answer, in the terminal or on the Flipper. Claude's own hook timeout is that wait plus 30 seconds, so Claude does not kill the process while the Flipper is still waiting.
+Otherwise the hook calls `ask` with the title `Allow <tool>?`, the body from `command`, `file_path` or `description`, and the options Allow and Deny. The daemon remembers the row, shows the question (magenta, double blink, double buzz, backlight) and waits.
 
-Cursor hooks do not use it. Run `flipper-bridge setup` again after changing it.
-
-`0` does not call `ask`. The hook sends one `notify` with the question title and body, state idle, and exits. The row becomes Needs you, and Claude's own prompt answers.
-
-A request whose detail is over 48 KiB takes the same path.
-
-The hook calls `ask` with title `Allow <tool>?`, body from `command`, `file_path`, or `description` (else the whole input as JSON, not cut), and options Allow and Deny. No `fire`. No `quiet`.
-
-The process blocks in `client.call`.
-
-`BridgeDevice.ask` remembers the row as it was, pushes `state=ask` with `opts` and an `id`, and waits on a future. The Flipper shows the question, magenta, double blink, double buzz, backlight on, at the Question level (default all).
-
-The endings:
-
-| Ending | What the daemon does | What the hook prints |
+| Ending | Row | Hook prints |
 |---|---|---|
-| OK on Allow (`index` 0) | Row becomes "Answered" with that label. Held notifies for this `sid` are dropped. | `hookSpecificOutput` with `behavior: allow` |
-| OK on Deny (`index` 1) | Same, label Deny. | `behavior: deny`, message "Denied from the Flipper" |
-| Back (`index` -1) | Row becomes "Dismissed", body "Back pressed". Held notifies are dropped. | nothing |
-| The wait ends | The question comes off the screen. The previous row is restored, quietly, or the last notify that arrived during the question is shown. | nothing |
+| OK on Allow | "Answered" | `behavior: allow` |
+| OK on Deny | "Answered" | `behavior: deny`, "Denied from the Flipper" |
+| Back | "Dismissed" | nothing |
+| The wait ends | The previous row returns | nothing |
 
-On Back and timeout the hook prints nothing and Claude uses its own prompt.
+On Back or timeout Claude uses its own prompt. While the question is open, a `notify` for the same row is held. A button answer drops it; a timeout shows it. If the hook dies, the daemon restores the row and drops the held message.
 
-While the question is open, `BridgeDevice.notify` for that same `sid` does not push. It stores one held message (`_after_ask`) and returns `shown: false, deferred: true`. A button answer, Back included, drops it.
+Cursor puts no permission question on the Flipper: it asks on the computer.
 
-A timeout shows it, if there is one.
+## A turn ends
 
-If the hook process dies first, `_dispatch_until_gone` cancels the future. `ask` logs `asker gone`, restores the previous row, and does not show the held message.
+You confirmed a Queue line, and the app sent `op=send`. The daemon appends it to that session's outbox (newest 8) and shows `< text (queued)`. Nothing is typed into the terminal; hooks cannot start a turn. pi can: it polls the outbox every 2 seconds ([pi](../architecture/agent-hooks.md#pi)).
 
-### Cursor
+When the turn ends, the Stop hook calls `outbox_pop`.
 
-The Cursor hooks put no permission question on the Flipper. Cursor asks on the computer, as it does without the bridge. `beforeShellExecution` and `beforeMCPExecution` are not installed.
+- **A line waits.** Claude Code prints `{"decision": "block", "reason": "<line>"}`, which continues the agent with that text, and sends a quiet "Message" update (`ev=task`) instead of Done. Cursor prints `{"followup_message": "<line>"}`.
+- **The outbox is empty.** Claude sends `state=done` with the answer (`last_assistant_message`, else the transcript's last assistant text, else "Turn finished. Waiting for you."). Markdown is stripped, blank lines dropped, and the text cut to 600 characters. Done is not quiet: the badge changes, the alert plays, and the session may open (Open alerts decides).
 
-`postToolUse` shows each shell and MCP call on the row and in the Feed once it has run, and prints nothing. The bridge does not use `preToolUse`.
+Cursor's `stop` payload has no answer text. `afterAgentResponse` saves it to `~/.config/flipper-agent-bridge/cursor-replies/<conversation>.txt`, and `stop` uses it as the Done body. `sessionEnd` deletes it.
 
-An older `hooks.json` that still runs the two shell and MCP events gets `{"permission": "ask"}` at once, with no call to the daemon. One that still runs `preToolUse` gets `{"permission": "allow"}`.
+When `Stop` says no subagent or teammate is in `background_tasks`, the daemon clears the session's running subagents. `SessionEnd` removes the row, feed, outbox and both subagent lists.
 
-## One turn ending, and a line you queued
+## Stats and the status line
 
-You confirmed a line on the Queue tab. The app sent `op=send`. `Daemon._queue_message` appended it to that `sid`'s outbox (newest 8) and pushed a quiet feed line: `< text (queued)` while the agent works, `< text (queued for its next turn)` while it is idle, or `< text (sending)` for a pi session.
+On `UserPromptSubmit`, `PreToolUse`, `Stop` and `Notification` the Claude hook attaches transcript stats (`meta`, `ctx_pct`, `model`, `tok`, `turns`, `cwd`), read from the last 1 MB of the transcript. Missing data leaves the device's previous value. The keys are in [Claude Code](../architecture/agent-hooks.md#stats).
 
-The agent is still in its turn. Nothing is typed into the terminal. Hooks cannot start a turn.
-
-The pi extension can: it polls the outbox every 2 seconds and hands the line to pi at once. See [pi](pi.md).
-
-When the turn ends, the Stop hook calls `outbox_pop` and gets the oldest line.
-
-Claude Code then prints:
-
-```json
-{"decision": "block", "reason": "<the line>"}
-```
-
-and sends a quiet running notify titled "Message", body `> <the line>`, `ev=task`, `activity: true`. It does not send Done. Claude treats `decision: block` as "continue, and this text is the next instruction."
-
-Cursor prints `{"followup_message": "<the line>"}` and a quiet "Message" update, `ev=task`, without `activity`. Cursor's `stop` payload has no answer text. `afterAgentResponse` wrote the text to `~/.config/flipper-agent-bridge/cursor-replies/<conversation>.txt`.
-
-`stop` reads that file and uses it as the Done body when the outbox is empty. `sessionEnd` deletes the file.
-
-If the outbox is empty, Claude's Stop sends `state=done`, title Done, body from `stop_body`: `last_assistant_message` if it has text, else the last assistant text in the transcript (last 256 KB), else "Turn finished. Waiting for you." `tidy_reply` drops code blocks, bold, code marks, table pipes, and heading or quote markers, keeps line breaks, drops blank lines, and cuts to 600 characters.
-
-The notify is not quiet: the row gets the check badge, the Done alert plays, and the Flipper may open the session's Feed (the Open alerts setting decides; by default only from the home list).
-
-`_stop_keys` sets `subagents_idle` only when `background_tasks` is a list and none of its entries have type `subagent` or `teammate`. A Stop payload with no `background_tasks` key leaves the running list alone. When the flag is set, the daemon clears that session's running subagents on this notify.
-
-`SessionEnd` / `sessionEnd` is `remove`. The daemon drops the row, the feed, the outbox, and both subagent lists, and sends `op=remove`.
-
-## Stats, which are not the status line
-
-On `UserPromptSubmit`, `PreToolUse`, `Stop`, and `Notification`, the Claude hook also attaches transcript stats from `_hook_meta` / `session_stats`. It reads the last 1 MB of the JSONL for the token counts, and on Stop it may scan the whole file for the turn count (not if the file is over 64 MB).
-
-| Key | Where it is computed |
-|---|---|
-| `meta` | Input + cache read + cache creation of the last assistant message, short form such as `719k`. |
-| `ctx_pct` | That size against 200k, or 1M when the model id contains `1m` or the count is already above 200k. Other model families send no percentage. |
-| `model` | `opus 4.1` style, at most 12 characters, Claude ids only. |
-| `tok` | Output tokens since the last prompt, only when the whole turn sits in the 1 MB tail. |
-| `turns` | Stop only. User prompts. Tool results, slash commands, and subagent sidechains do not count. |
-| `cwd` | Every hook call. The payload's `cwd`, or the process directory when the payload has none. A restarted daemon relearns the folder at the next event. |
-
-Missing data means the key is omitted. The Flipper keeps the previous value.
-
-The status line is a different command, `python -P -m bridge.cli statusline`, run by Claude. It is not a hook. `cmd_statusline` reads the status JSON, sends a `stats` op with `fire: true` for plan windows, reset text, cost, context percent, and model, then prints the line Claude shows in the terminal.
-
-`Daemon.dispatch` for `stats` updates a session the daemon already knows. It does not create a row. Unchanged values are not sent.
-
-Values that arrive during a question wait. A daemon error goes to stderr and the process still exits 0, so Claude's status line keeps drawing.
-
-Cursor has no transcript reader. Every Cursor call sends `model` from the payload. `preCompact` can send `ctx_pct` from `context_usage_percent`.
-
-Cursor sends no plan usage and no cost.
+The status line is a different command, `python -P -m bridge.cli statusline`. It sends a fire-and-forget `stats` op for plan windows, reset text, cost, context percent and model. It updates a session the daemon knows and never creates a row. Cursor has no transcript reader and sends no plan or cost.
 
 ## Subagents
 
-`SubagentStart` / `subagentStart` is the `subagent` op, `event: start`, with `agent_id` and a short name. The daemon's `running_subagents[sid]` maps id to name and time. The push carries `subs` (first 4 names) and `subn` (the count).
+`SubagentStart` sends a `subagent` op with an id and name. The daemon keeps running subagents per session and pushes the first 4 names and the count. The tab reads `Subs(N)`. `SubagentStop` removes the id and pushes the final text onto Finished (newest first, 3 kept, 120 characters). Entries older than an hour drop. A session in `ask` is updated in the daemon only, so the open question keeps its options.
 
-State, title, and body on the device stay. The tab label becomes `Subs(N)` while N is non-zero.
+Hook events with `agent_id` are ignored unless they are `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUseFailure`, `PermissionRequest` or `Notification`. A subagent's permission request still asks on the Flipper. Its `PreToolUse` refreshes Subs and adds no feed line.
 
-`SubagentStop` removes that id. A non-empty final text is pushed onto `finished_subagents`, newest first, three kept, as `subdone`. Claude's text is `last_assistant_message`, tidied, first 120 characters.
+## HTTP MCP is a different door
 
-Cursor's is `summary`.
-
-Entries older than an hour drop on the next request that touches the list. `remove` forgets both maps. A session in `ask` is updated in the daemon only, so the open question keeps its options.
-
-A hook event with `agent_id` set is ignored unless it is in `SUBAGENT_EVENTS`: `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUseFailure`, `PermissionRequest`, `Notification`. A subagent's permission request still asks you, on the Flipper. Its `PostToolUseFailure` still joins the main feed.
-
-Its `PreToolUse` refreshes the Subs list and does not add a feed line.
-
-## What this path never does
-
-A notify from HTTP MCP is a different door. It can change the same row, if `agent` and `project` match, but it does not pass `sid`, `quiet`, `ev`, or `activity`, so it will not build the feed, and it is a loud message that may open the screen.
+A `flipper_notify` over HTTP can change the same row when `agent` and `project` match, but it sends no `sid`, `quiet`, `ev` or `activity`. It builds no feed and may open the screen.

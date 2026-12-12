@@ -2,9 +2,9 @@
 
 > Flipper Agent Bridge (MIT licence) shows AI coding agent sessions on a Flipper Zero over Bluetooth LE. A Python daemon on the computer holds one Bluetooth link to the Flipper and shows each agent session as a row on its 128x64 screen. Agents update their row, ask questions that the owner answers with the Flipper buttons, and receive short saved lines from the device. Claude Code and Cursor connect through hooks, pi through an extension, and any MCP client through the MCP server at http://127.0.0.1:8420/mcp (or over stdio). The Flipper runs official firmware 1.5.x and one app from the SD card. macOS is tested; Linux and Windows are untested.
 
-Source: https://github.com/nikheal25/flipper-agent-bridge. The same documentation is in the repository as plain Markdown in `docs/`; `docs/running.md` is the step-by-step set-up. The command is `flipper-bridge`.
+Source: https://github.com/nikheal25/flipper-agent-bridge. The documentation source is in the repository under `website/docs/`. The command is `flipper-bridge`.
 
-To set it up, run these commands in order. Each one has its expected output on the Getting started page. Do not change any code.
+To set it up, run these commands in order. Each one has its expected output on the Install page. Do not change any code.
 
 1. `git clone https://github.com/nikheal25/flipper-agent-bridge.git`, then `uv tool install .` in that folder: installs the `flipper-bridge` command. The Flipper app is inside the package. You can delete the clone afterwards.
 2. `flipper-bridge setup`: installs the Claude Code hooks and status line, the Cursor hooks (when `~/.cursor` exists), the pi extension (when pi is installed), the daemon login service, the app on the Flipper, and the MCP registration with Claude Code. Safe to run again; run it again after every update.
@@ -15,27 +15,26 @@ Other commands an owner asks for: `flipper-bridge disconnect` closes the app on 
 
 ## Start here
 
-- [Introduction](https://nikheal25.github.io/flipper-agent-bridge/docs/intro): what it is, what you need, and its limits.
-- [Getting started](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/getting-started): install, set up, and see the first row, with the expected output of every step.
-- [Troubleshooting](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/troubleshooting): what to do when scan, the daemon, the hooks, or the Flipper misbehave.
-- [FAQ](https://nikheal25.github.io/flipper-agent-bridge/docs/faq): short answers about Bluetooth, USB, several agents, privacy, and delays.
+- [Introduction](https://nikheal25.github.io/flipper-agent-bridge/docs/intro): what it is, what you can do, and what you need.
+- [Install](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/getting-started): install, set up, and see the first row.
+- [Use it](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/the-screen): the home list, the session tabs, answering questions, sending a saved line, and where Claude Code, Cursor and pi differ.
+- [How it works](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/how-it-works): the parts, how a question reaches the Flipper, and when the link is up.
+- [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings): alerts on the Flipper, and host settings in config.json.
+- [Help](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/troubleshooting): common problems, short answers, and uninstall.
 
-## Use it
+## Extras
 
-- [The screen](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/the-screen): the home list, the session tabs (Feed, Stats, Subs, Queue, Files, Diff, Info), badges, and buttons.
-- [Questions and the queue](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/questions-and-queue): ask from the computer, answer on the Flipper, and queue a saved line for the agent.
-- [Files and Diff](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/files-and-diff): read the session folder and its git diff on the Flipper; nothing is written.
-- [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings): device settings on the SD card, and host settings in config.json.
 - [Launch and schedule](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/launch-and-schedule): start a new agent session from a named template, by hand, from the Flipper, over MCP, or on a schedule.
-- [Infrared](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/infrared): a lamp that shows agent state, and a remote that answers questions or starts a template. Off until set up.
-- [NFC](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/nfc): a tag that starts a template, and a badge that approves commands marked as risky. Off until set up.
-- [The daemon](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/daemon): status, logs, turning the link off and on, idle disconnect, and the macOS login service.
-- [MCP](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/mcp): connect Claude Code, Cursor, Codex, or any MCP client to the daemon.
+- [Infrared](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/infrared): a lamp that shows agent state, and a remote that answers questions or starts a template.
+- [NFC](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/nfc): a tag that starts a template, and a badge that approves commands marked as risky.
+- [MCP](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/mcp): connect any MCP client to the daemon.
+
+## For developers
+
 - [How a turn runs](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/how-a-turn-runs): what runs when a hook fires, a permission waits, a queued line is delivered, or an MCP tool is called.
-- [Claude Code](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/claude-code): the hooks, what each event shows, permissions, and the status line.
-- [Cursor](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/cursor): the Cursor hooks, so each agent conversation is a row.
-- [pi](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/pi): the pi extension, so each pi session is a row.
-- [Command line](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/cli): every `flipper-bridge` subcommand, and which ones go through the daemon.
+- [Agent hooks](https://nikheal25.github.io/flipper-agent-bridge/docs/architecture/agent-hooks): the events each adapter sends, and how to manage hooks by hand.
+- [The daemon](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/daemon): status, logs, the link, and the macOS login service.
+- [Command line](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/cli): every `flipper-bridge` subcommand.
 
 ## Reference
 

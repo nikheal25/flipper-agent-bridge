@@ -6,258 +6,119 @@ description: The key=value text the Flipper app understands.
 
 # Wire messages
 
-This is the text inside Bluetooth data exchange. For the socket that carries it, see [Daemon socket](daemon-socket.md). For running the project, see [Getting started](../usage/getting-started.md).
+The daemon and the app exchange UTF-8 text, one `key=value` per line, in Bluetooth data exchange. The socket that feeds it is in [Daemon socket](daemon-socket.md).
 
-Plain UTF-8, one `key=value` per line, ended with `\n`. Unknown keys are ignored. Order does not matter. When a key comes twice, the last line wins. Prefer under 512 bytes: that is about BLE time, not a hard limit. Storage writes are larger. A `show` with every key at its limit is more than 1,500 bytes, so the daemon omits a `subdone` the app already has.
+| Rule | Value |
+|---|---|
+| Line end | `\n` |
+| Line break inside a value | The two characters `\n` |
+| Unknown keys | Ignored |
+| Key order | Does not matter |
+| Repeated key | The last line wins |
+| Size | Aim for under 512 bytes. The limit is BLE time, not a hard cap. |
 
-The agent's answer is the `body` of a `state=done` message, at most 600 characters. There is no separate reply key. A line break inside `body` is the two characters `\n`. The app keeps the first 600 bytes as they arrive and then turns each `\n` into a line break, so each line break uses two of the 600.
+## Computer to app: `op=show` and `op=remove`
 
-## Computer to app
+| Key | Value | Limit and behaviour |
+|---|---|---|
+| `op` | `show` (default) or `remove` | `remove` deletes the session. An open question is dropped with no reply. |
+| `sid` | Session id | 40 characters. Missing: the app builds `agent:project`. |
+| `agent` | Name. The prefix picks the mark. | 12. Kept when omitted. A new row without one is `agent`. |
+| `project` | Bold name on the home row | 24. Kept when omitted. |
+| `state` | `idle`, `running`, `ask`, `done`, `failed` | With `opts`, always `ask`. Missing: `running`. Other values: `idle`. |
+| `title` | Bold title | 60. Replaced every message. |
+| `body` | Wrapped text | 600 bytes. Replaced every message. A `state=done` body is the agent's answer. |
+| `opts` | Options separated by `\|` | 1-4 options, 24 characters each. No `opts` on an `ask` shows one OK. The reply `index` is the place in the list as sent. |
+| `id` | Request id, echoed in the answer | 24 |
+| `badge` | `1`: only an NFC badge tap answers | Read only on a question |
+| `quiet` | `1` updates the row only | Ignored on a question. Without `ev`, signals nothing. |
+| `ev` | `tool`, `task`, `subagent`, `subagent_done`, `session` | Not stored. Replays omit it. |
+| `night` | `1` no sound, `0` sound | Sticky. Sent only when it changes. |
+
+Mark prefixes: `claude` starburst, `cursor` cube, `codex` or `openai` the Codex `>_`, `gemini` sparkle, `copilot` helmet, `windsurf` wave, `pi` the Greek letter (whole word: `pi-agent` matches, `pilot` does not), anything else a robot.
+
+## Sticky tab keys
+
+A later message that omits a sticky key leaves the value. A malformed value is dropped and logged as `key=?`.
 
 | Key | Value | Limit |
 |---|---|---|
-| `op` | `show` (default) or `remove` | |
-| `sid` | Session id. Opaque. | 40 characters. Missing: the app builds `agent:project`, with `agent` for a missing agent name. |
-| `agent` | Name. Picks the 10 px mark by prefix. | 12. Kept from the last message if omitted. A new row without one is `agent`. |
-| `project` | Bold name on the home row. The agent name when empty. | 24. Kept if omitted. |
-| `state` | `idle`, `running`, `ask`, `done`, `failed` | With `opts`, always `ask`. Missing: `running`. Any other value: `idle`. |
-| `title` | Bold title. | 60. Replaced every message: missing means empty. |
-| `body` | Wrapped text. | 600 bytes as sent. Replaced every message: missing means empty. |
-| `opts` | Options separated by `\|`. | 1–4 options, 24 characters each. More are dropped. `ask` with no `opts` shows a single OK. An empty option is not shown; the reply's `index` stays the option's place in the list as sent. |
-| `id` | Request id, echoed in the answer. | 24 |
-| `badge` | `1`: only a tap of the owner's NFC badge answers this question. See [NFC](#nfc). | Exactly `1`. Read only on a question. |
-| `quiet` | `1` updates the row only. Ignored on a question. | Without `ev`, a quiet message signals nothing. |
-| `ev` | `tool`, `task`, `subagent`, `subagent_done`, `session` | Optional. Not stored. A replay does not carry it. Unknown values are ignored. |
-| `night` | `1` = night mode is on: the app plays no sound (light and buzz unchanged). `0` = off. | Optional and sticky: the app keeps the last value, so the daemon sends it only when it changes. A fresh app start is `0`. |
-| `meta` | Context token count, for example `719k`. | 32 printable ASCII characters, no `\|` or newline. Sticky. `meta=` clears it. |
-| `ctx_pct` | Context window in use. | Integer 0–100. Digits only. Sticky. A bad value is dropped. |
-| `model` | Short model name. | 12 printable ASCII, no `\|`. Sticky. Empty is dropped. Other bytes become `?`. |
-| `turns` | Prompts so far. | 0–9999. Digits only. Sticky. |
-| `plan5h`, `plan7d` | Plan window used, percent. | 0–100. Digits only. Sticky. |
-| `reset5h`, `reset7d` | Time until that window resets, for example `2h13m`. | 8 printable ASCII. Sticky. Empty is dropped. |
-| `cost` | Session cost, for example `$1.23`. | 12 printable ASCII. Sticky. Empty is dropped. |
-| `tok` | Turn output tokens, for example `5.7k`. Shown as `↓5.7k` on the Feed title. | 8 printable ASCII, no `\|`. Sticky. Empty is dropped. |
-| `cwd` | Working directory. Info tab, Folder. | 96 printable ASCII. Sticky. Empty is dropped. |
-| `subs` | Running subagent names, separated by `\|`. | At most 4 names, 16 characters each. Spaces around a name are trimmed. `subs=` clears the list. |
-| `subn` | How many subagents run. Can exceed the 4 names. | 0–99. Digits only. |
-| `subdone` | Finished subagents, newest first: `<type>: <text>`, separated by `\|`. | At most 3 entries, 120 characters each after escaping. Only the daemon sends it. `subdone=` clears. |
-
-Sticky keys stay when a later message omits them. The daemon drops a malformed value instead of sending it. The app does the same and marks that key `?` in the device log.
-
-`op=show` creates the session or updates it. When all 8 slots are full, the app evicts the least recently updated session, never the one with an open question. Unless `quiet=1`, the app signals the event ([Alerts](alerts.md)). It may also open that session: the Open alerts setting decides ([Settings](../usage/settings.md#general)). A question always takes the screen. While Settings or Launch is open, only a question takes the screen.
-
-`op=remove` deletes the session. An open question is dropped with no reply.
-
-```
-op=show
-sid=claude:my-app
-agent=claude
-project=my-app
-state=ask
-title=Deploy to prod?
-body=main is green
-opts=Ship it|Hold|Rollback
-id=req_20e55c
-```
-
-```
-op=remove
-sid=claude:my-app
-```
-
-Agent marks, by prefix: `claude` starburst, `cursor` cube, `codex` or `openai` the Codex `>_`, `gemini` sparkle, `copilot` helmet, `windsurf` wave, `pi` the Greek letter pi, anything else a robot. The prefix is matched at the start of the name. `pi` counts only as a whole word: `pi` and `pi-agent` match, `pilot` does not.
+| `meta` | Context tokens, for example `719k` | 32 printable ASCII, no `\|`. `meta=` clears it. |
+| `ctx_pct` | Context window used | 0-100, digits only |
+| `model` | Short model name | 12 printable ASCII, no `\|`. Empty is dropped. |
+| `turns` | Prompts so far | 0-9999 |
+| `plan5h`, `plan7d` | Plan window used, percent | 0-100 |
+| `reset5h`, `reset7d` | Time until reset, for example `2h13m` | 8 printable ASCII. Empty is dropped. |
+| `cost` | Session cost, for example `$1.23` | 12 printable ASCII. Empty is dropped. |
+| `tok` | Turn output tokens, for example `5.7k` | 8 printable ASCII, no `\|`. Empty is dropped. |
+| `cwd` | Working directory (Info tab) | 96 printable ASCII. Empty is dropped. |
+| `subs` | Running subagent names, separated by `\|` | 4 names, 16 characters each. `subs=` clears. |
+| `subn` | Running subagent count | 0-99 |
+| `subdone` | Finished subagents, newest first, `<type>: <text>` separated by `\|` | 3 entries, 120 characters each. `subdone=` clears. The daemon omits it when the app has it. |
 
 ## App to computer
 
-### A button on a question
-
-```
-id=req_20e55c
-sid=claude:my-app
-index=2
-label=Rollback
-```
-
-`index` is 0-based. `-1` means Back, and `label` is empty. The app then sets the session to `running` with title "Answered" (body = the label) or "Dismissed" (body "Back pressed").
-
-### A queued message
-
-Sent when you confirm a Queue line. It is not a question answer. There is no `id`.
-
-```
-op=send
-sid=claude:my-app
-text=Run the tests and fix what fails
-```
-
-`text` is one line, at most 60 printable ASCII characters. The daemon puts it in that session's outbox. An unknown `sid` is ignored and logged.
-
-### Disconnect
-
-Sent when you confirm **Settings > General > Disconnect** (Cancel and OK). It has no other key and no answer, and the app closes right after.
-
-```
-op=pause
-```
-
-The daemon turns the link off and keeps it off, as the `pause` op of the [daemon socket](daemon-socket.md) does, until `flipper-bridge connect`. The app sends nothing and stays open when there is no link.
+| Message | Keys | Meaning |
+|---|---|---|
+| Question answer | `id`, `sid`, `index`, `label` | `index` is 0-based. `-1` is Back, with an empty `label`. |
+| `op=send` | `sid`, `text` | A confirmed Queue line. `text` is at most 60 printable ASCII characters. The daemon puts it in that session's outbox. |
+| `op=pause` | none | Confirmed Disconnect. The app then closes. The daemon pauses the link. |
 
 ## Files and Diff
 
-The device asks. `path` is relative to the session folder. Empty is the root.
+`path` is relative to the session folder and at most 96 characters on the device. `part=staged` means the index; without it, the work tree.
 
-```
-op=ls
-sid=claude:my-app
-path=src
-```
+| Direction | Message | Keys | Limit and behaviour |
+|---|---|---|---|
+| App to computer | `op=ls` | `sid`, `path` | List a folder |
+| App to computer | `op=cat` | `sid`, `path` | Read a file head |
+| App to computer | `op=diff` | `sid`, `path`; optional `part=staged` | List changes (empty `path`) or show one file's diff |
+| Computer to app | `op=list` | `sid`, `path`, `items`, `more` | `items`: up to 16 names separated by `\|`, 24 characters each. A folder ends with `/`. `more=1` when cut. A diff list has `#Staged` and `#Changes` group lines, then a status letter, a space and the last 22 characters of the name. |
+| Computer to app | `op=file` | `sid`, `path`, `text` | `text` is at most 600 characters, from the first 4096 bytes. Blank lines and runs of spaces are dropped. A diff has headers removed and hunks reduced to `@@ <line>`. |
 
-```
-op=cat
-sid=claude:my-app
-path=src/main.py
-```
-
-```
-op=diff
-sid=claude:my-app
-path=
-```
-
-```
-op=diff
-sid=claude:my-app
-path=src/main.py
-part=staged
-```
-
-`part=staged` is the index. Without `part`, the path is the work tree. The app sends `part=staged` only for a file under the Staged heading. `path` holds at most 96 characters on the device.
-
-The daemon answers with a message that does not change the session:
-
-```
-op=list
-sid=claude:my-app
-path=src
-items=api/|utils/|main.py|.env
-more=0
-```
-
-```
-op=file
-sid=claude:my-app
-path=src/main.py
-text=first line\nsecond line
-```
-
-`items` is at most 16 names, each at most 24 characters. A folder ends with `/`, so its name is cut to 23 characters. `more=1` when the folder has more than 16. The app then ends the list with the row `... more not shown`. For a diff list, groups start with `#Staged` and `#Changes`, and each file is a status letter, a space, and the last 22 characters of the name. For `text`, the daemon reads the first 4096 bytes of the file, drops blank lines and runs of spaces, and sends at most 600 characters. A line break counts as its two characters `\n`. `text` for a diff has headers removed and hunks reduced to `@@ <line>`.
-
-Behaviour of the tabs: [Files and Diff](../usage/files-and-diff.md).
+The answers touch no session. Tabs: [Use it](../usage/the-screen.md#inside-a-session).
 
 ## Launch
 
-Sent when the owner opens the Launch screen, and when they pick a template on it. The app asks for the list again after a start result closes, and on OK after `No answer` or `No templates`. Neither message has a `sid`. The device sends a template's name and nothing else: the prompt, the folder and the command come from `launch.json` on the computer ([Launch and schedule](../usage/launch-and-schedule.md)).
+| Direction | Message | Keys | Limit and behaviour |
+|---|---|---|---|
+| App to computer | `op=launches` | none | Ask for the templates |
+| App to computer | `op=launch` | `name` | Start a template |
+| Computer to app | `op=launchlist` | `items`, `next`, `run`, `desc` | Up to 8 templates. All four keys have the same count and order, empty when there are none. |
+| Computer to app | `op=launched` | `name`, `ok`, `note` | `ok` is `1` when the run started. `note` is at most 40 characters. |
 
-```
-op=launches
-```
+`launchlist` keys:
 
-The daemon answers with a host-to-app message that touches no session:
+| Key | Content | Limit |
+|---|---|---|
+| `items` | Template names | 8 names, 24 printable ASCII characters, no `\|` |
+| `next` | When the schedule starts it next: `in 5m`, `09:00`, `Mon 09:00`, `16 Nov`, or `-` | 10 characters |
+| `run` | `1` while a run is alive, else `0` | |
+| `desc` | The template's description | 40 printable ASCII characters, no `\|`. Empty when none. |
 
-```
-op=launchlist
-items=Morning review|Run tests|Nightly audit
-next=09:00|-|Mon 02:30
-run=0|1|0
-desc=Risks in yesterday's commits||Check the dependencies
-```
-
-`items` is at most 8 names (the first 8 templates of `launch.json`), each at most 24 printable ASCII characters without `|`. `next`, `run` and `desc` have the same count and order. `next` is when the schedule starts the template next, as text of at most 10 characters: `in 5m` inside the hour, `09:00` inside 24 hours, `Mon 09:00` inside a week, else `16 Nov`; `-` when the template has no schedule or cannot start (disabled, or launching is off). `run` is `1` while a run of the template is alive, else `0`. `desc` is each template's `description`, at most 40 printable ASCII characters without `|`, empty for a template without one. The app shows it on the `Start <name>?` screen. An app that gets no `desc` key shows its fixed sentence there. With no templates all four keys are sent empty (`items=`). With every value at its limit the message is 666 bytes.
-
-```
-op=launch
-name=Morning review
-```
-
-The daemon starts the template and answers:
-
-```
-op=launched
-name=Morning review
-ok=1
-note=Started
-```
-
-`ok` is `1` when the run started, else `0`. `note` is at most 40 printable ASCII characters: `Started`, `Opened in Terminal`, `Already running`, `Too many runs`, `Unknown template`, `Disabled`, `Launching is off`, `Folder missing`, `<program> not found`, `Terminal mode needs macOS`, `Start failed: ...`. A name the daemon does not know (or no name) answers `ok=0`, `note=Unknown template`. Every request is a line in the daemon log.
+`launched` notes: `Started`, `Opened in Terminal`, `Already running`, `Too many runs`, `Unknown template`, `Disabled`, `Launching is off`, `Folder missing`, `<program> not found`, `Terminal mode needs macOS`, `Start failed: ...`.
 
 ## Infrared
 
-Host to app, only for a signal the owner mapped in `ir.json` ([Infrared](../usage/infrared.md)):
+| Direction | Message | Keys | Limit and behaviour |
+|---|---|---|---|
+| Computer to app | `op=ir` | `proto`, `addr`, `cmd`, `n` | Transmit a signal. `proto` is 1-16 characters of letters, digits, `_`, `-`. `addr` and `cmd` are 1-8 hex digits. `n` is 1-3, default 1. No answer. |
+| App to computer | `op=irkey` | `proto`, `addr`, `cmd` | A decoded remote key, when IR remote is on. Upper-case hex without leading zeros. A held key arrives at most once per 1.5 s. |
+| Computer to app | `op=irdone` | `ok`, `note` | The result of a key. `note` is at most 40 characters. |
 
-```
-op=ir
-proto=NEC
-addr=00
-cmd=46
-n=1
-```
-
-`proto` is the protocol name exactly as the Flipper's `.ir` file has it (1 to 16 characters of letters, digits, `_`, `-`). `addr` and `cmd` are one hex number each, upper case, whole bytes, no `0x` and no spaces: the file's little-endian byte list `04 EF 00 00` is sent as `EF04`. The app accepts 1 to 8 hex digits in either case. `n` is how often the signal is sent, 1 to 3. Missing `n` means 1. The app skips a signal it cannot send (unknown protocol, bad hex, infrared busy) with one line in its log; there is no answer. The message touches no session.
-
-App to host, when `IR remote` is on and the app decoded a key:
-
-```
-op=irkey
-proto=NEC
-addr=4
-cmd=8
-```
-
-`addr` and `cmd` are upper-case hex without leading zeros; the daemon compares them as numbers and the protocol name without case. A held key arrives at most once per 1.5 seconds (the daemon also drops a repeat inside that time). A key that is not in `ir.json` is ignored without an answer. For a known key the daemon runs the action and answers:
-
-```
-op=irdone
-ok=1
-note=Approved
-```
-
-`ok` is `1` or `0`. `note` is at most 40 printable ASCII characters: `Approved`, `Dismissed`, `Picked <label>`, `Started <template>`, `Learned <name>`, `Nothing to approve`, `No open question`, `No option N to pick`, `Not stored`, or the launcher's reason. When a key answers a question, the daemon also sends the row's quiet `op=show` (`title=Answered` or `Dismissed`), which takes the question off the screen.
+`irdone` notes: `Approved`, `Dismissed`, `Picked <label>`, `Started <template>`, `Learned <name>`, `Nothing to approve`, `No open question`, `No option N to pick`, `Not stored`, or the launcher's reason. Usage: [Infrared](../usage/infrared.md).
 
 ## NFC
 
-Usage: [NFC](../usage/nfc.md). App to host, when `NFC` is on and a tag was read:
+| Direction | Message | Keys | Limit and behaviour |
+|---|---|---|---|
+| App to computer | `op=tag` | `uid`, `kind` | A tag read, when NFC is on. `uid` is 8-20 upper-case hex characters. `kind` is always `ISO14443-3A`. |
+| Computer to app | `op=tagged` | `ok`, `note` | The result of a tap. `note` is at most 40 characters. |
 
-```
-op=tag
-uid=04A1B2C3D4E5F6
-kind=ISO14443-3A
-```
+`tagged` notes: `Started <template>`, `Approved`, `Learned <name>`, `<tag name>`, `Tag read`, `Unknown tag`, `Wrong badge`, `Nothing to approve`, `Unreadable tag`, `Not stored`, or the launcher's reason. Usage: [NFC](../usage/nfc.md).
 
-`uid` is 8 to 20 upper-case hex characters (4 to 10 bytes). The daemon compares it without case, and never writes it to its log. `kind` is a short type name, at most 16 characters. The app reads only one type, so it always sends `ISO14443-3A`. The daemon answers every tap:
-
-```
-op=tagged
-ok=1
-note=Started Morning review
-```
-
-`note` is at most 40 printable ASCII characters: `Started <template>`, `Approved`, `Learned <name>`, `<tag name>` or `Tag read` (an agent waited for the tap), `Unknown tag`, `Wrong badge`, `Nothing to approve`, `Unreadable tag`, `Not stored`, or the launcher's reason (`Already running`, `Launching is off`, `Unknown template`, ...).
-
-A badge question is an `op=show` question with one more key and one option:
-
-```
-op=show
-sid=claude:1a2b3c4d
-state=ask
-title=Allow Bash?
-body=git push --force origin main
-opts=Tap badge
-id=req_20e55c
-badge=1
-```
-
-Only the tap of a tag registered as `badge` answers it: the daemon then sends `op=tagged` with `ok=1` and `note=Approved`, and the row's quiet `op=show` (`title=Answered`). While a badge question is on screen every other tap is answered with `ok=0` (also a tap that a learn took), so `ok=1` always means the question is approved. Back answers as for any question (`index=-1`). An app that does not know `badge` shows a normal question; the daemon does not accept a button answer (`index` 0 or more) to a badge question: the asker gets `index -1, timed_out true`, as for an unanswered question, and the computer's own prompt asks.
+A badge question is an `op=show` with `state=ask`, `opts=Tap badge` and `badge=1`. Only a tap of a tag registered as `badge` answers it: the daemon sends `op=tagged` with `ok=1`, `note=Approved`, and a quiet `op=show` with `title=Answered`. Every other tap gets `ok=0`. A button answer gets `index -1` and `timed_out true` at the asker.
 
 ## Replay
 
-Before the new message, whenever the app starts, the daemon sends `op=show` with `quiet=1` and no `ev` for every remembered session. The list rebuilds without a buzz.
+When the app starts, the daemon sends a quiet `op=show` without `ev` for every remembered session before the new message.

@@ -47,8 +47,4 @@ Please include the version (`flipper-bridge --version`), your macOS version, you
 
 ## Supported versions
 
-| Version | Supported |
-|---|---|
-| 1.0.x | Yes |
-
-Only the latest minor release receives fixes.
+Only the latest release receives fixes.

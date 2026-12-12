@@ -186,8 +186,9 @@ A release is a `v*` tag on `main`; CI builds the app again and attaches `agent_b
 6. Tag and push the tag:
 
 ```sh
-git tag -a v1.0.1 -m "v1.0.1"
-git push origin v1.0.1
+v=$(uv version --short)
+git tag -a "v$v" -m "v$v"
+git push origin "v$v"
 ```
 
 Versions follow [Semantic Versioning](https://semver.org/). What counts as the public interface: the `flipper-bridge` commands and flags, the keys in `config.json`, `settings.txt`, `launch.json`, `ir.json` and `tags.json`, the MCP tool names, arguments and return shapes, the daemon socket ops, and the device message keys in `docs/protocol.md`.

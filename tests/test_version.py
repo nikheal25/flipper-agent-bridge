@@ -20,3 +20,13 @@ def test_the_shipped_flipper_app_shows_the_package_version():
     assert f"v{VERSION}\0".encode() in fap, (
         f"fap/dist/agent_bridge.fap is not built from {VERSION}: run `make fap`"
     )
+
+
+
+def test_the_website_takes_the_version_from_pyproject():
+    web = ROOT / "website"
+    assert '"version"' not in (web / "package.json").read_text()
+    config = (web / "docusaurus.config.js").read_text()
+    assert "pyproject.toml" in config and not re.search(r"Version \d", config)
+    for page in [ROOT / "README.md", ROOT / "SECURITY.md", ROOT / "CONTRIBUTING.md", *(web / "docs").rglob("*.md*"), *(web / "src").rglob("*.*")]:
+        assert not re.search(r"(?i)version:?\s+v?\d+\.\d+\.\d+|\bv\d+\.\d+\.\d+|\b1\.0\.x\b", page.read_text()), page

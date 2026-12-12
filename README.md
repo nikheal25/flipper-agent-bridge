@@ -1,7 +1,8 @@
 <h1 align="center">flipper-agent-bridge</h1>
 
 <p align="center">
-  <b>See your AI coding agents on a Flipper Zero. Answer them with its buttons.</b>
+  <b>See your AI coding agents on a Flipper Zero. Answer them with its buttons.</b><br>
+  📖 <a href="https://nikheal25.github.io/flipper-agent-bridge/"><b>Read the docs</b></a>
 </p>
 
 <p align="center">

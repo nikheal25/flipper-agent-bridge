@@ -65,7 +65,7 @@ body:
     id: version
     attributes:
       label: flipper-agent-bridge version or commit
-      placeholder: "1.0.0 or a short commit hash"
+      placeholder: "output of flipper-bridge --version"
   - type: textarea
     id: extra
     attributes:

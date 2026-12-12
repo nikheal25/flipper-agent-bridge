@@ -6,66 +6,72 @@ description: The app's own log on the SD card, and how to read it.
 
 # Device log
 
-The app keeps a log at `/ext/apps_data/agent_bridge/log.txt`. At 16 KB it is renamed to `log.1.txt` (replacing the previous one) and a new `log.txt` starts.
+The app writes `/ext/apps_data/agent_bridge/log.txt`. At 16 KB it renames the file to `log.1.txt`, replacing the old one, and starts a new `log.txt`.
 
-It records each start, the settings it loaded and saved, every message (op, session, state, lengths, tab keys as parsed), what the message made the device do, tab switches, questions, link drops, rejected input, and why it exited.
+| Read with | How |
+|---|---|
+| `flipper-bridge device-log` | The last 8 KB |
+| `flipper-bridge device-log --all` | `log.1.txt` then `log.txt` |
+| `--force` | Skips the daemon and uses its own link |
+| `flipper_device_log` | `max_kb` 1-32, default 8 |
+| `device_log` socket op | `max_bytes`, `rotated` |
 
-```sh
-# The last 8 KB of the log
-flipper-bridge device-log
+Each line starts with seconds since boot (6 places, right-aligned) and milliseconds. A line holds at most 158 characters. A byte outside printable ASCII becomes `?`. The same lines go to the Flipper's USB log with tag `AgentBridge`.
 
-# The whole log, log.1.txt and then log.txt
-flipper-bridge device-log --all
-```
-
-With the daemon running, the read uses the daemon's link. Otherwise `flipper-bridge` connects itself. `--force` skips the daemon.
-
-An agent can call `flipper_device_log` (`max_kb`, default 8, at most 32).
-
-Each line starts with seconds since the Flipper booted, right-aligned in six places, and milliseconds. A line holds at most 158 characters; a longer one is cut. A byte outside printable ASCII becomes `?`.
-
-```
+```text
    812.334 start mode=rpc
-   812.340 settings load ok keys=27 sound=on vibro=on led=on wake=on sort=newest link_lost=30s open_on=home banner=buzz nfc=off ir_remote=off night=off silent=off ...
    812.951 msg op=show sid=claude:my-app state=running title=7 body=17 quiet=1 bytes=113 ignored=0 slot=0 head="Fix the login bug"
    815.102 ask open id=req_20e55c opts=2 slot=0
    815.108 notify ev=question led=magenta:double vibro=double sound=chime wake=1 slot=0
    821.640 ask answer id=req_20e55c index=0 sent=1
-   902.007 link closed ask_dropped=0
-   902.012 notify ev=link-lost led=red:double vibro=long sound=warn wake=0 slot=-1
    932.010 exit reason=link-lost-timeout free=61240
 ```
 
-## How to read a line
+## Lines
 
-| Piece | Meaning |
+| Line | Meaning |
 |---|---|
-| `head="..."` | First 20 characters of the body. A line break is shown as `\|`. |
-| `ignored=N` | Lines with no `=` or an unknown key. |
-| `slot=N` | Session slot. `-1` when there is none. |
-| tab keys at the end | Only the keys the message carried, in this order: `ctx`, `turns`, `subn` as numbers, `subs` and `subdone` as entry counts, `plan5h`, `plan7d`, `tok`, `reset5h`, `reset7d`, `cwd` as a length, `cost`, `model`. |
-| `?` on a key | The app dropped that value and kept the previous one. |
-| `ask open id=… opts=N slot=N` | A message opened a question. |
+| `start mode=rpc`, `mode=menu`, `mode=args` | How the app started |
+| `msg op=… sid=… state=… title=N body=N quiet=N bytes=N ignored=N slot=N head="…"` | A message received. `head` is the first 20 characters of the body, `\|` for a line break. `ignored` counts lines with no `=` or an unknown key. `slot` is `-1` with no session. |
+| `msg … ctx= turns= subn= subs= subdone= plan5h= plan7d= tok= reset5h= reset7d= cwd= cost= model=` | Tab keys the message carried. `?` means the app dropped the value and kept the old one. |
+| `notify ev=…` | What played after the level and the masters. No line when nothing played. |
+| `ask open id=… opts=N slot=N` | A question opened |
 | `ask answer id=… index=N sent=0\|1` | A button answer. `index=-1` is Back. |
-| `ask badge accepted id=…`, `ask badge wrong id=…` | The computer's answer to a tap on a badge question. |
-| `tab <name> slot=N` | Left or Right on a session. |
-| `keep-on on/off slot=N` | The Info row Keep screen on. |
-| `browse ls/cat/diff … sent=0\|1` | A Files or Diff request. `sent=0` means there was no link. |
-| `notify ev=…` | What ran after the level and the masters. No line when nothing ran. |
-| `banner open slot=N` | OK on an alert banner. |
-| `remind blink start/stop`, `remind buzz n=1 of 3` | The question reminder. |
-| `messages load ok n=5` | Queue file loaded. |
-| `send sid=… text=… sent=1` | A Queue confirm. The text is the first 24 characters. |
-| `launch open`, `launch list sent=1`, `launchlist n=3 bytes=…`, `launch name=… sent=1`, `launched ok=1 name=… note=…` | The Launch screen. |
-| `nfc start`, `nfc stop`, `tag …`, `tagged ok=… note=…`, `ir rx start`, `ir send …`, `irkey …`, `irdone ok=… note=…` | The readers. See [Settings](../usage/settings.md#nfc). |
-| `settings profile <name>`, `settings silent on/off`, `settings test ev=…`, `settings reset` | Keys on the Settings screen. |
-| `disconnect op=pause sent=1\|0` | OK on the Disconnect confirm screen (Settings > General). `sent=1`: the app sent `op=pause` and closes. `sent=0`: there was no link, nothing was sent, and the app stays open. |
-| `exit reason=disconnect` | The app closed after a sent Disconnect. The link stays off until `flipper-bridge connect`. |
+| `ask badge accepted id=…`, `ask badge wrong id=…` | The computer's verdict on a badge tap |
+| `tab <name> slot=N` | A tab switch: `feed`, `stats`, `subs`, `queue`, `files`, `diff`, `info` |
+| `keep-on on/off slot=N` | The Info row Keep screen on |
+| `browse ls/cat/diff … sent=0\|1` | A Files or Diff request. `sent=0` means no link. |
+| `banner open slot=N` | OK on an alert banner |
+| `remind blink start/stop`, `remind buzz n=1 of 3` | The question reminder |
+| `messages load ok n=N` | The Queue file loaded |
+| `send sid=… text=… sent=1` | A Queue confirm. `text` is the first 24 characters. |
+| `launch open`, `launch list sent=N`, `launchlist n=N bytes=N`, `launch name=… sent=N`, `launched ok=N name=… note=…` | The Launch screen |
+| `nfc start/stop`, `tag uid_len=N kind=… sent=N`, `tagged …`, `ir rx start/stop`, `ir drop reason=…`, `irkey drop reason=…`, `irdone …` | The readers. No UID is logged. See [Settings](../usage/settings.md#on-the-flipper). |
+| `settings profile <name>`, `settings silent on/off`, `settings test ev=…`, `settings reset` | The Settings screen |
+| `disconnect op=pause sent=1\|0` | OK on Disconnect. `sent=0`: no link, the app stays open. |
+| `link closed ask_dropped=N` | The computer link closed |
+| `reject …` | Input the app refused |
+| `log: N lines dropped, queue full` | The log queue (16 lines) overflowed while the file was unavailable |
 
-Exit reasons: `app-exit-from-computer`, `long-back`, `held-back`, `back-on-home`, `back-on-disconnected`, `link-lost-timeout`, `not-linked-timeout`, `disconnect`. `free=` on that line is the free memory in bytes with the app still loaded; a value that falls from one exit to the next means the Flipper needs a reboot.
+## Settings lines
 
-`reject …` is input the app refused, such as a data exchange with no bytes.
+| Line | Meaning |
+|---|---|
+| `settings load ok keys=N …` | `N` lines applied. A file the app wrote has 27. |
+| `settings load defaults reason=no-file\|open-failed\|read-failed err=N` | Defaults used. `err` is the firmware storage code (`3` is no such file). |
+| `settings open` | The Settings screen opened |
+| `settings save ok`, `settings save failed step=format\|open\|write\|close\|rename err=N` | A save |
 
-Settings: `settings load ok keys=N …`, or `settings load defaults reason=no-file|open-failed|read-failed err=N`, then `settings open`, and `settings save ok` or `settings save failed step=format|open|write|close|rename err=N`. `keys=N` is the number of lines the app applied. A file the app wrote itself has 27. `err` is the firmware storage code (`3` means no such file).
+## Exit reasons
 
-The same lines also go to the Flipper's USB log, tag `AgentBridge`, info level. The file is written from the main thread, just after each event. While the file cannot be opened, lines wait in a 16-line queue. When that queue is full they go to the USB log only, and a line `log: N lines dropped, queue full` marks the loss.
+`exit reason=… free=N` ends a run. `free` is the free memory in bytes. A value that falls from one exit to the next means the Flipper needs a reboot.
+
+| Reason | Cause |
+|---|---|
+| `app-exit-from-computer` | The computer closed the app |
+| `long-back`, `held-back` | Long or held Back |
+| `back-on-home` | Back on the home list |
+| `back-on-disconnected` | Back on the Disconnected screen |
+| `link-lost-timeout` | The link stayed down past the Link lost setting |
+| `not-linked-timeout` | The app never got a link |
+| `disconnect` | A sent Disconnect. The link stays off until `flipper-bridge connect`. |

@@ -1,5 +1,9 @@
 // @ts-check
+import {readFileSync} from 'node:fs';
 import {themes as prismThemes} from 'prism-react-renderer';
+
+// The version has one home: pyproject.toml.
+const version = readFileSync(new URL('../pyproject.toml', import.meta.url), 'utf8').match(/^version = "([^"]+)"/m)[1];
 
 // The defaults are the published site. A fork sets these four variables to build its own copy;
 // .github/workflows/docs.yml sets them from the repository that runs it.
@@ -85,9 +89,8 @@ const config = {
         title: 'Flipper Agent Bridge',
         items: [
           {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
-          {to: '/docs/usage/getting-started', label: 'Get started', position: 'left'},
-          {to: '/docs/reference/mcp-tools', label: 'Reference', position: 'left'},
-          {to: '/docs/architecture/overview', label: 'Architecture', position: 'left'},
+          {to: '/docs/usage/getting-started', label: 'Install', position: 'left'},
+          {to: '/docs/architecture/overview', label: 'For developers', position: 'left'},
           {href: repoUrl, label: 'GitHub', position: 'right'},
         ],
       },
@@ -98,19 +101,18 @@ const config = {
             title: 'Docs',
             items: [
               {label: 'Introduction', to: '/docs/intro'},
-              {label: 'Getting started', to: '/docs/usage/getting-started'},
-              {label: 'Troubleshooting', to: '/docs/usage/troubleshooting'},
-              {label: 'FAQ', to: '/docs/faq'},
+              {label: 'Install', to: '/docs/usage/getting-started'},
+              {label: 'Use it', to: '/docs/usage/the-screen'},
+              {label: 'How it works', to: '/docs/usage/how-it-works'},
+              {label: 'Help', to: '/docs/usage/troubleshooting'},
             ],
           },
           {
             title: 'Use it',
             items: [
-              {label: 'The screen', to: '/docs/usage/the-screen'},
-              {label: 'Claude Code', to: '/docs/usage/claude-code'},
-              {label: 'Cursor', to: '/docs/usage/cursor'},
-              {label: 'pi', to: '/docs/usage/pi'},
+              {label: 'Settings', to: '/docs/usage/settings'},
               {label: 'MCP', to: '/docs/usage/mcp'},
+              {label: 'For developers', to: '/docs/architecture/overview'},
             ],
           },
           {
@@ -124,7 +126,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Version 1.0.5 · macOS tested · official Flipper firmware 1.5.x · MIT licence`,
+        copyright: `Version ${version} · macOS tested · official Flipper firmware 1.5.x · MIT licence`,
       },
       prism: {
         theme: prismThemes.github,
