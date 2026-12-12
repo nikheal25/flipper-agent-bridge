@@ -83,11 +83,28 @@ def test_before_submit_prompt_folds_and_truncates_and_continues(monkeypatch, cap
 
 
 def test_before_read_file_only_allows(monkeypatch, capsys):
-    """preToolUse lists the Read call; an older hooks.json still carrying beforeReadFile gets a
+    """postToolUse lists the Read call; an older hooks.json still carrying beforeReadFile gets a
     plain allow and no second row update."""
     p = ev("beforeReadFile", file_path="/work/space/my-proj/src/app.py", content="x" * 10000)
     calls, out, _ = run(monkeypatch, capsys, p, result={"queued": True})
     assert calls == [] and json.loads(out) == ALLOW
+
+
+def test_an_older_hooks_json_with_pre_tool_use_gets_allow_and_never_ask(monkeypatch, capsys):
+    """Cursor refuses a tool call when a preToolUse hook answers "ask" ("not yet implemented"), so
+    an entry left by an older version answers allow, at once and without the daemon."""
+    p = ev("preToolUse", tool_name="Task", tool_input={"description": "audit comments"})
+    calls, out, err = run(monkeypatch, capsys, p, result={"queued": True})
+    assert calls == [] and json.loads(out) == ALLOW and err == ""
+
+
+def test_no_installed_event_can_answer_ask():
+    """The bridge only watches Cursor: it installs no hook that decides a tool call, and nothing
+    it can print for an installed event is "ask"."""
+    assert "preToolUse" not in hc.HOOK_EVENTS and "postToolUse" in hc.HOOK_EVENTS
+    assert not {"beforeShellExecution", "beforeMCPExecution", "beforeReadFile"} & set(hc.HOOK_EVENTS)
+    assert all(hc.FALLBACK.get(event) != ASK for event in hc.HOOK_EVENTS)
+    assert hc.RETIRED["preToolUse"] == ALLOW and hc.FALLBACK["preToolUse"] == ALLOW
 
 
 def test_after_file_edit_does_nothing(monkeypatch, capsys):
@@ -96,11 +113,12 @@ def test_after_file_edit_does_nothing(monkeypatch, capsys):
     assert calls == [] and out == ""
 
 
-def test_pre_tool_use_feeds_the_tool_call_and_keeps_cursors_decision(monkeypatch, capsys):
+def test_post_tool_use_feeds_the_tool_call_and_prints_nothing(monkeypatch, capsys):
     p = ev(
-        "preToolUse",
+        "postToolUse",
         tool_name="Shell",
         tool_input={"command": "cd /w && pytest -q"},
+        tool_output='{"exitCode":0}',
         model="claude-4.5-sonnet",
     )
     calls, out, _ = run(monkeypatch, capsys, p, result={"queued": True})
@@ -108,11 +126,11 @@ def test_pre_tool_use_feeds_the_tool_call_and_keeps_cursors_decision(monkeypatch
         calls, title="Shell", state="running", quiet=True, fire=True, activity=True, ev="tool"
     )
     assert params["body"] == "pytest -q" and params["model"] == "claude-4.5-sonnet"
-    assert json.loads(out) == {"permission": "ask"}
+    assert out == "", "the tool has run: there is no decision to print"
     # tool_input as a JSON string, an MCP tool named as Cursor names it
-    p = ev("preToolUse", tool_name="MCP:flipper_notify", tool_input=json.dumps({"title": "hi"}))
+    p = ev("postToolUse", tool_name="MCP:flipper_notify", tool_input=json.dumps({"title": "hi"}))
     calls, out, _ = run(monkeypatch, capsys, p, result={"queued": True})
-    assert calls[0][2]["title"] == "MCP:flipper_notify" and json.loads(out) == {"permission": "ask"}
+    assert calls[0][2]["title"] == "MCP:flipper_notify" and out == ""
 
 
 def test_post_tool_use_failure_feeds_an_x_line(monkeypatch, capsys):
@@ -253,7 +271,7 @@ def test_sid_is_the_conversation_with_a_project_fallback():
     [
         ("sessionStart", {}),
         ("beforeSubmitPrompt", {"prompt": "go"}),
-        ("preToolUse", {"tool_name": "Shell", "tool_input": {"command": "ls"}}),
+        ("postToolUse", {"tool_name": "Shell", "tool_input": {"command": "ls"}}),
         ("postToolUseFailure", {"tool_name": "Shell", "error_message": "boom"}),
         ("subagentStart", {"subagent_id": "s1", "subagent_type": "explore"}),
         ("subagentStop", {"subagent_id": "s1", "subagent_type": "explore", "summary": "found it"}),
@@ -291,7 +309,7 @@ def test_project_fallbacks(monkeypatch):
 @pytest.mark.parametrize(
     "payload,expected",
     [
-        (ev("preToolUse", tool_name="Read", tool_input={"path": "/p/a.py"}), {"permission": "ask"}),
+        (ev("postToolUse", tool_name="Read", tool_input={"path": "/p/a.py"}), None),
         (ev("beforeSubmitPrompt", prompt="hi"), CONTINUE),
         (ev("stop", status="completed"), None),
         (ev("sessionStart"), None),
@@ -366,7 +384,8 @@ def test_install_uninstall_round_trip_keeps_foreign_hooks(tmp_path):
     cfg = json.loads(path.read_text())
     assert cfg["hooks"]["afterFileEdit"] == [FOREIGN_EDIT], "no longer ours: the foreign one stays alone"
     assert cfg["hooks"]["beforeShellExecution"] == [FOREIGN_SHELL], "we add nothing under this event"
-    assert cfg["hooks"]["preToolUse"] == [FOREIGN_SHELL, *hc.entries()["preToolUse"]], "ours joins theirs"
+    assert cfg["hooks"]["preToolUse"] == [FOREIGN_SHELL], "we add nothing under this event either"
+    assert cfg["hooks"]["postToolUse"] == hc.entries()["postToolUse"]
     assert cfg["hooks"]["stop"] == hc.entries()["stop"], "the stale copy of ours is replaced, not duplicated"
     assert "afterAgentThought" not in cfg["hooks"], (
         "a stale copy of ours under an event we no longer install goes"
@@ -520,7 +539,7 @@ def test_a_slow_daemon_still_gets_cursor_its_answer(monkeypatch, capsys):
     monkeypatch.setattr(client, "call", lambda *a, **k: time.sleep(5))
     for payload, expected in (
         (ev("subagentStart", subagent_id="s1"), ALLOW),
-        (ev("preToolUse", tool_name="Shell"), ASK),
+        (ev("postToolUse", tool_name="Shell"), None),
     ):
         monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(payload)))
         t0 = time.monotonic()
@@ -528,7 +547,8 @@ def test_a_slow_daemon_still_gets_cursor_its_answer(monkeypatch, capsys):
             hc.main([])
         assert ei.value.code == 0 and time.monotonic() - t0 < 2
         out = capsys.readouterr()
-        assert json.loads(out.out) == expected and "no answer from the bridge daemon" in out.err
+        assert (json.loads(out.out) if out.out else None) == expected
+        assert "no answer from the bridge daemon" in out.err
 
 
 @pytest.mark.parametrize("flag", ["-h", "--help"])

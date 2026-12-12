@@ -11,10 +11,12 @@ stderr, and the exit code is always 0. Exit code 2 would deny the action, and fo
 hooks anything on stdout that is not valid JSON blocks it, so a dead Flipper must end in a valid
 permissive answer, never in a traceback.
 
-The hooks never put a permission question on the Flipper: Cursor asks on the computer, as it
-does without the bridge. The events that can decide (`preToolUse`, and `beforeShellExecution` /
-`beforeMCPExecution` when an older hooks.json still has them) answer "ask", which leaves the
-decision with Cursor.
+The hooks only watch. They never put a permission question on the Flipper and never decide a
+tool call: Cursor asks on the computer, as it does without the bridge. That is why tool calls
+come from `postToolUse` and `postToolUseFailure`, which run after the tool and cannot block it,
+and not from `preToolUse`: Cursor takes only "allow" or "deny" there and refuses the call on
+"ask", so a hook with no opinion has no place in it. `subagentStart` is the one installed event
+that must answer; it answers "allow", which is what Cursor does with no hook.
 
 Dependencies: the standard library and `bridge.client` (the daemon socket).
 """
@@ -39,7 +41,7 @@ NOTIFY_WAIT = 30  # seconds to wait for the daemon on a notify/remove
 HOOK_EVENTS = {
     "sessionStart": 20,
     "beforeSubmitPrompt": 20,
-    "preToolUse": 20,
+    "postToolUse": 20,
     "postToolUseFailure": 20,
     "subagentStart": 20,
     "subagentStop": 20,
@@ -53,22 +55,23 @@ ALLOW = {"permission": "allow"}
 ASK = {"permission": "ask"}  # Cursor decides and shows its own prompt, as without the bridge
 CONTINUE = {"continue": True}
 
-# Events an older hooks.json may still run that this version no longer installs. They answer at
-# once, without the daemon: "ask" leaves the decision with Cursor; beforeReadFile only knows
-# allow|deny, and reading is what Cursor does anyway, so it gets allow.
+# Events an older hooks.json may still run that this version no longer installs (`setup` takes
+# those entries out). They answer at once, without the daemon. The shell and MCP events know
+# "ask", which leaves the decision with Cursor. preToolUse and beforeReadFile only know
+# allow|deny, and Cursor refuses the call on anything else, so they get allow.
 RETIRED: dict[str, dict | None] = {
     "beforeShellExecution": ASK,
     "beforeMCPExecution": ASK,
+    "preToolUse": ALLOW,
     "beforeReadFile": ALLOW,
     "afterFileEdit": None,
 }
 
-# What the hook prints when it cannot reach the daemon or the Flipper (exception path): a dead
-# bridge can neither block the agent nor let commands through unseen.
+# What the hook prints when it cannot reach the daemon or the Flipper, or when it fails for any
+# other reason (exception path): a dead bridge must not block the agent. An event that must
+# answer gets the same answer it gets when all is well.
 FALLBACK: dict[str, dict] = {
-    "beforeShellExecution": ASK,
-    "beforeMCPExecution": ASK,
-    "preToolUse": ASK,  # "ask" is accepted and not enforced: Cursor decides as it would anyway
+    **{event: answer for event, answer in RETIRED.items() if answer is not None},
     "subagentStart": ALLOW,  # a permission hook: no JSON on stdout would block the subagent
     "beforeSubmitPrompt": CONTINUE,
 }
@@ -126,7 +129,7 @@ def sid_of(data: dict, project: str) -> str:
 
 
 def tool_call_of(data: dict) -> tuple[str, str]:
-    """Title and detail for a preToolUse payload: the tool's name as Cursor gives it (Shell, Read,
+    """Title and detail for a tool-call payload: the tool's name as Cursor gives it (Shell, Read,
     Write, Grep, Delete, Task, MCP:<tool>), and what the call is about from `tool_input` (the
     command, the file, the pattern...), through the same describer Claude's hooks use."""
     from bridge.cli import describe_tool  # lazy: bridge.cli pulls in the whole CLI
@@ -234,12 +237,12 @@ def handle(event: str, data: dict) -> dict | None:
             **common,
         )
         return CONTINUE
-    if event == "preToolUse":
-        # every tool call, like Claude's PreToolUse: the tool's name is the title, the call joins
-        # the Feed; "ask" leaves Cursor's own permission decision untouched
+    if event == "postToolUse":
+        # every tool call that ran: the tool's name is the title, the call joins the Feed. It
+        # runs after the tool, so there is nothing to decide and nothing to print.
         title, detail = tool_call_of(data)
         quiet(title, detail, activity=True)
-        return ASK
+        return None
     if event == "postToolUseFailure":
         title, _ = tool_call_of(data)
         error = one_line(data.get("error_message"), 120)
