@@ -153,7 +153,7 @@ Set `permission_wait_s` to `0` in `config.json`. Then install the hooks again:
 flipper-bridge setup
 ```
 
-Claude Code then asks on the computer. The Flipper only shows the question as a Needs you row (yellow blink, buzz, and sound by default). With a number of seconds (default 30, up to 600) the Flipper asks first. Cursor and pi always ask on the computer.
+Claude Code then asks on the computer. The Flipper only shows the question as a Needs you row (yellow blink, buzz, and sound by default). With a number of seconds (default 600, up to 600) the Flipper asks too, for at most that long, and the terminal prompt shows at the same time. By default the buttons stay on the Flipper until you answer, in the terminal or on the Flipper, for at most 10 minutes. Cursor and pi always ask on the computer.
 
 **There is an old demo row.**
 

@@ -6,15 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [1.0.1] - 2026-12-12
-
-- Python is fixed at 3.12: `uv tool install .` no longer takes the newest Python on the machine, and uv fetches 3.12 by itself.
-- `flipper-bridge --help`, `flipper-bridge help` and the bare `flipper-bridge` list every command in groups, with the documentation links.
-- `flipper-bridge setup` shows a numbered header with a progress bar for each step, and ends with what happened, the test command, what to check when something is wrong, and the documentation links.
-- `flipper-bridge test` shows "Hello" on the Flipper for 6 seconds and takes the row off again.
-- A permission request raised inside a subagent shows on the Flipper as Allow / Deny. Claude Code has no terminal prompt for a background subagent, so the Flipper is the place to answer it.
-
-## [1.0.0] - 2026-12-12
+## [1.0.5] - 2026-12-12
 
 First public release.
 
@@ -27,12 +19,14 @@ First public release.
 ### Questions
 
 - An agent can ask a question with one to four options. You answer with the Flipper's buttons, and the answer goes back to the agent that asked.
-- A Claude Code permission prompt shows as Allow / Deny on the Flipper for `permission_wait_s` seconds. Claude Code shows its own prompt in the terminal at the same time, and an answer in either place ends the question.- A question reminder: the LED blinks and the Flipper buzzes again while a question waits.
+- A Claude Code permission prompt shows as Allow / Deny on the Flipper and in the terminal at the same time, and an answer in either place ends the question in the other. The buttons stay on the Flipper until you answer, for at most `permission_wait_s` seconds (600 by default).
+- A permission request raised inside a subagent shows on the Flipper as Allow / Deny. Claude Code has no terminal prompt for a background subagent, so the Flipper is the place to answer it.
+- A question reminder: the LED blinks and the Flipper buzzes again while a question waits.
 
 ### Agents
 
 - Claude Code: hooks for every session event and a status line command that feeds plan usage and cost. `flipper-bridge hooks install`, `flipper-bridge statusline install`.
-- Cursor: a hooks adapter. `python -m bridge.hooks_cursor install`.
+- Cursor: a hooks adapter. `python -m bridge.hooks_cursor install`. The hooks only watch: a tool call shows on the Flipper after it has run (`postToolUse`), and the bridge installs no hook that decides a tool call.
 - pi coding agent: an extension and the MCP registration. `flipper-bridge pi install`.
 - Any MCP client: the daemon serves MCP over streamable HTTP at `http://127.0.0.1:8420/mcp`; `python -m bridge.mcp_server` is a stdio proxy to it.
 - `flipper-bridge setup` installs or updates all of the above, the daemon login service and the app on the Flipper in one run.
@@ -67,6 +61,10 @@ First public release.
 
 - One daemon owns the Bluetooth link. It starts on demand or as a macOS login service, drops the link after `idle_disconnect_s` idle seconds (0 keeps it), and reconnects on the next call.
 - The command is `flipper-bridge`, installed from a clone with `uv tool install .`. The built Flipper app ships inside the repository, so you need no ufbt. Update with `git pull`, `uv tool install --reinstall .` and `flipper-bridge setup`; remove with `flipper-bridge uninstall` and `uv tool uninstall flipper-agent-bridge`. In a clone, `./flipper-bridge` runs the same commands.
+- Python is fixed at 3.12. uv fetches it by itself, so the Python on your machine does not matter.
+- `flipper-bridge setup` shows a numbered header with a progress bar for each step. It ends with what happened, the test command, what to check when something is wrong, and the documentation links.
+- `flipper-bridge test` shows "Hello" on the Flipper for 6 seconds and takes the row off again.
+- `flipper-bridge --help`, `flipper-bridge help` and the bare `flipper-bridge` list every command in groups.
 - The command line: `scan`, `ping`, `info`, `setup`, `uninstall`, `status`, `log`, `connect`, `disconnect`, `test`, `notify`, `ask`, `remove`, `daemon`, `hooks`, `statusline`, `pi`, `settings`, `messages`, `launch`, `ir`, `nfc`, `screen`, `device-log` and the direct device commands.
 - `flipper-bridge status` is short (three lines; `--json` prints everything; with no daemon it says `daemon: not running`) and `flipper-bridge log` prints the end of the daemon log (`-n LINES`, `-f` to follow).
 - `flipper-bridge disconnect` closes the app on the Flipper and turns the Bluetooth link off, and keeps it off, also across a daemon restart and a restart of the computer, until `flipper-bridge connect` (which tries at once). The same on the Flipper: Settings > General > Disconnect, with a confirm screen. While it is off the hooks still run and nothing is sent, a question goes to the terminal's own prompt, and the MCP tools, `ir send`, `ir learn` and `nfc learn` answer with "the link is off". The direct commands (`ping`, `ls`, `send`, ...) then work without `--force`.
@@ -103,6 +101,5 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.1...HEAD
-[1.0.1]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.0
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.5

@@ -48,7 +48,7 @@ What `show` prints from a clone (paths shortened):
   "hooks": {
     "sessionStart":         [{"command": "PYTHONPATH=\"/path/to/flipper-agent-bridge\" \"/path/to/flipper-agent-bridge/.venv/bin/python\" -P -m bridge.hooks_cursor sessionStart", "timeout": 20}],
     "beforeSubmitPrompt":   [{"command": "... -m bridge.hooks_cursor beforeSubmitPrompt", "timeout": 20}],
-    "preToolUse":           [{"command": "... -m bridge.hooks_cursor preToolUse", "timeout": 20}],
+    "postToolUse":          [{"command": "... -m bridge.hooks_cursor postToolUse", "timeout": 20}],
     "postToolUseFailure":   [{"command": "... -m bridge.hooks_cursor postToolUseFailure", "timeout": 20}],
     "subagentStart":        [{"command": "... -m bridge.hooks_cursor subagentStart", "timeout": 20}],
     "subagentStop":         [{"command": "... -m bridge.hooks_cursor subagentStop", "timeout": 20}],
@@ -62,10 +62,10 @@ What `show` prints from a clone (paths shortened):
 
 `timeout` is in seconds. Ten events are installed, each with a 20 second timeout.
 
-`beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile` and `afterFileEdit` are not installed (`preToolUse` lists shell commands, MCP calls, reads and edits as tool calls). A `hooks.json` from an older version that still carries them keeps working: the hook answers at once without calling the daemon.
+`preToolUse`, `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile` and `afterFileEdit` are not installed (`postToolUse` lists shell commands, MCP calls, reads and edits as tool calls). Cursor takes only `allow` or `deny` from a `preToolUse` hook and refuses the call on `ask`, so the bridge has no use for it there. A `hooks.json` from an older version that still carries these events keeps working: the hook answers at once without calling the daemon.
 
+- `{"permission": "allow"}` for `preToolUse` and `beforeReadFile`.
 - `{"permission": "ask"}` for `beforeShellExecution` and `beforeMCPExecution`.
-- `{"permission": "allow"}` for `beforeReadFile`.
 - Nothing for `afterFileEdit`.
 - An old `--timeout N` flag in such an entry is ignored.
 
@@ -99,7 +99,7 @@ After `flipper-bridge disconnect` the hooks still run, but nothing is sent to th
 
 In Cursor, on the computer, exactly as without the bridge. The Cursor hooks never put a permission question on the Flipper: Cursor's `beforeShellExecution` fires for every shell command, including ones Cursor runs without asking.
 
-Shell commands and MCP calls still show on the row and in the Feed through `preToolUse`. `permission_wait_s` in `config.json` applies to Claude Code only ([hooks.md](hooks.md#permission-decisions)).
+Shell commands and MCP calls still show on the row and in the Feed through `postToolUse`, after the call has run. `permission_wait_s` in `config.json` applies to Claude Code only ([hooks.md](hooks.md#permission-decisions)).
 
 ## What shows on the Flipper
 
@@ -113,7 +113,7 @@ Every call passes `agent="cursor"` and `project` = the folder name of the first 
 |---|---|---|---|---|
 | `sessionStart` | `notify` | state `idle`, title "Session open", body "Waiting for a task". Row appears with a ring badge. | yes | nothing |
 | `beforeSubmitPrompt` | `notify` | state `running`, title "New task", body = first 120 characters of `prompt` (newlines flattened). Spinner badge. | yes | `{"continue": true}` |
-| `preToolUse` | `notify` | state `running`, every tool call on the Feed like Claude Code's `PreToolUse`: the title is the tool's name as Cursor gives it (`Shell`, `Read`, `Write`, `Grep`, `Delete`, `Task`, `MCP:<tool>`), the body its detail (the command without a leading `cd <dir> &&`, the file name, the pattern...), cut to 80 characters. | yes | `{"permission": "ask"}` |
+| `postToolUse` | `notify` | state `running`, every tool call on the Feed once it has run: the title is the tool's name as Cursor gives it (`Shell`, `Read`, `Write`, `Grep`, `Delete`, `Task`, `MCP:<tool>`), the body its detail (the command without a leading `cd <dir> &&`, the file name, the pattern...), cut to 80 characters. | yes | nothing |
 | `postToolUseFailure` | `notify` | a quiet Feed line `x <tool>: <error_message>` (the error up to 120 characters, the line cut to 80). | yes | nothing |
 | `subagentStart` | `subagent` | the subagent joins the session's Subs tab; `subagent_type` is its name. The payload must carry `subagent_id` (or `tool_call_id`); without one the daemon ignores the event. | yes | `{"permission": "allow"}` (a permission hook: printing nothing would block the subagent) |
 | `subagentStop` | `subagent` | the subagent leaves the running list; its `summary` is kept as the finished subagents' last text on the Subs tab (up to 120 characters). | yes | nothing |
@@ -121,7 +121,7 @@ Every call passes `agent="cursor"` and `project` = the folder name of the first 
 | `preCompact` | `stats` | the Stats tab shows Context from `context_usage_percent`, and Model. Only for a row the daemon already has. | yes | nothing |
 | `stop` | `notify` | by `status`: `completed` -> "Done" / state `done` / "Turn finished. Waiting for you."; `aborted` -> "Stopped" / `done` / "Aborted. Waiting for you."; `error` -> "Failed" / `failed` / "Ended with an error."; anything else -> "Done" with the raw status as body. When `afterAgentResponse` kept the agent's answer, that answer (tidied like a Claude answer: markdown stripped, line breaks kept, 600 characters) is the body instead of the standard text. The Done (or Failed) event: by default a blink, a buzz and a sound. If you queued a message on the Flipper's Queue tab, the hook instead returns `{"followup_message": "<message>"}`, Cursor's own follow-up prompt, and sends a quiet "Message" update with `> <message>` (no "Done"). | no | nothing, or the `followup_message` |
 | `sessionEnd` | `remove` | Row removed; a kept answer file for the conversation is deleted. | | nothing |
-| `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`, `afterFileEdit` (old `hooks.json` only) | none | nothing on the device. | | `{"permission": "ask"}` for `beforeShellExecution` and `beforeMCPExecution`, `{"permission": "allow"}` for `beforeReadFile`, nothing for `afterFileEdit` |
+| `preToolUse`, `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`, `afterFileEdit` (old `hooks.json` only) | none | nothing on the device. | | `{"permission": "allow"}` for `preToolUse` and `beforeReadFile`, `{"permission": "ask"}` for `beforeShellExecution` and `beforeMCPExecution`, nothing for `afterFileEdit` |
 | anything else | `notify` | state `idle`, title = the event name (up to 40 characters). Sent with `ev=tool`. | yes | nothing |
 
 A tool call without a tool name gets an empty title, and the device shows the state word instead.
@@ -130,7 +130,7 @@ The quiet updates name their event so Cursor sessions signal like Claude ones:
 
 - `sessionStart` sends `ev=session`.
 - `beforeSubmitPrompt` and the quiet "Message" of a queued follow-up send `ev=task`.
-- `preToolUse`, `postToolUseFailure` and unknown events send `ev=tool`.
+- `postToolUse`, `postToolUseFailure` and unknown events send `ev=tool`.
 
 All of these are off by default (see [What buzzes when](protocol.md#what-buzzes-when)). A loud update (`stop`) opens the session's detail screen when the device's Open alerts setting allows it: by default only while the home list is on screen.
 
@@ -154,18 +154,18 @@ Cursor blocks the action if a permission hook prints invalid JSON, so the events
 
 | Event | stdout | Cursor |
 |---|---|---|
-| `preToolUse` | `{"permission": "ask"}` | decides as it would without the bridge (it accepts `ask` there without enforcing it) |
-| `subagentStart` | `{"permission": "allow"}` | starts the subagent |
+| `subagentStart` | `{"permission": "allow"}` | starts the subagent, as it does with no hook |
+| `preToolUse`, `beforeReadFile` (old `hooks.json` only) | `{"permission": "allow"}` | accepts only `allow` or `deny` there |
 | `beforeShellExecution`, `beforeMCPExecution` (old `hooks.json` only) | `{"permission": "ask"}` | shows its own prompt in the editor |
 
-The answer is `ask`, not `allow`, on purpose: the docs do not say whether a hook's `allow` bypasses Cursor's own confirmation, and `ask` can neither block the agent nor let a command through unseen.
+The bridge installs no hook that decides a tool call. `postToolUse` runs after the call and prints nothing, so Cursor's own confirmation is not touched.
 
 On any error (daemon or Flipper unreachable) the hook prints the permissive default for the event, logs one line to stderr and exits 0. It never exits 2, which Cursor reads as `deny`. The defaults:
 
-- `{"permission": "ask"}` for `preToolUse`.
 - `{"permission": "allow"}` for `subagentStart`.
 - `{"continue": true}` for `beforeSubmitPrompt`.
-- Nothing for the rest.
+- Nothing for the rest of the installed events, `postToolUse` included.
+- Each old event keeps its usual answer.
 
 ## Options
 
@@ -183,8 +183,8 @@ Pipe the JSON Cursor would send. These talk to the daemon (starting it if needed
 # the session opens: a row cursor:my-app appears, state word "Idle", no buzz, nothing printed
 echo '{"hook_event_name":"sessionStart","workspace_roots":["/path/to/my-app"]}' | .venv/bin/python3 -m bridge.hooks_cursor sessionStart
 
-# a tool call: the badge becomes a spinner, the right column reads "Read", the Feed lists app.py, the hook prints {"permission": "ask"}, still no buzz
-echo '{"hook_event_name":"preToolUse","workspace_roots":["/path/to/my-app"],"tool_name":"Read","tool_input":{"file_path":"/path/to/my-app/src/app.py"}}' | .venv/bin/python3 -m bridge.hooks_cursor preToolUse
+# a tool call that has run: the badge becomes a spinner, the right column reads "Read", the Feed lists app.py, the hook prints nothing, still no buzz
+echo '{"hook_event_name":"postToolUse","workspace_roots":["/path/to/my-app"],"tool_name":"Read","tool_input":{"file_path":"/path/to/my-app/src/app.py"}}' | .venv/bin/python3 -m bridge.hooks_cursor postToolUse
 ```
 
 The next three carry a `conversation_id`, so they use the row `cursor:abcd1234`, not the `cursor:my-app` row of the first two:
@@ -213,16 +213,16 @@ uv run pytest -q tests/test_hooks_cursor.py
 - **No permission questions on the Flipper.** Claude Code's `PermissionRequest` fires only when Claude Code would prompt you; Cursor has no such event. Its `beforeShellExecution` fires for every shell command, including ones Cursor would run without asking, so the hooks do not ask and Cursor's own prompt is the only one. NFC badge rules do not apply to Cursor either ([hardware.md](hardware.md)).
 - **No token counts, cost or plan usage.** Cursor does not give them to hooks, so those Stats rows stay empty for Cursor sessions (see The Stats tab).
 - **The Done answer comes from `afterAgentResponse`.** Cursor's `stop` payload has only `status` and `loop_count`, so the answer is kept by the `afterAgentResponse` hook in a per-conversation file and read by `stop`. When Cursor sends no `afterAgentResponse` (an old `hooks.json` without it, or a turn with no text), Done shows the standard text for the status.
-- **`preToolUse` answers `ask`.** Cursor accepts it without enforcing it, so its own permission decisions stay as they are.
+- **A tool call shows after it has run.** The Feed line comes from `postToolUse`, so it appears when the call is done, not while it runs.
 - **One row per Cursor conversation.** Each conversation has its own row, keyed by `cursor:<conversation_id[:8]>`, so two conversations in the same folder get two rows. The folder shown is the first workspace root seen for that conversation; the daemon does not rename the row later.
 - **The Cursor CLI.** Cursor's docs do not say whether `cursor-agent` loads `~/.cursor/hooks.json`. The tested path is the desktop app.
-- **`allow` semantics.** Cursor's docs do not say whether a hook's `allow` skips Cursor's own confirmation. The hook answers `allow` only for `subagentStart`; `preToolUse` answers `ask`.
+- **`allow` semantics.** The bridge installs no hook that decides a tool call, so it does not matter whether a hook's `allow` skips Cursor's own confirmation. The one installed hook that answers `allow` is `subagentStart`.
 - **Cloud and background agents** run only project and enterprise hooks, not `~/.cursor/hooks.json`.
 - **macOS only**, like the rest of the bridge. On Windows Cursor runs hooks through PowerShell, where the `PYTHONPATH="..." "python" -m ...` command form does not work.
 
 ### Privacy
 
-The prompt excerpt (`beforeSubmitPrompt`), each tool call's detail such as a shell command, MCP tool input, file name or pattern (`preToolUse`), tool error messages (`postToolUseFailure`) and the agent's answer (`afterAgentResponse`, via the Done screen) are shown on the Flipper screen and kept in the daemon's session list (`flipper-bridge status --json`).
+The prompt excerpt (`beforeSubmitPrompt`), each tool call's detail such as a shell command, MCP tool input, file name or pattern (`postToolUse`), tool error messages (`postToolUseFailure`) and the agent's answer (`afterAgentResponse`, via the Done screen) are shown on the Flipper screen and kept in the daemon's session list (`flipper-bridge status --json`).
 
 The answer text is also written to a file under `~/.config/flipper-agent-bridge/cursor-replies/` until the turn's `stop` hook (or `sessionEnd`) removes it. File contents, `user_email` and `transcript_path` are never read.
 

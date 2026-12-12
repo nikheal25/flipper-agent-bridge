@@ -347,7 +347,7 @@ The keys of `config.json`:
 |---|---|---|
 | `idle_disconnect_s` | 900 | Seconds without an agent message before the daemon drops the link. With 0, it never drops the link. |
 | `session_ttl_s` | 21600 | Seconds a row stays without an update. |
-| `permission_wait_s` | 30 | Seconds a Claude Code permission prompt stays on the Flipper as Allow / Deny. The terminal prompt shows at the same time. With 0, the Flipper does not ask: it plays the Needs you alert and only the terminal asks. After you change it, run `flipper-bridge setup`. |
+| `permission_wait_s` | 600 | The most seconds a Claude Code permission prompt stays on the Flipper as Allow / Deny. The terminal prompt shows at the same time, and an answer in either place ends it. By default the buttons stay until you answer, for at most 10 minutes. With 0, the Flipper does not ask: it plays the Needs you alert and only the terminal asks. After you change it, run `flipper-bridge setup`. |
 | `night_mode` | 0 | 1 turns the sound off between the two hours below. |
 | `night_start_h`, `night_end_h` | 22, 6 | The night hours, by the computer clock. |
 

@@ -70,7 +70,7 @@ The machine-readable index of this site is [llms.txt](pathname:///llms.txt).
 | [Architecture](architecture/overview.md) | The MCP server, the daemon, the Flipper app, sessions, and the security model. |
 | [FAQ](faq.md) | Short answers. |
 
-The repository keeps the same material as plain Markdown in its `docs/` folder. This site is the published form of the documentation for version 1.0.0.
+The repository keeps the same material as plain Markdown in its `docs/` folder. This site is the published form of the documentation for version 1.0.5.
 
 ## Limits
 

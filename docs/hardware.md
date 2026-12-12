@@ -235,7 +235,7 @@ When a permission question matches a rule, the question on the Flipper has no op
 
 - A tap of a tag registered as `badge` answers allow and the Flipper shows `Approved`.
 - Any other tag gives `Wrong badge` and the question stays.
-- With no badge before `permission_wait_s` ends, the computer's own prompt asks, exactly as for an unanswered question.
+- With no badge before `permission_wait_s` ends (10 minutes by default), the computer's own prompt asks, exactly as for an unanswered question.
 
 **What a rule matches.** A rule applies to permission questions only: questions whose options are exactly `Allow` and `Deny`, which is what the hooks send. An agent's own `flipper_ask` keeps its buttons. The rule is matched against the question's title, a space, and its body:
 

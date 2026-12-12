@@ -79,7 +79,7 @@ On timeout, `ask` returns index `-1`, `timed_out` true. The row goes back to wha
 
 While a question is open for a `sid`, a `notify` for that `sid` is held: `{"shown": false, "deferred": true}`. The app would close the question if the row changed. The last held message is sent when the question ends without a button. A button answer drops it. If the asker's socket closes (Claude Code kills the permission hook), the daemon cancels the question.
 
-Log lines: `ask req_xxx open for <sid>: 'title'`, then `answered`, `dismissed`, `no answer in 30s`, or `asker gone`, and `ask open for <sid>: held 'Needs you'`.
+Log lines: `ask req_xxx open for <sid>: 'title'`, then `answered`, `dismissed`, `no answer in 600s`, or `asker gone`, and `ask open for <sid>: held 'Needs you'`.
 
 ## Activity, subagents, idle
 

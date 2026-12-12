@@ -124,7 +124,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Version 1.0.0 · macOS tested · official Flipper firmware 1.5.x · MIT licence`,
+        copyright: `Version 1.0.5 · macOS tested · official Flipper firmware 1.5.x · MIT licence`,
       },
       prism: {
         theme: prismThemes.github,

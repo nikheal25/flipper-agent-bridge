@@ -40,7 +40,7 @@ For a clone, run `install` again after moving it or recreating `.venv`.
 
 `install` writes 11 events: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `Stop`, `SessionEnd`, `Notification`, `PostToolUseFailure`, `StopFailure`, `PermissionRequest`, `SubagentStart`, and `SubagentStop`. Each has a hook timeout of 20 seconds, except `PermissionRequest`.
 
-`PermissionRequest` is installed with `--timeout <permission_wait_s>` (default 30) and a hook timeout of that many seconds plus 30, so Claude Code does not kill the hook before the Flipper wait ends. `flipper-bridge hooks install --permission-wait N` overrides the config value for that install. A value outside 0 to 600 is pulled into that range.
+`PermissionRequest` is installed with `--timeout <permission_wait_s>` (default 600) and a hook timeout of that many seconds plus 30 (630 by default), so Claude Code does not kill the hook before the Flipper wait ends. `flipper-bridge hooks install --permission-wait N` overrides the config value for that install. A value outside 0 to 600 is pulled into that range.
 
 Run `flipper-bridge hooks install` again on an older settings file to add `PostToolUseFailure` and `StopFailure`. `PostToolUse` is not installed: the next `PreToolUse` or `Stop` says what happened next.
 
@@ -103,13 +103,13 @@ If the payload has `cursor_version`, or `CURSOR_VERSION` is set, `cmd_hook` exit
 
 ### Permissions
 
-The installed command is `bridge.cli hook --timeout <permission_wait_s>` (default 30, range 0 to 600). The hook blocks in `client.call("ask")` and does not use `fire`.
+The installed command is `bridge.cli hook --timeout <permission_wait_s>` (default 600, range 0 to 600). The hook blocks in `client.call("ask")` and does not use `fire`.
 
 `permission_wait_s` of `0` does not ask. The hook sends a Needs you notify (title `Allow <tool>?`, the command or path as the body) and prints nothing, so the terminal prompt is the answer. A request whose detail is over 48 KiB takes the same path.
 
 The value is read when the hooks are installed: run `flipper-bridge setup` again after changing it.
 
-The Flipper question stays up until a button, that wait, or the hook process exiting. If the process is killed first, `Daemon._dispatch_until_gone` sees the socket close and cancels the ask (`asker gone`). Back and timeout print nothing, so Claude uses its own prompt.
+The Flipper question stays up until a button, that wait, or the hook process exiting. With the default, the buttons stay on the Flipper until you answer, in the terminal or on the Flipper, for at most 10 minutes. If the process is killed first, `Daemon._dispatch_until_gone` sees the socket close and cancels the ask (`asker gone`). Back and timeout print nothing, so Claude uses its own prompt.
 
 There is no "No answer" row.
 
@@ -127,7 +127,7 @@ On Back, timeout, or any error it prints nothing. The terminal prompt remains. W
 
 A button answer, Back included, drops them. A timeout sends the last held message, or restores the previous row. A killed hook drops the held message and restores the previous row.
 
-Daemon log: `ask req_xxx open for <sid>: 'title'`, then `answered 'Allow'`, `dismissed`, `no answer in 30s`, or `asker gone`.
+Daemon log: `ask req_xxx open for <sid>: 'title'`, then `answered 'Allow'`, `dismissed`, `no answer in 600s`, or `asker gone`.
 
 ## Try one event
 

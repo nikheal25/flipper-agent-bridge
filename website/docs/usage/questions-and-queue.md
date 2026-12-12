@@ -40,7 +40,7 @@ Claude Code shows its own permission prompt while the hook is still running. Eit
 - Answer in the terminal: Claude Code kills the hook. The daemon cancels the question and restores the row.
 - Back, or the wait expiring: the hook prints nothing, so the terminal prompt stays.
 
-Cursor is different. Its hooks put no permission question on the Flipper: `preToolUse` prints `{"permission": "ask"}` and Cursor shows its own prompt. Details are in [Cursor](cursor.md).
+Cursor is different. Its hooks put no permission question on the Flipper: Cursor shows its own prompt on the computer. Details are in [Cursor](cursor.md).
 
 ## Queue a message for the agent
 

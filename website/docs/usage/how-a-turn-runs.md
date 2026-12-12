@@ -107,7 +107,7 @@ A later notify without `activity` deletes that deque and sends its own body. HTT
 
 On the Flipper the home row's right side becomes the tool name. Feed shows the four lines. The screen does not jump, because the update is quiet.
 
-Cursor's `preToolUse` does the same quiet notify, then prints `{"permission": "ask"}` and exits. That `ask` is not a Flipper question. It tells Cursor to keep its own permission check.
+Cursor's `postToolUse` does the same quiet notify after the tool has run, prints nothing and exits. So a Cursor tool call shows when it has finished, not while it runs.
 
 The Flipper is not in the path of an ordinary tool approval.
 
@@ -117,7 +117,7 @@ A `PreToolUse` whose payload has `agent_id` does not join the feed. `cmd_hook` s
 
 ### Claude Code
 
-`PermissionRequest` is installed as `bridge.cli hook --timeout <permission_wait_s>`. The default wait is 30 seconds (`permission_wait_s` in `config.json`, 0 to 600, or `flipper-bridge hooks install --permission-wait`). Claude's own hook timeout is that wait plus 30 seconds, so Claude does not kill the process while the Flipper is still waiting.
+`PermissionRequest` is installed as `bridge.cli hook --timeout <permission_wait_s>`. The default wait is 600 seconds, 10 minutes (`permission_wait_s` in `config.json`, 0 to 600, or `flipper-bridge hooks install --permission-wait`). With the default, the buttons stay on the Flipper until you answer, in the terminal or on the Flipper. Claude's own hook timeout is that wait plus 30 seconds, so Claude does not kill the process while the Flipper is still waiting.
 
 Cursor hooks do not use it. Run `flipper-bridge setup` again after changing it.
 
@@ -152,9 +152,9 @@ If the hook process dies first, `_dispatch_until_gone` cancels the future. `ask`
 
 The Cursor hooks put no permission question on the Flipper. Cursor asks on the computer, as it does without the bridge. Cursor's shell hook fires for every command, also the ones Cursor runs without asking, so `beforeShellExecution` and `beforeMCPExecution` are not installed.
 
-`preToolUse` shows each shell and MCP call on the row and in the Feed, and prints `{"permission": "ask"}`, which leaves the decision with Cursor.
+`postToolUse` shows each shell and MCP call on the row and in the Feed once it has run, and prints nothing. Cursor takes only allow or deny from a `preToolUse` hook, so the bridge does not use that event.
 
-An older `hooks.json` that still runs the two events gets `{"permission": "ask"}` at once, with no call to the daemon.
+An older `hooks.json` that still runs the two shell and MCP events gets `{"permission": "ask"}` at once, with no call to the daemon. One that still runs `preToolUse` gets `{"permission": "allow"}`.
 
 ## One turn ending, and a line you queued
 

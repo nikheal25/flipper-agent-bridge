@@ -34,7 +34,7 @@ PYTHONPATH="/path/to/flipper-agent-bridge" "/path/to/flipper-agent-bridge/.venv/
 - With a clone, run `install` (or `flipper-bridge setup`) again after you move the clone or recreate `.venv`. A `uv tool` install does not point at a clone, so there is nothing to redo.
 - New Claude Code sessions pick up the change; running sessions do not.
 
-What `show` prints from a clone (the `PermissionRequest` entry with the default `permission_wait_s` of 30):
+What `show` prints from a clone (the `PermissionRequest` entry with the default `permission_wait_s` of 600):
 
 ```json
 {
@@ -47,7 +47,7 @@ What `show` prints from a clone (the `PermissionRequest` entry with the default 
     "Notification":       [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}],
     "PostToolUseFailure": [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}],
     "StopFailure":        [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}],
-    "PermissionRequest":  [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook --timeout 30", "timeout": 60}]}],
+    "PermissionRequest":  [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook --timeout 600", "timeout": 630}]}],
     "SubagentStart":      [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}],
     "SubagentStop":       [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}]
   }
@@ -208,7 +208,7 @@ Claude Code does not wait for this hook before it shows its own prompt. Its prom
 - A question that times out writes no "No answer": the row goes back to its previous content, or shows the held message.
 - While an agent drives one of the Flipper's own apps (`flipper_open_app`), the question is not shown at all. The terminal asks.
 
-**Where the question is asked** is `permission_wait_s` in `config.json` (default 30, 0 to 600; [running.md](running.md#host-settings)). It is how many seconds the question stays on the Flipper.
+**Where the question is asked** is `permission_wait_s` in `config.json` (default 600, 0 to 600; [running.md](running.md#host-settings)). It is the most seconds the question stays on the Flipper. With the default, the buttons stay on the Flipper until you answer, in the terminal or on the Flipper, for at most 10 minutes. After that the Flipper question closes and the terminal prompt stays.
 
 - With 0 the hook does not ask: it sends a loud "Allow `<tool_name>`?" row update in state `idle` (the Needs you event: yellow blink, buzz and sound by default), prints nothing, and the terminal asks.
 - The value is written into the hook command when the hooks are installed, so run `flipper-bridge setup` again after you change it.
@@ -218,7 +218,7 @@ Claude Code does not wait for this hook before it shows its own prompt. Its prom
 
 A turn that ends in an API error, such as a rate or usage limit, turns the row Failed through the `StopFailure` hook, with the error name Claude Code gives (`rate_limit`, `overloaded`, ...). Without that hook the row stays as it was, for example Working.
 
-Daemon log lines: `ask req_xxx open for <sid>: 'title'`, then `ask req_xxx for <sid>: answered 'Allow'`, `dismissed`, `no answer in 30s` or `asker gone`; `ask open for <sid>: held 'Needs you'` for a held message; and `ask for <sid>: the Flipper is in use, not shown`.
+Daemon log lines: `ask req_xxx open for <sid>: 'title'`, then `ask req_xxx for <sid>: answered 'Allow'`, `dismissed`, `no answer in 600s` or `asker gone`; `ask open for <sid>: held 'Needs you'` for a held message; and `ask for <sid>: the Flipper is in use, not shown`.
 
 ### Events inside a subagent
 
@@ -351,7 +351,7 @@ From the Claude Code hooks reference, <https://code.claude.com/docs/en/hooks>:
 |---|---|---|
 | `event` (positional) | from stdin | Used only when the JSON has no `hook_event_name`. |
 | `--agent NAME` | `claude` | Agent name: picks the mark on the row and the `sid` prefix. |
-| `--timeout SECONDS` | `240` | How long `PermissionRequest` keeps the question on the Flipper when you run `flipper-bridge hook` by hand. `flipper-bridge hooks install` writes `permission_wait_s` instead (default 30, 0 to 600). `0` sends a Needs you update and does not ask. |
+| `--timeout SECONDS` | `240` | How long `PermissionRequest` keeps the question on the Flipper when you run `flipper-bridge hook` by hand. `flipper-bridge hooks install` writes `permission_wait_s` instead (default 600, 0 to 600). `0` sends a Needs you update and does not ask. |
 
 ## Testing a hook by hand
 
