@@ -1326,9 +1326,8 @@ def hook_sid(agent: str, session_id: object, project: str) -> str:
 
 # Hook events that matter even when fired inside a subagent (`agent_id` set): the subagent list,
 # its tool calls and failures, and anything that needs the owner. Everything else is the main
-# conversation's. A subagent's PermissionRequest must be here: Claude Code shows no terminal
-# prompt for a background subagent, so the question on the Flipper is the only place the owner
-# can answer it. Without it Claude Code decides alone (in auto mode it lets the call through).
+# conversation's. A subagent's PermissionRequest is here so that its row says what is waiting:
+# the hook sends the Needs you note and returns at once, and Claude Code asks by itself.
 SUBAGENT_EVENTS = (
     "SubagentStart",
     "SubagentStop",
@@ -1406,7 +1405,7 @@ def cmd_hook(args) -> None:
     event = canonical_hook_event(data.get("hook_event_name") or args.event)
     # the hook ends itself before Claude Code's timeout (`flipper-bridge hooks install` writes 20 s, and the
     # permission wait + 30 s for PermissionRequest), so a slow daemon costs the agent less
-    asking = event == "PermissionRequest" and args.timeout > 0
+    asking = event == "PermissionRequest" and args.timeout > 0 and not data.get("agent_id")
     disarm = arm_deadline(args.timeout + 25 if asking else HOOK_DEADLINE_S)
     try:
         cwd = data.get("cwd")
@@ -1577,11 +1576,13 @@ def cmd_hook(args) -> None:
             pass  # not a yes or no: the computer asks, the Notification hook shows Needs you
         elif event == "PermissionRequest" and (
             args.timeout <= 0
+            or data.get("agent_id")
             or len(json.dumps(permission_detail(data.get("tool_input")))) > PERMISSION_TEXT_MAX
         ):
             # permission_wait_s = 0: the terminal asks; the row just says what is waiting (the
             # Needs you event: yellow blink, buzz and sound by default). So does a request too long
-            # to send whole: the badge rules could not see all of it
+            # to send whole: the badge rules could not see all of it. So does a subagent's request:
+            # the hook must not hold it, because no terminal prompt shows while this hook waits
             client.call(
                 "notify",
                 wait=30,

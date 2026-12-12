@@ -271,12 +271,19 @@ def test_a_question_or_a_plan_never_gets_allow_deny(monkeypatch, capsys, tool, t
     assert calls == [] and out == "" and err == ""
 
 
-def test_a_subagents_permission_request_asks_on_the_flipper(monkeypatch, capsys):
-    """Claude Code shows no terminal prompt for a background subagent, so the Flipper is the only
-    place the owner can answer. Skipping it let a subagent's commit through with nobody asked."""
+def test_a_subagents_permission_request_is_never_held(monkeypatch, capsys):
+    """The hook must not hold a subagent's request: no ask on the Flipper, one Needs-you note that
+    says what is waiting, and nothing printed, so Claude Code asks by itself."""
     payload = {**PERM, "agent_id": "agent-abc123", "agent_type": "general-purpose"}
+    calls, out, err = run_hook(monkeypatch, capsys, payload, result={"queued": True})
+    params = _only_notify(calls, title="Allow Bash?", body="rm -rf build", state="idle", fire=True)
+    assert "options" not in params
+    assert out == "" and err == ""
+
+
+def test_a_main_session_permission_request_still_asks_on_the_flipper(monkeypatch, capsys):
     answer = {"id": "req_1", "index": 1, "label": "Deny", "timed_out": False}
-    calls, out, err = run_hook(monkeypatch, capsys, payload, result=answer)
+    calls, out, err = run_hook(monkeypatch, capsys, PERM, result=answer)
     ((op, _, params),) = calls
     assert op == "ask" and params["title"] == "Allow Bash?" and params["options"] == ["Allow", "Deny"]
     assert json.loads(out)["hookSpecificOutput"]["decision"]["behavior"] == "deny" and err == ""
