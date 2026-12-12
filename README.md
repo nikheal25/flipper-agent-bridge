@@ -407,7 +407,7 @@ make test                  # run the Python and C tests; needs uv and a C compil
 
 In a clone, `./flipper-bridge` runs the same command from the source. How to build the app, the checks before a pull request and the release steps are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-See also [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
+See also [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## License
 

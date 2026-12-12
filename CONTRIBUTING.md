@@ -55,7 +55,6 @@ Users clone the repository, run `uv tool install .` and use `flipper-bridge`. Co
 | `CHANGELOG.md` | Release notes; add a line for every user-visible change. |
 | `SECURITY.md` | How to report a vulnerability. |
 | `CODE_OF_CONDUCT.md` | Expected behaviour. |
-| `ACKNOWLEDGEMENTS.md` | Projects this builds on. |
 
 ## Setup
 

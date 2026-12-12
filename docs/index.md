@@ -15,7 +15,6 @@
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed in each release. |
 | [../SECURITY.md](../SECURITY.md) | How to report a security problem and what the bridge exposes (loopback MCP, user-only socket). |
 | [../CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | How we treat each other. |
-| [../ACKNOWLEDGEMENTS.md](../ACKNOWLEDGEMENTS.md) | Projects this builds on. |
 | [../website/static/llms.txt](../website/static/llms.txt) | Index of the website pages for agents (published as `/llms.txt`). |
 | [images/](images/) | Five device screenshots used in the README and running.md: `home-list.png`, `tab-now.png`, `question.png`, `settings-disconnect.png` and `disconnect-confirm.png`. |
 | [../.claude/skills/flipper-sense/SKILL.md](../.claude/skills/flipper-sense/SKILL.md) | A Claude Code skill that ships with the repo: how an agent uses the Flipper's radios and readers through the MCP tools, with playbooks and launch templates. |
