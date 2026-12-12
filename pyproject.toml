@@ -1,7 +1,7 @@
 [project]
 name = "flipper-agent-bridge"
-version = "1.0.1"
-description = "Let AI agents talk to a Flipper Zero over Bluetooth: MCP server + Claude Code hooks"
+version = "1.0.2"
+description = "See your AI coding agents on a Flipper Zero and answer them with its buttons: hooks for Claude Code, Cursor and pi, and an MCP server"
 readme = "README.md"
 license = {text = "MIT"}
 # One fixed Python: `uv tool install .` takes the newest Python this range allows, and the
