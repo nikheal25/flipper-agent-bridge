@@ -95,11 +95,11 @@ While a question is open for a `sid`:
 - the last held message is sent if the question times out
 - a button answer (Back included) drops the held message, and so does an asker that hung up
 
-Claude Code shows its own permission prompt in the terminal while the hook is still running. If you answer in the terminal, Claude Code kills the hook. The daemon sees the socket close, cancels the question, and restores the previous row, quietly.
+When the hook asks (`permission_wait_s` above 0), Claude Code shows its own permission prompt in the terminal while the hook is still running. If you answer in the terminal, Claude Code kills the hook. The daemon sees the socket close, cancels the question, and restores the previous row, quietly.
 
 While the link is paused (`flipper-bridge disconnect`), an `ask` returns at once with index `-1`, `timed_out` and `paused` true, and nothing is shown. The terminal's own prompt is the answer.
 
-`flipper-bridge ask` waits up to `--timeout` seconds (default 120). The Claude Code permission hook waits `permission_wait_s` (default 30, range 0 to 600). `0` does not ask: the row shows Needs you and the computer's own prompt is the answer. A timeout returns index `-1` and does not write a "No answer" row.
+`flipper-bridge ask` waits up to `--timeout` seconds (default 120). The Claude Code permission hook waits `permission_wait_s` (default 0, range 0 to 600). `0`, the default, does not ask: the row shows Needs you and the computer's own prompt is the answer. A timeout returns index `-1` and does not write a "No answer" row.
 
 A question is answered on the Flipper: a button, a learned infrared remote key ([Infrared](../usage/infrared.md)), or a badge tap for a badge question ([NFC](../usage/nfc.md)). A badge question takes only the badge; a button press on it counts as no answer. The daemon refuses an injected key while a question is open: `press` (`flipper-bridge press` through the daemon, the MCP tool `flipper_press`), `app_open` and `app_close` fail with `a question is open on the Flipper: only the person holding it can answer`. A direct Bluetooth link without the daemon (`flipper-bridge send --press`) has no such check, but it cannot connect while the daemon holds the link.
 

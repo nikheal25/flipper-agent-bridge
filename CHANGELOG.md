@@ -19,7 +19,8 @@ First public release.
 ### Questions
 
 - An agent can ask a question with one to four options. You answer with the Flipper's buttons, and the answer goes back to the agent that asked.
-- A Claude Code permission prompt shows as Allow / Deny on the Flipper for `permission_wait_s` seconds. Claude Code shows its own prompt in the terminal at the same time, and an answer in either place ends the question.
+- The bridge only shows what Claude Code does and takes no part in its decisions. A permission prompt plays the Needs you alert on the Flipper, and the terminal asks as always.
+- With `permission_wait_s` from 1 to 600, a Claude Code permission prompt also shows as Allow / Deny on the Flipper for that many seconds. Claude Code shows its own prompt in the terminal at the same time, and an answer in either place ends the question. A subagent's permission request is never asked on the Flipper.
 - A question reminder: the LED blinks and the Flipper buzzes again while a question waits.
 
 ### Agents

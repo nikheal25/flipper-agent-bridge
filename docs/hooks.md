@@ -1,6 +1,6 @@
 # Claude Code hooks
 
-With the hooks installed, every Claude Code session registers itself on the Flipper, keeps its row up to date while it works, and lets you answer permission prompts from the device. The agent needs no MCP server for this; the hooks talk to the daemon directly.
+With the hooks installed, every Claude Code session registers itself on the Flipper, keeps its row up to date while it works, and shows its permission prompts on the device. You can also turn on answering them there (see [Permission decisions](#permission-decisions)). The agent needs no MCP server for this; the hooks talk to the daemon directly.
 
 ## Install
 
@@ -34,7 +34,7 @@ PYTHONPATH="/path/to/flipper-agent-bridge" "/path/to/flipper-agent-bridge/.venv/
 - With a clone, run `install` (or `flipper-bridge setup`) again after you move the clone or recreate `.venv`. A `uv tool` install does not point at a clone, so there is nothing to redo.
 - New Claude Code sessions pick up the change; running sessions do not.
 
-What `show` prints from a clone (the `PermissionRequest` entry with the default `permission_wait_s` of 30):
+What `show` prints from a clone (the `PermissionRequest` entry with the default `permission_wait_s` of 0):
 
 ```json
 {
@@ -47,7 +47,7 @@ What `show` prints from a clone (the `PermissionRequest` entry with the default 
     "Notification":       [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}],
     "PostToolUseFailure": [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}],
     "StopFailure":        [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}],
-    "PermissionRequest":  [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook --timeout 30", "timeout": 60}]}],
+    "PermissionRequest":  [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook --timeout 0", "timeout": 30}]}],
     "SubagentStart":      [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}],
     "SubagentStop":       [{"hooks": [{"type": "command", "command": "... -m bridge.cli hook", "timeout": 20}]}]
   }
@@ -113,7 +113,7 @@ Cursor also runs the hooks in `~/.claude/settings.json`. A call that comes from 
 | `Stop` | `notify` | State `done`, title "Done", body = the turn's answer (see [The answer](#the-answer-stop)). The Done event: at its default level a green blink, one buzz and the success tones. When you queued a message on the Queue tab, the hook sends that message instead (see [Messages from the Queue tab](#messages-from-the-queue-tab)). | no |
 | `StopFailure` | `notify` | State `failed`. The title is the error name Claude Code gives (`rate_limit`, `overloaded`, ...; "Failed" when there is none), cut to 40 characters. The body is `last_assistant_message` as one line, up to 600 characters. The Failed event: at its default level a red long blink, a long buzz and the error tones. | no |
 | `Notification` | `notify` | State `idle`. The title comes from `notification_type`: "Needs you" (`permission_prompt`), "Has a question" (`elicitation_dialog`), else "Note". The body is the message (else the notification's title), up to 600 characters, or "Check the terminal". The Needs you event: at its default level a yellow double blink, one short buzz and the warn sound. `idle_prompt` (sent about a minute after the turn ended) sends nothing: the row keeps "Done" and the answer. | no |
-| `PermissionRequest` | `ask` | The question "Allow `<tool_name>`?" with the options **Allow** / **Deny**. The body is `command`, `file_path` or `description` from `tool_input`, else `tool_input` as JSON. The hook sends it whole, so the [badge rules](hardware.md) see all of it; the screen shows the first 600 characters. A body over 48 KiB is not asked on the Flipper: the row shows a Needs you update and the terminal asks. Double buzz. See [Permission decisions](#permission-decisions). | |
+| `PermissionRequest` | `ask` (`notify` by default) | By default (`permission_wait_s` is 0) the row reads "Allow `<tool_name>`?" with the command or path, as a Needs you update, and the terminal asks. With `permission_wait_s` above 0 it is the question "Allow `<tool_name>`?" with the options **Allow** / **Deny**. The body is `command`, `file_path` or `description` from `tool_input`, else `tool_input` as JSON. The hook sends it whole, so the [badge rules](hardware.md) see all of it; the screen shows the first 600 characters. A body over 48 KiB is not asked on the Flipper: the row shows a Needs you update and the terminal asks. Double buzz. See [Permission decisions](#permission-decisions). | |
 | `SubagentStart` | `subagent` | The session's running subagents (`subs`, `subn`) gain this one; state, title and body stay. Sent with `ev=subagent`. | yes |
 | `SubagentStop` | `subagent` | The subagent leaves the running list. Its final text joins the session's last 3 finished ones (`subdone`). A stop for an agent that never started (Claude Code's internal agents) changes nothing. Sent with `ev=subagent_done`. | yes |
 | `SessionEnd` | `remove` | The row is removed. | |
@@ -187,7 +187,9 @@ A message reaches a Claude Code session only through this hook, that is, when a 
 
 ### Permission decisions
 
-For `PermissionRequest` the hook prints a decision only when a button was pressed. OK on **Allow**:
+The bridge shows what the agent does and does not change how Claude Code runs. By default (`permission_wait_s` is 0) the hook only shows the permission prompt on the Flipper, prints no decision and returns at once, and Claude Code asks in the terminal as it does without the bridge. Allow / Deny on the Flipper is an extra you turn on, and even then the terminal prompt stays.
+
+The rest of this section is what happens when `permission_wait_s` is above 0. The hook then prints a decision only when a button was pressed. OK on **Allow**:
 
 ```json
 {"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": {"behavior": "allow"}}}
@@ -208,13 +210,13 @@ Claude Code does not wait for this hook before it shows its own prompt. Its prom
 - A question that times out writes no "No answer": the row goes back to its previous content, or shows the held message.
 - While an agent drives one of the Flipper's own apps (`flipper_open_app`), the question is not shown at all. The terminal asks.
 
-**Where the question is asked** is `permission_wait_s` in `config.json` (default 30, 0 to 600; [running.md](running.md#host-settings)). It is how many seconds the question stays on the Flipper.
+**Where the question is asked** is `permission_wait_s` in `config.json` (default 0, 0 to 600; [running.md](running.md#host-settings)). With a number from 1 to 600 it is how many seconds the question stays on the Flipper.
 
-- With 0 the hook does not ask: it sends a loud "Allow `<tool_name>`?" row update in state `idle` (the Needs you event: yellow blink, buzz and sound by default), prints nothing, and the terminal asks.
-- The value is written into the hook command when the hooks are installed, so run `flipper-bridge setup` again after you change it.
+- With 0 (the default) the hook does not ask: it sends a loud "Allow `<tool_name>`?" row update in state `idle` (the Needs you event: yellow blink, buzz and sound by default), prints nothing, and the terminal asks.
+- To turn the question on, set `"permission_wait_s": 30` in `config.json` and run `flipper-bridge setup` again. The value is written into the hook command when the hooks are installed.
 - While the link is off (`flipper-bridge disconnect`) the hook does not ask either: the daemon returns at once and the terminal asks.
 
-**Other answers.** A learned infrared remote key can answer the question too, and a question that matches an NFC badge rule shows one option, "Tap badge": only a tap of a learned badge approves it, and a button press does not count. Both are off until you set them up; see [hardware.md](hardware.md).
+**Other answers.** With `permission_wait_s` above 0, a learned infrared remote key can answer the question too, and a question that matches an NFC badge rule shows one option, "Tap badge": only a tap of a learned badge approves it, and a button press does not count. Both are off until you set them up; see [hardware.md](hardware.md).
 
 A turn that ends in an API error, such as a rate or usage limit, turns the row Failed through the `StopFailure` hook, with the error name Claude Code gives (`rate_limit`, `overloaded`, ...). Without that hook the row stays as it was, for example Working.
 
@@ -351,7 +353,7 @@ From the Claude Code hooks reference, <https://code.claude.com/docs/en/hooks>:
 |---|---|---|
 | `event` (positional) | from stdin | Used only when the JSON has no `hook_event_name`. |
 | `--agent NAME` | `claude` | Agent name: picks the mark on the row and the `sid` prefix. |
-| `--timeout SECONDS` | `240` | How long `PermissionRequest` keeps the question on the Flipper when you run `flipper-bridge hook` by hand. `flipper-bridge hooks install` writes `permission_wait_s` instead (default 30, 0 to 600). `0` sends a Needs you update and does not ask. |
+| `--timeout SECONDS` | `240` | How long `PermissionRequest` keeps the question on the Flipper when you run `flipper-bridge hook` by hand. `flipper-bridge hooks install` writes `permission_wait_s` instead (default 0, 0 to 600). `0` sends a Needs you update and does not ask. |
 
 ## Testing a hook by hand
 
@@ -364,14 +366,15 @@ echo '{"hook_event_name":"SessionStart","cwd":"/path/to/my-app"}' | flipper-brid
 # the row's badge becomes a spinner and its right column reads "Bash" (the tool's name), still no buzz
 echo '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"npm test"},"cwd":"/path/to/my-app"}' | flipper-bridge hook
 
-# the Flipper double-buzzes and shows "Allow Bash?" with the command and Allow / Deny
+# with --timeout above 0 the Flipper double-buzzes and shows "Allow Bash?" with the command and Allow / Deny
+# with --timeout 0 it shows "Allow Bash?" as a Needs you update and prints nothing
 echo '{"hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":"npm test"},"cwd":"/path/to/my-app"}' | flipper-bridge hook --timeout 30
 
 # the row disappears
 echo '{"hook_event_name":"SessionEnd","cwd":"/path/to/my-app"}' | flipper-bridge hook
 ```
 
-On the question, press OK and the decision JSON appears on stdout; press Back and nothing is printed. `flipper-bridge log` shows what the daemon did.
+On the question (with `--timeout 30`), press OK and the decision JSON appears on stdout; press Back and nothing is printed. `flipper-bridge log` shows what the daemon did.
 
 A subagent, on its own row:
 

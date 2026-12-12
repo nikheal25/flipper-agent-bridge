@@ -117,13 +117,15 @@ A `PreToolUse` whose payload has `agent_id` does not join the feed. `cmd_hook` s
 
 ### Claude Code
 
-`PermissionRequest` is installed as `bridge.cli hook --timeout <permission_wait_s>`. The default wait is 30 seconds (`permission_wait_s` in `config.json`, 0 to 600, or `flipper-bridge hooks install --permission-wait`). Claude's own hook timeout is that wait plus 30 seconds, so Claude does not kill the process while the Flipper is still waiting.
+`PermissionRequest` is installed as `bridge.cli hook --timeout <permission_wait_s>`. The default is `0` (`permission_wait_s` in `config.json`, 0 to 600, or `flipper-bridge hooks install --permission-wait`). Claude's own hook timeout is that value plus 30 seconds, so Claude does not kill the process while the Flipper is still waiting.
 
 Cursor hooks do not use it. Run `flipper-bridge setup` again after changing it.
 
-`0` does not call `ask`. The hook sends one `notify` with the question title and body, state idle, and exits. The row becomes Needs you, and Claude's own prompt answers.
+`0`, the default, does not call `ask`. The hook sends one `notify` with the question title and body, state idle, prints nothing and exits at once. The row becomes Needs you, and Claude Code asks in the terminal as it does without the bridge.
 
 A request whose detail is over 48 KiB takes the same path.
+
+To also ask on the Flipper, set `"permission_wait_s": 30` and run `flipper-bridge setup` again. The Flipper question is an extra, and the terminal prompt stays. The rest of this section is what happens when `permission_wait_s` is above 0.
 
 The hook calls `ask` with title `Allow <tool>?`, body from `command`, `file_path`, or `description` (else the whole input as JSON, not cut), and options Allow and Deny. No `fire`. No `quiet`.
 
