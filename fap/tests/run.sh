@@ -8,17 +8,16 @@ here="$(cd "$(dirname "$0")" && pwd)"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 
-# The version on the About page (APP_VERSION) and the one in the app manifest must be the same.
-header_version="$(sed -n 's/^#define APP_VERSION "\(.*\)"$/\1/p' "$here/../bridge_settings.h")"
-fam_version="$(sed -n 's/^ *fap_version="\(.*\)",$/\1/p' "$here/../application.fam")"
-if [ -z "$header_version" ] || [ "$header_version" != "$fam_version" ]; then
-    echo "FAIL version: APP_VERSION \"$header_version\" != fap_version \"$fam_version\"" >&2
+# The app's version has one home: `version` in pyproject.toml (ufbt gets it through application.fam).
+version="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/../../pyproject.toml")"
+if [ -z "$version" ]; then
+    echo "FAIL version: no version in pyproject.toml" >&2
     exit 1
 fi
 
 for name in bridge_msg bridge_log bridge_settings bridge_canned bridge_hw; do
     ${CC:-cc} -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -O1 \
-        -I"$here/.." \
+        -I"$here/.." -DFAP_VERSION="\"$version\"" \
         "$here/../$name.c" "$here/test_$name.c" \
         -o "$out/test_$name"
 done

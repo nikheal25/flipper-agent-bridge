@@ -34,14 +34,12 @@
 
 #include "bridge_msg.h" /* State, SessionOrder, MsgEv */
 
-/* The app's version, shown on Settings > About. On the device it is fap_version from
- * application.fam (ufbt passes it as FAP_VERSION), so there is one place to change; the host tests
- * have no manifest, and tests/run.sh checks the copy below says the same. */
-#ifdef FAP_VERSION
-#define APP_VERSION FAP_VERSION
-#else
-#define APP_VERSION "1.0"
+/* The app's version, shown on Settings > About. It has one home: `version` in pyproject.toml.
+ * application.fam reads it there and ufbt passes it as FAP_VERSION; tests/run.sh passes the same. */
+#ifndef FAP_VERSION
+#error "FAP_VERSION is not set: build with ufbt or with fap/tests/run.sh"
 #endif
+#define APP_VERSION FAP_VERSION
 
 /* ---------- events ------------------------------------------------------------------- */
 

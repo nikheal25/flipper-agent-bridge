@@ -180,7 +180,7 @@ A release is a `v*` tag on `main`; CI builds the app again and attaches `agent_b
 
 1. `make test` and `make lint` pass. `make wheel` builds, and `pnpm run build` in `website/` builds the site with no warning.
 2. Rebuild the app with `make fap`, upload it with `./flipper-bridge setup`, and run the hardware checks above on a real Flipper.
-3. Set the version in three places: `version` in `pyproject.toml` (then `uv lock`), `fap_version` in `fap/application.fam`, and the version in `website/docs/intro.md`.
+3. Set `version` in `pyproject.toml`. It is the only place the version is written. Then run `uv lock` and `make fap`: the lock file and the Flipper app (Settings > About) take it from there, and a test fails when the app was not rebuilt.
 4. In `CHANGELOG.md`, rename `## [Unreleased]` to the version with the date, add a fresh `## [Unreleased]` above it, and update the two links at the bottom.
 5. Commit, push, and wait for the `all-green` check.
 6. Tag and push the tag:
