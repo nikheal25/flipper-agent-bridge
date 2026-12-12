@@ -3,6 +3,6 @@ contact_links:
   - name: Security report
     url: https://github.com/nikheal25/flipper-agent-bridge/security/advisories/new
     about: Report a vulnerability privately. See SECURITY.md.
-  - name: How to run it
-    url: https://github.com/nikheal25/flipper-agent-bridge/blob/main/docs/running.md
-    about: Step-by-step setup with what you should see at each step, and a Troubleshooting section.
+  - name: Help and common problems
+    url: https://nikheal25.github.io/flipper-agent-bridge/docs/usage/troubleshooting
+    about: Fixes for the common problems and answers to common questions.

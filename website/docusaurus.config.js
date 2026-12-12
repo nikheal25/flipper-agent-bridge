@@ -120,6 +120,7 @@ const config = {
             items: [
               {label: 'GitHub', href: repoUrl},
               {label: 'Issues', href: `${repoUrl}/issues`},
+              {label: 'Contributing', to: '/docs/contributing'},
               {label: 'Changelog', href: `${repoUrl}/blob/main/CHANGELOG.md`},
               {label: 'Security model', to: '/docs/architecture/security'},
               {label: 'llms.txt', href: 'pathname:///llms.txt'},

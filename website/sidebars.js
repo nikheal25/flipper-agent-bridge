@@ -13,6 +13,7 @@ const sidebars = {
       items: ['usage/launch-and-schedule', 'usage/infrared', 'usage/nfc', 'usage/mcp'],
     },
     'usage/troubleshooting',
+    'contributing',
     {
       type: 'category',
       label: 'For developers',

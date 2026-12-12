@@ -1,12 +1,14 @@
 ---
 title: How it works
 sidebar_label: How it works
-description: The parts of Flipper Agent Bridge, how a question reaches you, and when the Bluetooth link is up.
+description: The parts of Flipper Agent Bridge, how a question reaches you, when the Bluetooth link is up, and what leaves your computer.
 ---
 
 # How it works
 
-A small background program on your computer, the daemon, holds the one Bluetooth link to the Flipper. Your agents talk to the daemon. The daemon talks to the Agent Bridge app on the Flipper.
+A small background program on your computer, **the daemon**, holds the **one Bluetooth link** to the Flipper. Your agents talk to the daemon. The daemon talks to the **Agent Bridge app** on the Flipper.
+
+## The parts
 
 ```mermaid
 flowchart LR
@@ -17,9 +19,12 @@ flowchart LR
   D[Daemon on your Mac] <-- Bluetooth LE --> F[Agent Bridge app on the Flipper]
 ```
 
-- **Hooks** are what `setup` adds to each agent. On every prompt, tool call and end of turn, the agent runs a hook, and the hook sends one line to the daemon.
-- **The daemon** keeps one row per session and sends each change to the Flipper. It starts at login.
-- **The app** shows the rows, buzzes, and sends your button presses back.
+| Part | What it does |
+|---|---|
+| **Hooks** | Setup adds them to Claude Code, Cursor and pi. On every prompt, tool call and end of turn, the agent runs a hook, and the hook sends one line to the daemon. A hook never blocks the agent. |
+| **The daemon** | Keeps one row per session and sends each change to the Flipper. It **starts at login** and keeps running. |
+| **The app** | Shows the rows, buzzes, and sends your button presses back. It is a normal Flipper app on the SD card. The Flipper keeps its **official firmware**. |
+| **MCP** | Any other agent can call the daemon's tools to show a row or ask you a question. See [Other agents](mcp.md). |
 
 ## A question, end to end
 
@@ -38,19 +43,50 @@ sequenceDiagram
   Note over A: The terminal asks at the same time. The first answer wins.
 ```
 
-![The question on the Flipper: Allow Bash?, the command, and the options Allow and Deny](/img/permission.png)
+1. Claude Code wants to run a command and runs its permission hook.
+2. The daemon puts the question on the Flipper. The Flipper buzzes.
+3. You press **OK** on Allow or Deny. The answer goes back to Claude Code.
+4. If you answer in the terminal first, the question **leaves the Flipper**.
+
+<Screen src="/img/permission.png" alt="The question on the Flipper: Allow Bash?, the command, and the options Allow and Deny" caption="A Claude Code permission question." />
+
+## A turn, end to end
+
+```mermaid
+sequenceDiagram
+  participant A as Claude Code
+  participant D as Daemon
+  participant F as Flipper
+  A->>D: new prompt
+  D->>F: row: Working, New task
+  A->>D: tool call: Bash
+  D->>F: row: Bash, Feed line
+  A->>D: turn ends, with the answer
+  D->>F: row: Done, the answer
+  F->>F: buzz
+  D->>A: a queued line, if you sent one
+```
+
+When the turn ends, the daemon checks whether you queued a line on the Flipper. If you did, the agent **goes on with that line** instead of stopping.
 
 ## When the link is up
 
 | Moment | What happens |
 |---|---|
-| An agent sends something | The daemon connects and the app opens on the Flipper. |
-| 15 minutes without agent activity | The daemon lets the Bluetooth link go. The next message connects again. |
+| An agent sends something | The daemon connects, and the app **opens by itself** on the Flipper. |
+| 15 minutes without agent activity | The daemon releases Bluetooth to save battery. The next message connects again. |
 | The link is lost | The app waits 30 seconds, then closes. |
-| `flipper-bridge disconnect` | The link stays off, also after a restart, until `flipper-bridge connect`. |
+| You turn the link off | It **stays off, also after a restart**, until you turn it on. |
+| The Mac restarts | The daemon starts at login. The next agent message connects. |
 
-The times are [settings](settings.md) you can change.
+You can change these times in [Settings](settings.md#on-the-computer).
 
 ## What leaves your computer
 
-Only what the screen shows: the start of each prompt, the tool lines, the answers and the questions. It goes over Bluetooth to the Flipper and nowhere else. Details: [Security](../architecture/security.md).
+**Only what the screen shows**: the start of each prompt, the tool lines, the answers and the questions. It goes over Bluetooth to the Flipper and **nowhere else**. Nothing is sent to a server.
+
+:::warning
+Anything you type into an agent can show on the Flipper's screen, including a secret. Keep the Flipper where only you can see it.
+:::
+
+The details are in [Security](../architecture/security.md).

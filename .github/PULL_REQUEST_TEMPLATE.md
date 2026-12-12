@@ -10,7 +10,7 @@
 - [ ] Tested on a real Flipper if the change touches `bridge/device.py`, `bridge/rpc.py` or the C app (see the Hardware checks in CONTRIBUTING.md)
 - [ ] No personal data: no names, device names, Bluetooth addresses, emails or home-directory paths in code, docs, screenshots or fixtures (`grep -rn -E '/Users/|/home/|([0-9A-F]{2}:){5}[0-9A-F]{2}' --exclude-dir=.venv --exclude-dir=.git .` is clean)
 - [ ] `CHANGELOG.md` has an entry under `## [Unreleased]`
-- [ ] Docs updated in the same PR if a limit, op, hook event, tool or return shape changed: `README.md`, `docs/protocol.md`, `docs/hooks.md` and the matching page under `website/docs/`
+- [ ] Docs updated in the same PR if a limit, op, hook event, tool or return shape changed: `README.md` and the matching page under `website/docs/`
 
 ## How to see it work
 

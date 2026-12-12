@@ -160,7 +160,7 @@ Old `hooks.json` entries for `preToolUse`, `beforeShellExecution`, `beforeMCPExe
 
 ### Permissions
 
-Cursor asks on the computer, as it does without the bridge. The hooks never put a permission question on the Flipper, and `permission_wait_s` does not apply. A [badge rule](../usage/nfc.md#badge-to-approve) never matches Cursor.
+Cursor asks on the computer, as it does without the bridge. The hooks never put a permission question on the Flipper, and `permission_wait_s` does not apply. A [badge rule](../usage/nfc.md#approve-with-a-badge) never matches Cursor.
 
 If a call to the daemon fails, the hook prints a fallback, logs one line to stderr and exits 0. It never exits 2, which Cursor reads as deny.
 
@@ -227,7 +227,7 @@ The agent is `pi`, the project is pi's working folder, and the row key is `pi:<s
 
 - **Queue messages arrive at once.** The extension checks the outbox every 2 seconds (`FZ_PI_POLL_MS`). A message starts a turn in an idle session and steers a running one. Claude Code and Cursor take a message only when a turn ends.
 - **Stats come from pi:** Context, Model, Cost, Turn output and Turns. No transcript is read.
-- **No permission question** goes to the Flipper. `permission_wait_s` does not apply, and a [badge rule](../usage/nfc.md#badge-to-approve) never matches. An agent can still call `flipper_ask` over [MCP](../usage/mcp.md).
+- **No permission question** goes to the Flipper. `permission_wait_s` does not apply, and a [badge rule](../usage/nfc.md#approve-with-a-badge) never matches. An agent can still call `flipper_ask` over [MCP](../usage/mcp.md).
 
 ### When the daemon is down
 

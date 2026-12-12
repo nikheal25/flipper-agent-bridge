@@ -1,107 +1,117 @@
 ---
-title: Infrared light and clicker
+title: Infrared
 sidebar_label: Infrared
-description: A lamp with an infrared remote shows agent state, and any remote answers questions or starts a template.
+description: Turn a lamp with an infrared remote into an agent status light, and use any TV remote to answer questions or start a template.
 ---
 
-# Infrared light and clicker
+# Infrared
 
-A lamp with an infrared remote shows what your agents do. Any remote is a clicker: one key approves a question, one dismisses it, one starts a launch template.
+The Flipper can send and receive infrared. The bridge uses that two ways:
 
-Both are off until you map something. The daemon transmits only what `ir.json` names.
+- **A status light.** A lamp with an infrared remote changes colour with your agents: green when a turn is done, red when it fails, blue when a question waits.
+- **A clicker.** Any TV remote answers questions or starts a [launch template](launch-and-schedule.md).
 
-## Status light
+Both stay **off until you set them up**. The bridge only sends signals you mapped.
 
-Save the lamp's remote with the Flipper's Infrared app (`Learn New Remote`) as `Lamp`, with buttons `Green`, `Red`, `Blue`, `Off`. Then map events to buttons:
+## Make a lamp a status light
+
+### 1. Save the lamp's remote on the Flipper
+
+On the Flipper, open the **Infrared** app, choose **Learn New Remote**, and save the lamp's buttons. Name the remote Lamp and the buttons Green, Red, Blue and Off.
+
+To check what the Flipper saved:
 
 ```sh
-# the saved remotes and their buttons
 flipper-bridge ir remotes
+```
+
+### 2. Map events to buttons
+
+```sh
 flipper-bridge ir on done Lamp:Green
 flipper-bridge ir on failed Lamp:Red
 flipper-bridge ir on question Lamp:Blue
 flipper-bridge ir on idle Lamp:Off
-# test: sends Lamp:Green now
+```
+
+### 3. Test it
+
+```sh
 flipper-bridge ir send done
-# show the mappings; remove one
+```
+
+The lamp turns green.
+
+| Event | When it fires |
+|---|---|
+| **question** | A question opens on the Flipper. |
+| **done** | A turn ends. |
+| **failed** | A turn or a launch fails. |
+| **needs_you** | An agent waits for you on the computer. |
+| **working** | An agent starts to run, or a question was answered. |
+| **idle** | No agent runs or asks any more. |
+
+To see your mappings, and to remove one:
+
+```sh
 flipper-bridge ir list
 flipper-bridge ir off done
 ```
 
-`ir on` checks the file and button through the daemon when it runs; without a daemon it writes unchecked. `ir send` needs the daemon, takes an event name or `Remote:Button`, and sends only mapped signals. `--repeat N` (1 to 3) repeats it.
+:::note
+The Flipper sends **at most one signal per second**, and the same signal not twice within 10 seconds. With the link down, or another Flipper app open, no signal is sent.
+:::
 
-| Event | When |
-|---|---|
-| `question` | A question opens on the Flipper. |
-| `done` | A turn ends (a `done` message that is not quiet). |
-| `failed` | A turn or a launch fails. |
-| `needs_you` | An agent waits for you on the computer. |
-| `working` | A row starts to run and no question waits. Also after a question is answered. |
-| `idle` | No row runs or asks any more. |
+## Use a remote as a clicker
 
-**Rate limit.** One signal per second (the newest wins). An event does not resend the last signal within 10 seconds. A manual send inside the second is refused.
+### 1. Turn the receiver on
 
-**Remote files.** The daemon reads a `.ir` file once and keeps it. `ir reload` re-reads it. Only decoded signals can be sent, not raw ones. With the link down, or another Flipper app open, no light signal is sent.
-
-## Clicker
-
-Turn on `IR remote` in Settings, General ([Settings](settings.md#on-the-flipper)). A key the app decodes goes to the computer, which looks it up in `ir.json`. `learn` waits 30 seconds for a key (`--timeout N`, 1 to 120) and fails at once while the link is off.
+On the Flipper: **Settings, General, IR remote: on**. Or from the computer:
 
 ```sh
+flipper-bridge settings set ir_remote=on
+```
+
+### 2. Teach the bridge your keys
+
+Each command waits 30 seconds for you to press a key on the remote:
+
+```sh
+# a key that picks the first option, such as Allow
 flipper-bridge ir learn approve
+# a key that skips the question, like Back
 flipper-bridge ir learn deny
-flipper-bridge ir learn play --action launch:"Run tests"
+# a key that starts a launch template
+flipper-bridge ir learn play --action launch:"Morning review"
+# a key that picks option 2
 flipper-bridge ir learn two --action option:2
-# forget a key
-flipper-bridge ir remove play
 ```
 
 | Action | What the key does |
 |---|---|
-| `approve` | Picks the first option of the open question. |
-| `deny` | Dismisses it, like Back. The computer's prompt then asks. Use `option:2` to pick Deny. |
-| `option:N` | Picks option N (1 to 4). |
-| `launch:<template>` | Starts that [launch template](launch-and-schedule.md). |
+| **approve** | Picks the first option of the open question. |
+| **deny** | Skips the question, like **Back**. The terminal then asks. To pick Deny instead, use option:2. |
+| **option:N** | Picks option N, 1 to 4. |
+| **launch:NAME** | Starts that launch template. |
 
-`learn NAME` needs `--action`, unless the name is `approve`, `deny` or `option:N`.
+A key answers like a button. Keys you did not teach are ignored. A key never answers a [badge question](nfc.md#approve-with-a-badge).
 
-A key answers like a button. Unmapped keys are ignored. A key never answers a [badge question](nfc.md#badge-to-approve). With nothing to answer, the box shows `Nothing to approve`, `No open question` or `No option N to pick`.
+To forget a key:
 
-## ir.json
-
-`~/.config/flipper-agent-bridge/ir.json` is written owner-only (mode 0600) by `flipper-bridge ir`. The daemon re-reads it when it changes.
-
-```json
-{
-  "on": {"done": "Lamp:Green", "failed": "Lamp:Red", "question": "Lamp:Blue", "idle": "Lamp:Off"},
-  "allow": ["Lamp:White"],
-  "keys": {
-    "approve": {"proto": "NEC", "addr": "04", "cmd": "08", "action": "approve"}
-  }
-}
+```sh
+flipper-bridge ir remove play
 ```
 
-| Key | Meaning |
+## Problems
+
+| You see | Fix |
 |---|---|
-| `on` | Event to `Remote:Button`. The remote is the file name without `.ir` (letters, digits, space, `_.+-`; up to 32 characters). |
-| `allow` | More `Remote:Button` signals that `ir send` and agents may send (up to 64). Edit by hand. |
-| `keys` | Name (up to 24 printable ASCII characters) to a remote key (`proto`, and `addr` and `cmd` as 1 to 8 hex digits) and its `action`. Up to 64. Written by `ir learn`. |
+| Lamp.ir is not on the Flipper | Save the remote in the Infrared app first. |
+| ... has no button 'Purple' | The button name is wrong. Names are case-sensitive. |
+| ... is not in ir.json | Map the signal first with ir on. |
+| too soon after the last signal | Wait a second: one signal per second. |
+| No key in 30 s | Turn IR remote on, keep the app open, and use a common remote (NEC, Samsung, RC5, RC6, Sony, and others). |
 
-`ir list` shows bad entries as problems.
+## The mapping file
 
-## Agents
-
-`flipper_ir_send(signal)` sends an event's signal or a `Remote:Button` in `on` or `allow`. `flipper_ir_remotes` lists remotes and buttons.
-
-## Troubleshooting
-
-| You see | Cause |
-|---|---|
-| `/ext/infrared/Lamp.ir is not on the Flipper` | Save the remote first. |
-| `... has no button 'Purple' (buttons: ...)` | The button name is wrong (case-sensitive). |
-| `Lamp:Blue is not in ir.json: map it first ...` | Map it with `ir on`, or add it to `allow`. |
-| `too soon after the last signal (one per second)` | The rate limit. |
-| `the Flipper is in use by another app` | An agent has another Flipper app open. |
-| `No key in 30 s` | `IR remote` is off, the app is not open, or the protocol is not decoded. |
-
-See also: [Wire messages](../reference/wire-messages.md#infrared), [Daemon socket](../reference/daemon-socket.md).
+The mappings live in ~/.config/flipper-agent-bridge/ir.json, readable by you only. The bridge reads it again when it changes. Agents can send mapped signals through MCP: see [MCP tools](../reference/mcp-tools.md).

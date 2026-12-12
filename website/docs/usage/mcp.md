@@ -6,30 +6,38 @@ description: Let any MCP agent show a row, ask you a question, or use the Flippe
 
 # Other agents (MCP)
 
-Any agent that speaks MCP can use the Flipper: show a row, ask you a question, take a screenshot. `flipper-bridge setup` already adds it to Claude Code and pi. For any other agent, add this one server:
+Any agent that speaks **MCP** (Model Context Protocol) can use the Flipper: show its own row, ask you a question with up to four options, buzz, or take a screenshot. Setup already adds the Flipper to **Claude Code and pi**. For any other agent, add one server address.
+
+## Add the server to an agent
+
+The server address is:
 
 ```text
 http://127.0.0.1:8420/mcp
 ```
 
-It runs on your computer only, while the daemon runs.
+It is on your computer only, and it answers while the daemon runs.
 
-## Add it to an agent
+### Cursor
 
-Cursor, in `~/.cursor/mcp.json`:
+Add this to ~/.cursor/mcp.json:
 
 ```json
 {"mcpServers": {"flipper": {"url": "http://127.0.0.1:8420/mcp"}}}
 ```
 
-Codex, in `~/.codex/config.toml`:
+### Codex
+
+Add this to ~/.codex/config.toml:
 
 ```toml
 [mcp_servers.flipper]
 url = "http://127.0.0.1:8420/mcp"
 ```
 
-An agent that can only start a command uses `flipper-bridge-mcp` instead:
+### An agent that can only start a command
+
+Use the flipper-bridge-mcp command instead of the address:
 
 ```json
 {"mcpServers": {"flipper": {"command": "flipper-bridge-mcp"}}}
@@ -37,18 +45,34 @@ An agent that can only start a command uses `flipper-bridge-mcp` instead:
 
 ## Try it
 
-Ask the agent: "Call flipper_ask and ask me on the Flipper whether to commit." The question shows on the Flipper, and the agent gets your answer.
+Restart the agent, then ask it:
 
-## What the agent can do
+```text
+Call flipper_ask and ask me on the Flipper whether to commit, with the options Commit and Not yet.
+```
 
-| Tools | Do |
+The question shows on the Flipper. Pick an option with **OK**, and the agent gets your answer.
+
+## What an agent can do
+
+| Tools | What they do |
 |---|---|
-| `flipper_notify`, `flipper_end_session` | Show and update its row, and remove it. |
-| `flipper_ask` | Ask you a question with up to 4 options. |
-| `flipper_status`, `flipper_ping` | Check the link. |
-| `flipper_alert`, `flipper_screenshot` | Buzz or blink, and see the screen. |
-| `flipper_launch_list`, `flipper_launch_run` | Start a saved [launch template](launch-and-schedule.md). |
-| `flipper_ir_send`, `flipper_ir_remotes`, `flipper_nfc_wait_tap`, `flipper_tags` | [Infrared](infrared.md) and [NFC](nfc.md). |
-| `flipper_open_app`, `flipper_press`, `flipper_close_app`, `flipper_ls`, `flipper_read_file`, `flipper_write_file`, `flipper_device_log` | Drive the Flipper and its SD card. |
+| **flipper_notify**, **flipper_end_session** | Show and update the agent's row, and remove it. |
+| **flipper_ask** | Ask you a question with up to four options. |
+| **flipper_status**, **flipper_ping** | Check the link. |
+| **flipper_alert**, **flipper_screenshot** | Buzz or blink, and see the screen. |
+| **flipper_launch_list**, **flipper_launch_run** | Start a [launch template](launch-and-schedule.md). |
+| **flipper_ir_send**, **flipper_ir_remotes** | Send a mapped [infrared](infrared.md) signal. |
+| **flipper_nfc_wait_tap**, **flipper_tags** | Wait for an [NFC](nfc.md) tap. |
+| **flipper_open_app**, **flipper_press**, **flipper_close_app** | Open another Flipper app and press its buttons. |
+| **flipper_ls**, **flipper_read_file**, **flipper_write_file**, **flipper_device_log** | Read and write the Flipper's SD card. |
 
-Arguments and results: [MCP tools](../reference/mcp-tools.md). To use another port, set `FZ_MCP_PORT` for the daemon.
+Each tool's arguments and results are in [MCP tools](../reference/mcp-tools.md).
+
+:::note
+An agent should pass its own name and the project folder's name on every call, so its row is named right.
+:::
+
+:::warning
+The server has no password. Any program on your computer can call it. It never listens to the network.
+:::
