@@ -1,0 +1,46 @@
+name: Feature request
+description: Something the bridge should do and does not yet
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the Roadmap section of the README first; some ideas are already planned. Keep it short.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The situation, not the solution. Which agent, which moment, what you wish the Flipper showed or did.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like to happen
+      description: If you have a concrete idea for the tool, hook, screen or CLI command, describe it here.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Flipper app (screens, buttons, icons)
+        - Daemon / Bluetooth
+        - MCP tools
+        - Claude Code hooks
+        - Other agent integration (Cursor, Codex, Gemini, ...)
+        - CLI
+        - Docs
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Would you work on it?
+      options:
+        - label: I would like to open a pull request for this

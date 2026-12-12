@@ -1,0 +1,199 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  RUFF_VERSION: "0.14.0"
+  # Ruff settings are also in [tool.ruff] in pyproject.toml; passing them here
+  # keeps the job correct even if that section is missing or changes.
+  RUFF_ARGS: --line-length 110 --target-version py313 --exclude bridge/proto
+
+jobs:
+  python:
+    # macOS is the platform the bridge is used on; Ubuntu keeps the host code portable.
+    name: Python tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Install Python
+        run: uv python install ${{ env.PYTHON_VERSION }}
+      - name: Sync dependencies
+        run: uv sync --locked --dev
+      - name: Run pytest
+        run: uv run pytest -q
+        env:
+          FZ_VCS_TESTS: "1"
+      - name: Build the package and run it the way a user installs it
+        # `uv tool install` gives users this wheel: it must carry the Flipper app and the pi
+        # extension, and the command must start with no clone next to it.
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/dist"
+          unzip -l "$RUNNER_TEMP"/dist/*.whl | grep -q 'bridge/assets/agent_bridge.fap'
+          unzip -l "$RUNNER_TEMP"/dist/*.whl | grep -q 'bridge/pi/flipper-bridge.ts'
+          cd "$RUNNER_TEMP"
+          uv tool run --from "$RUNNER_TEMP"/dist/*.whl flipper-bridge --help
+
+  lint:
+    name: Ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Install Python
+        run: uv python install ${{ env.PYTHON_VERSION }}
+      - name: ruff check
+        run: uvx ruff@${{ env.RUFF_VERSION }} check bridge tests ${{ env.RUFF_ARGS }}
+      - name: ruff format --check
+        run: uvx ruff@${{ env.RUFF_VERSION }} format --check bridge tests ${{ env.RUFF_ARGS }}
+
+  c-tests:
+    name: C tests (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run bridge_msg host tests with ASan + UBSan
+        env:
+          CC: ${{ matrix.cc }}
+        run: sh fap/tests/run.sh
+
+  fap:
+    name: Flipper app (ufbt)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install ufbt
+        id: ufbt
+        run: |
+          python -m pip install --upgrade pip ufbt
+          echo "version=$(python -m pip show ufbt | awk '/^Version:/ {print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache ufbt SDK
+        uses: actions/cache@v6
+        with:
+          path: ~/.ufbt
+          key: ufbt-${{ runner.os }}-${{ steps.ufbt.outputs.version }}
+      - name: Build agent_bridge.fap
+        working-directory: fap
+        run: |
+          ufbt update
+          ufbt
+      - name: Check output
+        run: ls -l fap/dist/agent_bridge.fap
+      - uses: actions/upload-artifact@v7
+        with:
+          name: agent_bridge.fap
+          path: fap/dist/agent_bridge.fap
+          if-no-files-found: error
+
+  docs-site:
+    # Builds the documentation site, so a change that breaks it fails here. Publishing is in docs.yml.
+    name: Docs site build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: website/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+      - name: Install
+        working-directory: website
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        working-directory: website
+        run: pnpm run build
+
+  all-green:
+    # Single required check for branch protection: require "all-green" on main.
+    name: all-green
+    if: always()
+    needs: [python, lint, c-tests, fap, docs-site]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any job did not succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if echo "$RESULTS" | grep -Eq '"result": *"(failure|cancelled|skipped)"'; then
+            echo "A required job failed, was cancelled or was skipped."
+            exit 1
+          fi
+
+  dependabot-merge:
+    # A Dependabot update that passes every check above is merged without anyone clicking.
+    # One that fails stays open as a pull request for a person to look at.
+    name: Merge Dependabot update
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    needs: [all-green]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Squash and merge
+        run: gh pr merge --squash --delete-branch "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [python, lint, c-tests, fap]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag against pyproject.toml
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qx "version = \"$version\"" pyproject.toml || {
+            echo "Tag $GITHUB_REF_NAME does not match the version in pyproject.toml"
+            exit 1
+          }
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" 'index($0, "## [" v "]") == 1 {on = 1; next} on && /^## \[/ {exit} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
+      - uses: actions/download-artifact@v8
+        with:
+          name: agent_bridge.fap
+          path: release
+      - name: Publish the release with agent_bridge.fap
+        uses: softprops/action-gh-release@v3
+        with:
+          files: release/agent_bridge.fap
+          body_path: notes.md

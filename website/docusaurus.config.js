@@ -1,0 +1,137 @@
+// @ts-check
+import {themes as prismThemes} from 'prism-react-renderer';
+
+// The defaults are the published site. A fork sets these four variables to build its own copy;
+// .github/workflows/docs.yml sets them from the repository that runs it.
+const org = process.env.DOCUSAURUS_ORG || 'nikheal25';
+const project = process.env.DOCUSAURUS_PROJECT || 'flipper-agent-bridge';
+const siteUrl = process.env.DOCUSAURUS_URL || `https://${org}.github.io`;
+const baseUrl = process.env.DOCUSAURUS_BASE_URL || `/${project}/`;
+const repoUrl = `https://github.com/${org}/${project}`;
+
+const description =
+  'Flipper Agent Bridge shows your AI coding agent sessions (Claude Code, Cursor, pi, any MCP client) ' +
+  'on a Flipper Zero over Bluetooth LE. Answer their questions with the Flipper buttons.';
+
+/** @type {import('@docusaurus/types').Config} */
+const config = {
+  title: 'Flipper Agent Bridge',
+  tagline: 'See your coding agents on a Flipper Zero, and answer with its buttons.',
+  favicon: 'img/favicon.png',
+  url: siteUrl,
+  baseUrl,
+  trailingSlash: false,
+  organizationName: org,
+  projectName: project,
+  onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
+  onDuplicateRoutes: 'throw',
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en'],
+  },
+  markdown: {
+    mermaid: true,
+    hooks: {
+      onBrokenMarkdownLinks: 'throw',
+      onBrokenMarkdownImages: 'throw',
+    },
+  },
+  themes: [
+    '@docusaurus/theme-mermaid',
+    [
+      // Search that runs in the browser: the index is built with the site, nothing is sent anywhere.
+      '@easyops-cn/docusaurus-search-local',
+      /** @type {import('@easyops-cn/docusaurus-search-local').PluginOptions} */
+      ({
+        hashed: true,
+        indexBlog: false,
+        indexPages: false,
+        docsRouteBasePath: '/docs',
+        highlightSearchTermsOnTargetPage: false,
+        searchBarShortcutHint: true,
+      }),
+    ],
+  ],
+  presets: [
+    [
+      'classic',
+      /** @type {import('@docusaurus/preset-classic').Options} */
+      ({
+        docs: {
+          sidebarPath: './sidebars.js',
+          editUrl: `${repoUrl}/tree/main/website/`,
+        },
+        blog: false,
+        theme: {
+          customCss: './src/css/custom.css',
+        },
+      }),
+    ],
+  ],
+  themeConfig:
+    /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
+    ({
+      image: 'img/home-list.png',
+      metadata: [
+        {name: 'description', content: description},
+        {name: 'keywords', content: 'Flipper Zero, Claude Code, Cursor, MCP, coding agent, Bluetooth LE'},
+      ],
+      colorMode: {
+        defaultMode: 'light',
+        respectPrefersColorScheme: false,
+      },
+      navbar: {
+        title: 'Flipper Agent Bridge',
+        items: [
+          {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
+          {to: '/docs/usage/getting-started', label: 'Get started', position: 'left'},
+          {to: '/docs/reference/mcp-tools', label: 'Reference', position: 'left'},
+          {to: '/docs/architecture/overview', label: 'Architecture', position: 'left'},
+          {href: repoUrl, label: 'GitHub', position: 'right'},
+        ],
+      },
+      footer: {
+        style: 'dark',
+        links: [
+          {
+            title: 'Docs',
+            items: [
+              {label: 'Introduction', to: '/docs/intro'},
+              {label: 'Getting started', to: '/docs/usage/getting-started'},
+              {label: 'Troubleshooting', to: '/docs/usage/troubleshooting'},
+              {label: 'FAQ', to: '/docs/faq'},
+            ],
+          },
+          {
+            title: 'Use it',
+            items: [
+              {label: 'The screen', to: '/docs/usage/the-screen'},
+              {label: 'Claude Code', to: '/docs/usage/claude-code'},
+              {label: 'Cursor', to: '/docs/usage/cursor'},
+              {label: 'pi', to: '/docs/usage/pi'},
+              {label: 'MCP', to: '/docs/usage/mcp'},
+            ],
+          },
+          {
+            title: 'Project',
+            items: [
+              {label: 'GitHub', href: repoUrl},
+              {label: 'Issues', href: `${repoUrl}/issues`},
+              {label: 'Changelog', href: `${repoUrl}/blob/main/CHANGELOG.md`},
+              {label: 'Security model', to: '/docs/architecture/security'},
+              {label: 'llms.txt', href: 'pathname:///llms.txt'},
+            ],
+          },
+        ],
+        copyright: `Version 1.0.0 · macOS tested · official Flipper firmware 1.5.x · MIT licence`,
+      },
+      prism: {
+        theme: prismThemes.github,
+        darkTheme: prismThemes.dracula,
+        additionalLanguages: ['bash', 'json', 'toml'],
+      },
+    }),
+};
+
+export default config;

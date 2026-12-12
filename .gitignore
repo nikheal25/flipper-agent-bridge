@@ -1,0 +1,57 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editors
+.idea/
+*.swp
+*~
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node / TypeScript
+node_modules/
+dist/
+build/
+out/
+*.tsbuildinfo
+.npm/
+coverage/
+*.log
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Flipper firmware tooling (ufbt)
+.ufbt/
+*.fap
+
+# Working notes and local agent settings (the project skills under .claude/skills ship)
+.scratch/
+.claude/*
+!.claude/skills/
+
+# Design exports
+.thumbnail
+
+# ufbt / editor output
+fap/.vscode/
+fap/dist/debug/
+
+# ship the built Flipper app so users do not need ufbt
+!fap/dist/
+fap/dist/*
+!fap/dist/agent_bridge.fap

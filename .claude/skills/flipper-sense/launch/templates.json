@@ -1,0 +1,64 @@
+{
+  "templates": [
+    {
+      "name": "Scan the air",
+      "description": "What is transmitting near me? 2 minutes",
+      "cwd": "~/path/to/flipper-agent-bridge",
+      "prompt": "You were started from the Flipper's Launch screen. The owner is holding the Flipper and will read your answer on its small screen. Use the flipper-sense skill (.claude/skills/flipper-sense/SKILL.md) and run its playbook playbooks/scan-air.md from start to finish, as written. Receive only: do not send, emulate, write or save anything. Always call flipper_close_app before you finish. Your last message is the report: plain text, no Markdown, at most 500 characters, the answer first. Pass agent=\"claude\" and project=\"{project}\" to flipper_ask.",
+      "agent": "claude",
+      "mode": "headless",
+      "args": [
+        "--allowedTools",
+        "Skill,mcp__flipper__flipper_status,mcp__flipper__flipper_ask,mcp__flipper__flipper_open_app,mcp__flipper__flipper_press,mcp__flipper__flipper_screenshot,mcp__flipper__flipper_close_app,mcp__flipper__flipper_nfc_wait_tap"
+      ]
+    },
+    {
+      "name": "Find remote frequency",
+      "description": "Hold a radio remote on me: MHz and type",
+      "cwd": "~/path/to/flipper-agent-bridge",
+      "prompt": "You were started from the Flipper's Launch screen. The owner is holding the Flipper and will read your answer on its small screen. Use the flipper-sense skill (.claude/skills/flipper-sense/SKILL.md) and run its playbook playbooks/find-frequency.md from start to finish, as written. Receive only: do not send, emulate, write or save anything. Always call flipper_close_app before you finish. Your last message is the report: plain text, no Markdown, at most 500 characters, the answer first. Pass agent=\"claude\" and project=\"{project}\" to flipper_ask.",
+      "agent": "claude",
+      "mode": "headless",
+      "args": [
+        "--allowedTools",
+        "Skill,mcp__flipper__flipper_status,mcp__flipper__flipper_ask,mcp__flipper__flipper_open_app,mcp__flipper__flipper_press,mcp__flipper__flipper_screenshot,mcp__flipper__flipper_close_app,mcp__flipper__flipper_nfc_wait_tap"
+      ]
+    },
+    {
+      "name": "Identify IR remote",
+      "description": "Point a remote at me: I read its code",
+      "cwd": "~/path/to/flipper-agent-bridge",
+      "prompt": "You were started from the Flipper's Launch screen. The owner is holding the Flipper and will read your answer on its small screen. Use the flipper-sense skill (.claude/skills/flipper-sense/SKILL.md) and run its playbook playbooks/identify-remote.md from start to finish, as written. Receive only: do not send, emulate, write or save anything. Always call flipper_close_app before you finish. Your last message is the report: plain text, no Markdown, at most 500 characters, the answer first. Pass agent=\"claude\" and project=\"{project}\" to flipper_ask.",
+      "agent": "claude",
+      "mode": "headless",
+      "args": [
+        "--allowedTools",
+        "Skill,mcp__flipper__flipper_status,mcp__flipper__flipper_ask,mcp__flipper__flipper_open_app,mcp__flipper__flipper_press,mcp__flipper__flipper_screenshot,mcp__flipper__flipper_close_app,mcp__flipper__flipper_nfc_wait_tap"
+      ]
+    },
+    {
+      "name": "What is this card",
+      "description": "Hold a card or fob on my back",
+      "cwd": "~/path/to/flipper-agent-bridge",
+      "prompt": "You were started from the Flipper's Launch screen. The owner is holding the Flipper and will read your answer on its small screen. Use the flipper-sense skill (.claude/skills/flipper-sense/SKILL.md) and run its playbook playbooks/identify-card.md from start to finish, as written. Receive only: do not send, emulate, write or save anything. Always call flipper_close_app before you finish. Your last message is the report: plain text, no Markdown, at most 500 characters, the answer first. Pass agent=\"claude\" and project=\"{project}\" to flipper_ask.",
+      "agent": "claude",
+      "mode": "headless",
+      "args": [
+        "--allowedTools",
+        "Skill,mcp__flipper__flipper_status,mcp__flipper__flipper_ask,mcp__flipper__flipper_open_app,mcp__flipper__flipper_press,mcp__flipper__flipper_screenshot,mcp__flipper__flipper_close_app,mcp__flipper__flipper_nfc_wait_tap"
+      ]
+    },
+    {
+      "name": "Watch for signals",
+      "description": "List what transmits in the next 5 min",
+      "cwd": "~/path/to/flipper-agent-bridge",
+      "prompt": "You were started from the Flipper's Launch screen. The owner is holding the Flipper and will read your answer on its small screen. Use the flipper-sense skill (.claude/skills/flipper-sense/SKILL.md) and run its playbook playbooks/watch-signal.md from start to finish, as written. Receive only: do not send, emulate, write or save anything. Always call flipper_close_app before you finish. Your last message is the report: plain text, no Markdown, at most 500 characters, the answer first. Pass agent=\"claude\" and project=\"{project}\" to flipper_ask.",
+      "agent": "claude",
+      "mode": "headless",
+      "args": [
+        "--allowedTools",
+        "Skill,mcp__flipper__flipper_status,mcp__flipper__flipper_ask,mcp__flipper__flipper_open_app,mcp__flipper__flipper_press,mcp__flipper__flipper_screenshot,mcp__flipper__flipper_close_app,mcp__flipper__flipper_nfc_wait_tap"
+      ]
+    }
+  ]
+}

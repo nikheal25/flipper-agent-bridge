@@ -1,0 +1,31 @@
+# Dependabot opens one pull request per group below. CI runs on it, and the
+# "Merge Dependabot update" job in ci.yml merges it when every check passes.
+# Security fixes come the same way as soon as GitHub knows about them.
+version: 2
+updates:
+  # Python packages (pyproject.toml and uv.lock).
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      python:
+        patterns: ["*"]
+
+  # The documentation site (Docusaurus, pnpm) under website/.
+  - package-ecosystem: "npm"
+    directory: "/website"
+    schedule:
+      interval: "monthly"
+    groups:
+      docs-site:
+        patterns: ["*"]
+
+  # The actions the workflows use.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]

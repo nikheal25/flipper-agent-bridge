@@ -1,0 +1,75 @@
+[project]
+name = "flipper-agent-bridge"
+version = "1.0.0"
+description = "Let AI agents talk to a Flipper Zero over Bluetooth: MCP server + Claude Code hooks"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.13"
+keywords = ["flipper-zero", "bluetooth", "ble", "mcp", "model-context-protocol", "claude-code", "ai-agents", "hooks"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications",
+    "Topic :: System :: Hardware",
+    "Topic :: Software Development :: Embedded Systems",
+]
+dependencies = [
+    "bleak>=0.22",
+    "protobuf>=6.33,<8",
+    "mcp>=2.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/nikheal25/flipper-agent-bridge"
+Repository = "https://github.com/nikheal25/flipper-agent-bridge"
+Documentation = "https://nikheal25.github.io/flipper-agent-bridge/"
+Issues = "https://github.com/nikheal25/flipper-agent-bridge/issues"
+Changelog = "https://github.com/nikheal25/flipper-agent-bridge/blob/main/CHANGELOG.md"
+
+[project.scripts]
+flipper-bridge = "bridge.cli:main"
+flipper-bridge-mcp = "bridge.mcp_server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bridge"]
+
+# The built Flipper app ships inside the package, so `flipper-bridge setup` can upload it
+# from an installed copy (no clone). bridge/device.py reads it as bridge/assets/agent_bridge.fap.
+[tool.hatch.build.targets.wheel.force-include]
+"fap/dist/agent_bridge.fap" = "bridge/assets/agent_bridge.fap"
+
+[tool.hatch.build.targets.sdist]
+include = ["/bridge", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md"]
+
+[tool.hatch.build.targets.sdist.force-include]
+"fap/dist/agent_bridge.fap" = "fap/dist/agent_bridge.fap"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.1.post1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = ["bridge/proto"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B"]
+ignore = ["E501"]

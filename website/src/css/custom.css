@@ -1,0 +1,114 @@
+:root {
+  --ifm-color-primary: #c45c00;
+  --ifm-color-primary-dark: #b05300;
+  --ifm-color-primary-darker: #a64e00;
+  --ifm-color-primary-darkest: #894000;
+  --ifm-color-primary-light: #ce6a0f;
+  --ifm-color-primary-lighter: #d27018;
+  --ifm-color-primary-lightest: #e0893a;
+  --ifm-code-font-size: 95%;
+  --ifm-font-family-base: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ifm-heading-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ifm-font-family-monospace: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ifm-navbar-shadow: none;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #ff9a2e;
+  --ifm-color-primary-dark: #ff8a0f;
+  --ifm-color-primary-darker: #ff8200;
+  --ifm-color-primary-darkest: #d66c00;
+  --ifm-color-primary-light: #ffaa52;
+  --ifm-color-primary-lighter: #ffb366;
+  --ifm-color-primary-lightest: #ffc890;
+  --ifm-background-color: #141210;
+  --ifm-background-surface-color: #1c1916;
+  --ifm-navbar-background-color: #1c1916;
+  --ifm-footer-background-color: #100e0c;
+  --ifm-toc-border-color: #2c2824;
+  --ifm-color-emphasis-300: #3a342e;
+  --docusaurus-highlighted-code-line-bg: rgba(255, 154, 46, 0.12);
+}
+
+.hero--bridge {
+  padding: 3.5rem 0 2.5rem;
+  background:
+    radial-gradient(ellipse at top left, rgba(255, 154, 46, 0.16), transparent 46%),
+    var(--ifm-background-color);
+  border-bottom: 1px solid var(--ifm-toc-border-color);
+}
+
+.hero--bridge h1 {
+  font-size: 2.6rem;
+  letter-spacing: -0.03em;
+}
+
+.heroLead {
+  font-size: 1.15rem;
+  max-width: 42rem;
+  color: var(--ifm-font-color-secondary);
+}
+
+.shotRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-top: 1.75rem;
+}
+
+.shotRow img {
+  width: 160px;
+  height: auto;
+  image-rendering: pixelated;
+  background: #ff8c00;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0 1rem;
+}
+
+.cardGrid a {
+  display: block;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--ifm-background-surface-color);
+}
+
+.cardGrid a:hover {
+  border-color: var(--ifm-color-primary);
+  text-decoration: none;
+  color: inherit;
+}
+
+.cardGrid h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.05rem;
+}
+
+.cardGrid p {
+  margin: 0;
+  color: var(--ifm-font-color-secondary);
+}
+
+.markdown img {
+  width: 256px;
+  max-width: 100%;
+  image-rendering: pixelated;
+  background: #ff8c00;
+  border-radius: 4px;
+}
+
+article table {
+  display: table;
+  width: 100%;
+}

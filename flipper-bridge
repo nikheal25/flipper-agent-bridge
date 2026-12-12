@@ -1,0 +1,5 @@
+#!/bin/sh
+# For contributors: run the command line from this clone (`./flipper-bridge ...`).
+# Users run `uv tool install .` in the clone and get `flipper-bridge` on their PATH.
+# The module is run directly: uv's generated launcher fails when the clone's path has a space.
+exec uv run --project "$(dirname "$0")" python -m bridge.cli "$@"

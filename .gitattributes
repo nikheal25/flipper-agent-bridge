@@ -1,0 +1,7 @@
+# Built and generated files: keep them out of text diffs and language statistics.
+fap/dist/*.fap        binary
+*.png                 binary
+bridge/proto/**       linguist-generated=true
+uv.lock               linguist-generated=true
+website/pnpm-lock.yaml linguist-generated=true
+docs/design-history/** linguist-documentation=true
