@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import json
 import logging
 import os
@@ -1729,6 +1730,90 @@ def cmd_pi(args) -> None:
 
 SETUP_INSTALL_TRIES = 3  # the app upload over Bluetooth can drop mid-write; it is retried
 SETUP_CLAUDE_TIMEOUT_S = 60  # `claude mcp get` checks the server; it must not hang the setup
+REPO_URL = "https://github.com/nikheal25/flipper-agent-bridge"
+BOLD, DIM, RED, GREEN, CYAN = "1", "2", "31", "32", "36"  # ANSI codes for _paint
+SPINNER_FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+SPINNER_TICK_S = 0.1
+# a Flipper with two session rows; every line has the same width
+SETUP_BANNER = """
+  ╭───────────────────────────╮
+  │ ┌───────────────┐    ▲    │
+  │ │ ● claude Done │  ◀ ● ▶  │
+  │ │ ○ cursor Idle │    ▼    │
+  │ └───────────────┘      ↩  │
+  ╰───────────────────────────╯"""
+SETUP_NEXT = """
+{how}
+  Each agent session reports to a small daemon on this computer. The daemon shows
+  it on the Flipper over Bluetooth, one row per session. The bridge only shows:
+  your agents run exactly as before.
+
+{next}
+  1. {prog} test       the Flipper buzzes and shows "Hello" for 6 seconds
+  2. Open a NEW Claude Code, Cursor or pi session: its row appears on the Flipper.
+     Sessions that were open before this setup do not report.
+  3. {prog} status     is the daemon running, is the Flipper linked
+
+  Docs       https://github.com/nikheal25/flipper-agent-bridge#readme
+  Problems   {prog} log   ·   https://github.com/nikheal25/flipper-agent-bridge#troubleshooting
+  Remove     {prog} uninstall"""
+
+
+def _styled() -> bool:
+    """Colour and animation only on a real terminal, and never when NO_COLOR is set."""
+    return sys.stdout.isatty() and not os.environ.get("NO_COLOR") and os.environ.get("TERM") != "dumb"
+
+
+def _paint(text: str, code: str) -> str:
+    return f"\033[{code}m{text}\033[0m" if _styled() else text
+
+
+class _Indented:
+    """A stdout that indents every line a step prints, so the step's header stands out."""
+
+    def __init__(self, out) -> None:
+        self.out, self.line_start = out, True
+
+    def write(self, text: str) -> int:
+        for part in text.splitlines(keepends=True):
+            if self.line_start and part.strip() and not part[0].isspace():
+                self.out.write("   ")
+            self.out.write(part)
+            self.line_start = part.endswith(("\n", "\033[K"))  # a wiped spinner line is a fresh line
+        return len(text)
+
+    def flush(self) -> None:
+        self.out.flush()
+
+    def isatty(self) -> bool:
+        return self.out.isatty()
+
+
+@contextlib.contextmanager
+def _spinner(text: str):
+    """Show that a slow step is alive: a spinner with the seconds so far. Nothing off a terminal."""
+    if not _styled():
+        yield
+        return
+    out, stop, start = sys.stdout, threading.Event(), time.monotonic()
+
+    def spin() -> None:
+        i = 0
+        while not stop.wait(SPINNER_TICK_S):
+            frame = SPINNER_FRAMES[i % len(SPINNER_FRAMES)]
+            out.write(f"\r   {frame} {text}  {int(time.monotonic() - start)}s")
+            out.flush()
+            i += 1
+
+    thread = threading.Thread(target=spin, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join()
+        out.write("\r\033[K")  # wipe the spinner's line
+        out.flush()
 
 
 def cmd_setup(args) -> None:
@@ -1745,19 +1830,33 @@ def cmd_setup(args) -> None:
     from bridge import client, hooks_cursor, hooks_pi
     from bridge.daemon import MCP_URL, PAUSE_FILE
 
-    failed: list[str] = []
+    with_mcp = not args.no_mcp and bool(shutil.which("claude"))
+    total = 7 if with_mcp else 6
+    results: list[tuple[str, str]] = []  # (step name, "ok" | "skipped" | "failed"), in order
 
-    def step(name: str, fn) -> None:
-        print(f"== {name}")
+    def step(name: str, fn=None, skip: str = "") -> None:
+        """Run one step under its header. `skip` is the reason a step does not apply here."""
+        n = len(results) + 1
+        bar = "█" * n + "░" * (total - n)
+        print(f"\n{_paint(f'[{bar}] {n}/{total}', DIM)}  {_paint(name, BOLD)}")
+        if fn is None:
+            results.append((name, "skipped"))
+            print(f"   skipped: {skip}")
+            return
         try:
-            fn()
+            with contextlib.redirect_stdout(_Indented(sys.stdout)):
+                fn()
+            results.append((name, "ok"))
         except SystemExit as e:  # _die inside a step
-            failed.append(name)
-            print(f"   failed (exit {e.code})")
+            results.append((name, "failed"))
+            print(f"   {_paint('failed', RED)} (exit {e.code})")
         except Exception as e:
-            failed.append(name)
-            print(f"   failed: {type(e).__name__}: {e}")
+            results.append((name, "failed"))
+            print(f"   {_paint('failed', RED)}: {type(e).__name__}: {e}")
 
+    print(_paint(SETUP_BANNER, CYAN))
+    print(f"  {_paint(f'{PROG} {_version()}', BOLD)}  ·  see your AI coding agents on a Flipper Zero")
+    print(f"  This connects your agents, starts the daemon and puts the app on the Flipper: {total} steps.")
     client.allow_spawn()  # an uninstall from before is over
     PAUSE_FILE.unlink(missing_ok=True)  # a setup connects: a `disconnect` from before is over
     step("Claude Code hooks", lambda: cmd_hooks(SimpleNamespace(action="install", permission_wait=None)))
@@ -1765,7 +1864,7 @@ def cmd_setup(args) -> None:
     if hooks_cursor.HOOKS_FILE.parent.exists():  # Cursor is on this machine
         step("Cursor hooks", lambda: hooks_cursor._manage("install", hooks_cursor.HOOKS_FILE))
     else:
-        print("== Cursor hooks\n   skipped: no ~/.cursor folder (install Cursor, then run this again)")
+        step("Cursor hooks", skip="no ~/.cursor folder (install Cursor, then run this again)")
     if hooks_pi.present():  # pi is on this machine
 
         def pi_extension() -> None:
@@ -1774,7 +1873,7 @@ def cmd_setup(args) -> None:
 
         step("pi extension", pi_extension)
     else:
-        print("== pi extension\n   skipped: no pi found (install pi, then run this again)")
+        step("pi extension", skip="no pi found (install pi, then run this again)")
     if shutil.which("launchctl"):
         step("Daemon login service (restarted)", lambda: cmd_daemon(SimpleNamespace(action="install")))
     else:
@@ -1790,7 +1889,8 @@ def cmd_setup(args) -> None:
         print("   connecting to the Flipper (up to a minute; the Flipper may show its launcher meanwhile)")
         for attempt in range(1, SETUP_INSTALL_TRIES + 1):
             try:
-                r = client.call("install", wait=120, path=str(FAP_LOCAL))
+                with _spinner("talking to the Flipper over Bluetooth"):
+                    r = client.call("install", wait=120, path=str(FAP_LOCAL))
                 done = "already this build" if r.get("unchanged") else f"installed ({r.get('bytes')} bytes)"
                 print(f"   {done}: Apps > Tools > Agent Bridge")
                 return
@@ -1801,37 +1901,42 @@ def cmd_setup(args) -> None:
         raise RuntimeError(last or "no answer")
 
     step("App on the Flipper", install_app)
-    if not args.no_mcp and shutil.which("claude"):
-        try:
+    if with_mcp:
+
+        def mcp_server() -> None:
+            run = {"capture_output": True, "text": True, "stdin": subprocess.DEVNULL}
+            try:
+                r = subprocess.run(["claude", "mcp", "get", "flipper"], timeout=SETUP_CLAUDE_TIMEOUT_S, **run)
+                registered = r.returncode == 0
+            except (OSError, subprocess.SubprocessError):
+                registered = False  # the add below reports what is wrong
+            if registered:
+                print("already registered with Claude Code")
+                return
             r = subprocess.run(
-                ["claude", "mcp", "get", "flipper"],
-                capture_output=True,
-                text=True,
-                stdin=subprocess.DEVNULL,
+                ["claude", "mcp", "add", "--transport", "http", "--scope", "user", "flipper", MCP_URL],
                 timeout=SETUP_CLAUDE_TIMEOUT_S,
+                **run,
             )
-            registered = r.returncode == 0
-        except (OSError, subprocess.SubprocessError):
-            registered = False  # the add below reports what is wrong
-        if registered:
-            print("== MCP server\n   already registered with Claude Code")
-        else:
-            step(
-                "MCP server (Claude Code)",
-                lambda: subprocess.run(
-                    ["claude", "mcp", "add", "--transport", "http", "--scope", "user", "flipper", MCP_URL],
-                    check=True,
-                    stdin=subprocess.DEVNULL,
-                    timeout=SETUP_CLAUDE_TIMEOUT_S,
-                ),
-            )
+            if r.returncode:
+                raise RuntimeError((r.stderr or r.stdout or "").strip()[:300] or f"exit {r.returncode}")
+            print(f"registered with Claude Code: {MCP_URL}")
+
+        step("MCP server (Claude Code)", mcp_server)
+    marks = {"ok": _paint("✔", GREEN), "skipped": _paint("–", DIM), "failed": _paint("✖", RED)}
+    print(f"\n{_paint('What happened', BOLD)}")
+    for name, state in results:
+        print(f"  {marks[state]} {name}" + ("" if state == "ok" else f"  ({state})"))
+    failed = [name for name, state in results if state == "failed"]
     if failed:
-        print("== done with failures: " + ", ".join(failed))
+        print(f"\n{_paint('Setup is done with failures: ' + ', '.join(failed), RED)}")
         if "App on the Flipper" in failed:
-            print(f"   {rpc.NOT_ADVERTISING_HINT}")
-        print(f"   fix what the step says, then run `{PROG} setup` again: it is safe to repeat")
+            print(f"  {rpc.NOT_ADVERTISING_HINT}")
+        print(f"  Fix what the step says, then run `{PROG} setup` again: it is safe to repeat.")
+        print(f"  More detail: `{PROG} log`  ·  {REPO_URL}#troubleshooting")
         sys.exit(1)
-    print("== done\n   new Claude Code, Cursor and pi sessions pick the hooks up; open a new one.")
+    print(f"\n{_paint('✔ Setup complete. You are done.', GREEN)}")
+    print(SETUP_NEXT.format(prog=PROG, how=_paint("How it works", BOLD), next=_paint("Next", BOLD)))
 
 
 UNINSTALL_FLIPPER_TRIES = 3  # the Flipper advertises again a few seconds after the daemon lets go

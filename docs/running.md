@@ -68,7 +68,7 @@ Once `flipper-bridge ping` works, one command does steps 5, 9, 10 and 11 below f
 flipper-bridge setup
 ```
 
-Add `--no-mcp` to skip registering the MCP server with Claude Code and pi. It runs these steps in order, prints `== <step>` and the result for each, and a failing step never stops the next:
+Add `--no-mcp` to skip registering the MCP server with Claude Code and pi. It runs these steps in order, prints a numbered header with a progress bar (`[███░░░░] 3/7`) and the result for each, and a failing step never stops the next:
 
 1. Claude Code hooks (`flipper-bridge hooks install`).
 2. Claude Code status line (`flipper-bridge statusline install`).
@@ -78,7 +78,9 @@ Add `--no-mcp` to skip registering the MCP server with Claude Code and pi. It ru
 6. The app on the Flipper (`flipper-bridge install`, through the daemon). The daemon has just restarted, so this step first waits for the Bluetooth link (up to a minute; the Flipper may show its launcher for a moment while the app is closed and started again). When the Flipper already holds this exact build (the device's md5 matches) nothing is written and the step prints `already this build`; a real upload is tried up to 3 times, 8 seconds apart, because a Bluetooth upload can drop.
 7. The MCP server registration with Claude Code (`claude mcp add --transport http --scope user flipper http://127.0.0.1:8420/mcp`). Skipped when it is already registered, with `--no-mcp`, or when the `claude` command is not installed.
 
-Setup also ends a `flipper-bridge disconnect` (see [Turn the link off and on](#turn-the-link-off-and-on)). If any step failed, it ends with `done with failures: <steps>` and exits 1; fix what the step says and run it again, it is safe to repeat. On success it prints `done`; open new Claude Code, Cursor and pi sessions to pick the hooks up.
+Setup also ends a `flipper-bridge disconnect` (see [Turn the link off and on](#turn-the-link-off-and-on)). The end lists every step under "What happened" as done, skipped or failed. If any step failed, it prints `Setup is done with failures: <steps>` and exits 1; fix what the step says and run it again, it is safe to repeat.
+
+On success it prints `Setup complete. You are done.`, then how the bridge works, the next commands (`flipper-bridge test`, `flipper-bridge status`) and the documentation link. Open new Claude Code, Cursor and pi sessions to pick the hooks up. Colours and the spinner show only in a terminal, and not when `NO_COLOR` is set.
 
 `flipper-bridge setup` is also how you update: see [Update to a new version](#14-update-to-a-new-version). The sections below are the same steps one at a time, for when you want only some of them or a step failed.
 

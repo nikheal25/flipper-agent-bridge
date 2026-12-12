@@ -36,7 +36,7 @@ uv installs the package in its own environment and puts `flipper-bridge` on your
 flipper-bridge setup
 ```
 
-One command installs everything, in this order. Each step prints a line that starts with `==`, then its result.
+One command installs everything, in this order. Each step prints a numbered header with a progress bar (`[███░░░░] 3/7`), then its result.
 
 | Step | What it does |
 |---|---|
@@ -48,7 +48,7 @@ One command installs everything, in this order. Each step prints a line that sta
 | App on the Flipper | Connects (up to a minute, 3 tries), then copies the app. It prints `already this build` when the Flipper has it. |
 | MCP server | Registers the flipper MCP server with Claude Code, when the `claude` command exists. |
 
-A failing step does not stop the next one. At the end you see `== done`, or `== done with failures: ...` and exit code 1. Fix what the step says and run `flipper-bridge setup` again: it is safe to repeat.
+A failing step does not stop the next one. The end lists every step under "What happened" as done, skipped or failed. On success you see `Setup complete. You are done.`, then the next commands and the documentation link. With a failed step you see `Setup is done with failures: ...` and exit code 1: fix what the step says and run `flipper-bridge setup` again, because it is safe to repeat.
 
 The first Bluetooth use makes macOS ask for permission. Allow it. If the Flipper asks you to confirm pairing, confirm it on both sides.
 

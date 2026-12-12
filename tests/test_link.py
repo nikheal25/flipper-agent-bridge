@@ -348,4 +348,4 @@ def test_setup_ends_a_disconnect(monkeypatch, capsys, pause_file):
         monkeypatch.setattr(cli, name, lambda a: None)
     monkeypatch.setattr(client, "call", lambda op, wait=0, **kw: {"unchanged": True})
     code, out, _ = run(monkeypatch, capsys, "setup", "--no-mcp")
-    assert code == 0 and "== done" in out and not pause_file.exists()
+    assert code == 0 and "Setup complete" in out and not pause_file.exists()

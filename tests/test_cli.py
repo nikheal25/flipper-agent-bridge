@@ -750,6 +750,23 @@ def test_hook_entries_permission_wait_sets_timeout_and_argument():
     assert _hook_entries(10**6)["PermissionRequest"][0]["hooks"][0]["command"].endswith("--timeout 600")
 
 
+def test_setup_banner_is_a_clean_box_and_steps_print_indented(capsys):
+    from bridge import cli
+
+    lines = cli.SETUP_BANNER.strip("\n").splitlines()
+    assert len({len(line) for line in lines}) == 1 and all(line.startswith("  ") for line in lines)
+    out = cli._Indented(sys.stdout)
+    out.write("installed\n   already indented\n")
+    out.write("half a line, ")
+    out.write("then its end\n\nnext\n")
+    assert capsys.readouterr().out == (
+        "   installed\n   already indented\n   half a line, then its end\n\n   next\n"
+    )
+    with cli._spinner("quiet off a terminal"):
+        pass
+    assert capsys.readouterr().out == ""
+
+
 def test_remove_command_calls_the_daemon(monkeypatch, capsys):
     from bridge import client
     from bridge.cli import main
@@ -957,7 +974,12 @@ def test_setup_runs_every_step_and_reports_failures(monkeypatch, capsys, tmp_pat
     attempts.append(1)  # the first call succeeds now
     cli.cmd_setup(SimpleNamespace(no_mcp=False))
     out = capsys.readouterr().out
-    assert "skipped: no ~/.cursor folder" in out and "already registered" in out and "== done\n" in out
+    assert "skipped: no ~/.cursor folder" in out and "already registered" in out
+    # the end says it is over, what happened to every step, and what to do next
+    assert "Setup complete. You are done." in out and "[███████] 7/7  MCP server (Claude Code)" in out
+    assert "✔ Claude Code hooks" in out and "– Cursor hooks  (skipped)" in out
+    assert "1. flipper-bridge test" in out and f"{cli.REPO_URL}#readme" in out
+    assert "\033[" not in out  # no colour codes when the output is not a terminal
     assert "skipped: no pi found" in out and not any(o.startswith("pi:") for o in order)
 
 
@@ -1408,7 +1430,7 @@ def test_setup_survives_a_claude_command_that_hangs(monkeypatch, capsys, tmp_pat
     cli.cmd_setup(SimpleNamespace(no_mcp=False))
     assert [r[0][:3] for r in runs] == [["claude", "mcp", "get"], ["claude", "mcp", "add"]]
     assert all(t == cli.SETUP_CLAUDE_TIMEOUT_S for _, t in runs)
-    assert "== done" in capsys.readouterr().out
+    assert "Setup complete" in capsys.readouterr().out
 
 
 def test_daemon_status_stop_and_log_without_a_daemon(monkeypatch, capsys, tmp_path):
