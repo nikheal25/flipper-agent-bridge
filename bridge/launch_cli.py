@@ -120,9 +120,10 @@ def cmd_run(args) -> None:
 
 def cmd_runs(args) -> None:
     runs = _daemon("launch_runs")
-    if not runs:
+    if not isinstance(runs, list) or not runs:
         print("no runs since the daemon started")
-    for r in runs:  # type: ignore[union-attr]
+        return
+    for r in runs:
         started = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(r["started"]))
         state = "running" if r["alive"] else f"exit {r['exit_code']}"
         print(

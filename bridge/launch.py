@@ -144,9 +144,6 @@ class Loaded:
         return next((t for t in self.templates if t.name == name), None)
 
 
-# ---- launch.json -----------------------------------------------------------------------------
-
-
 def clean_name(value: object) -> str:
     """A template name: 1 to NAME_MAX printable ASCII characters without `|`. Raises LaunchError."""
     if not isinstance(value, str) or not value.strip():
@@ -389,9 +386,6 @@ def set_all_enabled(path: Path, enabled: bool) -> None:
     write_raw(path, data)
 
 
-# ---- the command a template runs ----------------------------------------------------------------
-
-
 def expand_prompt(prompt: str, cwd: str, now: datetime) -> str:
     """The prompt with {date} (2025-01-31), {time} (09:00), {project} (the folder's name) and
     {cwd} filled in. Other braces stay as they are."""
@@ -456,14 +450,11 @@ def spawn(argv: list[str], cwd: str, env: dict[str, str], log_path: Path) -> sub
     """Start one run detached from the daemon's terminal and session, output appended to its log."""
     fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     try:
-        return subprocess.Popen(  # noqa: S603 - an argv list from the owner's launch.json, no shell
+        return subprocess.Popen(
             argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=fd, stderr=fd, start_new_session=True
         )
     finally:
         os.close(fd)
-
-
-# ---- runs ------------------------------------------------------------------------------------
 
 
 def note_text(text: str) -> str:
@@ -522,8 +513,6 @@ class Launcher:
         self.on_end: Callable[[Run], None] | None = None
         self._last_tick: datetime | None = None
 
-    # -- templates
-
     def reload(self) -> Loaded:
         """Read launch.json again when it changed on disk (or appeared, or went away)."""
         try:
@@ -547,8 +536,6 @@ class Launcher:
         if not (self.loaded.enabled and t.enabled and t.schedule):
             return None
         return t.schedule.next_after(now or self.now())
-
-    # -- runs
 
     def reap(self) -> None:
         """Collect the exit code of runs that ended (no zombies), and forget old finished runs."""
@@ -682,8 +669,6 @@ class Launcher:
         note = "Started" if t.mode == "headless" else "Opened in Terminal"
         return {"ok": True, "note": note, "pid": int(proc.pid), "log": str(log_path)}
 
-    # -- views
-
     def list(self) -> dict[str, Any]:
         """Every template with its next run and whether a run of it is alive (the daemon op and
         the MCP tool; the prompt stays out of it)."""
@@ -758,8 +743,6 @@ class Launcher:
         "launches" gets the list, "launch" starts `name` and gets the result."""
         await push(self.wire_launch(name) if op == "launch" else self.wire_list())
 
-    # -- the schedule
-
     def tick(self, now: datetime | None = None) -> list[dict[str, Any]]:
         """Start every template whose schedule matches this minute; call it once a minute. A
         minute is handled at most once. Minutes that passed without a tick (the computer slept)
@@ -773,9 +756,9 @@ class Launcher:
         self._last_tick = minute
         if not loaded.enabled:
             return []
-        due = [t for t in loaded.templates if t.enabled and t.schedule]
+        due = [(t, t.schedule) for t in loaded.templates if t.enabled and t.schedule is not None]
         if last is not None and last < minute - timedelta(minutes=1):
-            missed = sum(t.schedule.count_between(last, minute) for t in due)  # type: ignore[union-attr]
+            missed = sum(sched.count_between(last, minute) for _, sched in due)
             if missed:
                 log.info(
                     "schedule: %d run(s) missed between %s and %s (asleep?); not catching up",
@@ -783,7 +766,7 @@ class Launcher:
                     f"{last:%Y-%m-%d %H:%M}",
                     f"{minute:%Y-%m-%d %H:%M}",
                 )
-        return [self.run(t.name, "schedule") for t in due if t.schedule.matches(minute)]  # type: ignore[union-attr]
+        return [self.run(t.name, "schedule") for t, sched in due if sched.matches(minute)]
 
     async def schedule_loop(self, stop: asyncio.Event) -> None:
         """Tick at the start of every minute until `stop` is set. Never raises."""
@@ -794,9 +777,6 @@ class Launcher:
                 self.tick()
             except Exception as e:  # the next minute tries again
                 log.warning("schedule tick failed: %r", e)
-
-
-# ---- what the MCP tools call --------------------------------------------------------------------
 
 
 class LaunchOps(Protocol):

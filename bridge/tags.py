@@ -249,9 +249,6 @@ def remove_rule(path: Path, text: str) -> None:
     inputs.write_raw(path, data)
 
 
-# ---- the daemon's side ----------------------------------------------------------------------------
-
-
 class Tags:
     """Owns tags.json (read again when it changes) and the calls that wait for a tap. Every
     method is safe to call at any time; on_tag never raises."""
@@ -289,8 +286,6 @@ class Tags:
             "problems": list(loaded.problems),
         }
 
-    # -- badge to approve
-
     def badge_needed(self, title: object, body: object, options: object) -> bool:
         """True when this question must be approved with a badge: it is a permission question
         (its options are exactly Allow and Deny, what the hooks send) and a badge rule matches
@@ -306,8 +301,6 @@ class Tags:
         except Exception as e:
             log.warning("badge rules not checked: %r", e)
             return False
-
-    # -- a tap
 
     async def on_tag(self, uid: str, kind: str = "") -> None:
         """`op=tag` from the app. In this order: a learn takes the tap; a badge question is
@@ -416,9 +409,6 @@ class Tags:
         if op == "nfc_learn":
             return await self.learn(req.get("name"), req.get("action"), req.get("timeout"))
         raise ValueError(f"unknown op {op!r}")
-
-
-# ---- what the MCP tools call --------------------------------------------------------------------
 
 
 class NfcOps(Protocol):

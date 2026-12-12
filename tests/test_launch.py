@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 from conftest import FakeFlipper, until, until_pushed
-from test_daemon import StubDev, connect, serve, sock_path  # noqa: F401 - sock_path is a fixture
+from test_daemon import StubDev, connect, serve
 
 from bridge import cli, client, daemon, launch, mcp_server
 from bridge.device import BridgeDevice, encode_message
@@ -658,7 +658,7 @@ async def test_daemon_wires_the_device_callback_to_the_launcher(monkeypatch, hom
     assert pushed[1] == {"op": "launched", "name": "Review", "ok": "1", "note": "Started"}
 
 
-async def test_launch_ops_over_the_socket(d, home, sock_path):  # noqa: F811
+async def test_launch_ops_over_the_socket(d, home, sock_path):
     write(home, template(home))
     async with serve(d, sock_path), connect(sock_path) as (reader, writer):
         writer.write(b'{"op": "launch_run", "name": "Review", "source": "cli"}\n')

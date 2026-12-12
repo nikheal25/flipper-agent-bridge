@@ -166,8 +166,6 @@ class Flipper:
         self._send_lock = asyncio.Lock()
         self._loop = asyncio.get_running_loop()
 
-    # ---- lifecycle -----------------------------------------------------------------
-
     @classmethod
     async def connect(
         cls, address: str | None = None, scan_timeout: float = 10.0, remember: bool = True
@@ -179,8 +177,14 @@ class Flipper:
         device = await find_flipper(
             address or (saved if isinstance(saved, str) else None), timeout=scan_timeout
         )
-        self = cls(None, device)  # type: ignore[arg-type]
-        self.client = BleakClient(device, timeout=CONNECT_TIMEOUT, disconnected_callback=self._on_disconnect)
+        flipper: Flipper | None = None
+        client = BleakClient(
+            device,
+            timeout=CONNECT_TIMEOUT,
+            disconnected_callback=lambda c: flipper._on_disconnect(c) if flipper is not None else None,
+        )
+        self = cls(client, device)
+        flipper = self
         try:
             await self.client.connect()
             await self.client.start_notify(CHAR_FLIPPER_TO_HOST, self._on_data)
@@ -222,8 +226,6 @@ class Flipper:
     @property
     def name(self) -> str:
         return self.device.name or "Flipper"
-
-    # ---- wire ----------------------------------------------------------------------
 
     def _on_disconnect(self, _client: BleakClient) -> None:
         for p in self._pending.values():
@@ -324,8 +326,6 @@ class Flipper:
             raise RpcError(last.command_status, cid)
         return parts
 
-    # ---- system --------------------------------------------------------------------
-
     async def ping(self, payload: bytes = b"") -> float:
         """Round trip in milliseconds."""
         m = pb.Main()
@@ -351,8 +351,6 @@ class Flipper:
         m = pb.Main()
         m.system_play_audiovisual_alert_request.SetInParent()
         await self.request(m)
-
-    # ---- storage -------------------------------------------------------------------
 
     async def storage_list(self, path: str) -> list[dict[str, Any]]:
         m = pb.Main()
@@ -439,8 +437,6 @@ class Flipper:
         m = pb.Main()
         m.storage_md5sum_request.path = path
         return (await self.request(m, timeout=30.0))[-1].storage_md5sum_response.md5sum
-
-    # ---- apps ----------------------------------------------------------------------
 
     async def app_start(self, name: str, args: str = "") -> None:
         """Start an app by id or .fap path. Raises RpcError(ERROR_APP_SYSTEM_LOCKED) if another app is open."""

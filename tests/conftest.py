@@ -7,8 +7,11 @@
 from __future__ import annotations
 
 import asyncio
+import shutil
+import tempfile
 import time
 from collections.abc import Callable
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -30,6 +33,16 @@ def pause_file(monkeypatch: pytest.MonkeyPatch, tmp_path_factory):
     # under test may start a daemon: here it is set up
     monkeypatch.setattr(client, "HOME", home)
     return home / "paused"
+
+
+@pytest.fixture
+def sock_path():
+    # macOS caps a Unix socket path at 104 bytes; pytest's tmp_path is usually longer than that.
+    folder = tempfile.mkdtemp(prefix="fzt")
+    try:
+        yield Path(folder) / "b.sock"
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 # ---- wire helpers ----------------------------------------------------------------------
@@ -298,20 +311,23 @@ class FakeFlipper:
             self.on_disconnect(self)
 
     def emit_app_state(self, started: bool) -> None:
+        assert self.on_event is not None
         m = pb.Main()
         m.app_state_response.state = 1 if started else 0
-        self.on_event(m)  # type: ignore[misc]
+        self.on_event(m)
 
     def emit_reply(self, **fields: Any) -> None:
         """The bridge app answering a question (app_data_exchange_request)."""
+        assert self.on_event is not None
         m = pb.Main()
         m.app_data_exchange_request.data = device.encode_message(fields)
-        self.on_event(m)  # type: ignore[misc]
+        self.on_event(m)
 
     def emit_frame(self, data: bytes | None = None) -> None:
+        assert self.on_event is not None
         m = pb.Main()
         m.gui_screen_frame.data = self.frame if data is None else data
-        self.on_event(m)  # type: ignore[misc]
+        self.on_event(m)
 
 
 class _FastAsyncio:

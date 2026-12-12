@@ -136,9 +136,6 @@ def remote_path(remote: str) -> str:
     return f"{REMOTE_DIR}/{remote}.ir"
 
 
-# ---- the Flipper's .ir file format -----------------------------------------------------------------
-
-
 @dataclass
 class Remote:
     """One saved remote: its decoded buttons, and the buttons that cannot be sent with why."""
@@ -204,9 +201,6 @@ def parse_ir_file(data: bytes | str) -> Remote:
             block[key] = value[:64]
     flush()
     return out
-
-
-# ---- ir.json -----------------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -354,9 +348,6 @@ def remove_key(path: Path, name: str) -> None:
     inputs.write_raw(path, data)
 
 
-# ---- session events ------------------------------------------------------------------------------
-
-
 def _fleet(states: Iterable[str]) -> str:
     """What the sessions do together: a question waits, else one works, else they rest."""
     states = set(states)
@@ -449,9 +440,6 @@ class RateLimiter:
         return self._pending
 
 
-# ---- the daemon's side ----------------------------------------------------------------------------
-
-
 class Infrared:
     """Owns ir.json (read again when it changes), the remotes read from the Flipper, the rate
     limit and the learn. Every method is safe to call at any time; the callbacks (on_state,
@@ -477,8 +465,6 @@ class Infrared:
         self.learners = inputs.Waiters()
         self._last_key: tuple[tuple[str, int, int], float] | None = None
 
-    # -- ir.json
-
     def reload(self) -> Loaded:
         if self._file.changed():
             self.loaded = load(self.path) if self._file.exists else Loaded()
@@ -495,8 +481,6 @@ class Infrared:
         """For the daemon's status: how much is mapped, nothing else."""
         loaded = self.reload()
         return {"ir_events": len(loaded.on), "ir_keys": len(loaded.keys)}
-
-    # -- the remotes on the Flipper's SD card
 
     async def remote(self, name: str, fresh: bool = False) -> Remote:
         """The buttons of /ext/infrared/<name>.ir, read once and kept. fresh=True reads it again.
@@ -546,8 +530,6 @@ class Infrared:
                 "allow list). Nothing is sent that ir.json does not name"
             )
         return name
-
-    # -- transmit
 
     def _link_ready(self) -> bool:
         dev = self._dev()
@@ -681,8 +663,6 @@ class Infrared:
         self._warned.clear()
         return {"forgotten": n}
 
-    # -- the clicker
-
     async def learn(self, name: object, action: object, timeout: object = None) -> dict[str, Any]:
         """Wait for the next key the app decodes and store it in ir.json as `name` with `action`.
         Raises InputError for a bad name or action, a second learn, or a key that cannot be
@@ -767,8 +747,6 @@ class Infrared:
         except Exception as e:
             log.debug("ir: notice %r not shown: %r", note, e)
 
-    # -- the daemon socket
-
     async def dispatch(self, op: str, req: dict) -> object:
         """The daemon socket ops in DAEMON_OPS."""
         if op == "ir_send":
@@ -784,9 +762,6 @@ class Infrared:
         if op == "ir_learn":
             return await self.learn(req.get("name"), req.get("action"), req.get("timeout"))
         raise ValueError(f"unknown op {op!r}")
-
-
-# ---- what the MCP tools call --------------------------------------------------------------------
 
 
 class IrOps(Protocol):

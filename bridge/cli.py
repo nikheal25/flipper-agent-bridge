@@ -16,6 +16,7 @@ import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any, TypeGuard
 
 from bridge import rpc
 from bridge.device import APP_DATA_DIR, APP_GONE_WAIT_S, BODY_MAX, FAP_LOCAL, FAP_REMOTE
@@ -23,7 +24,7 @@ from bridge.device import APP_DATA_DIR, APP_GONE_WAIT_S, BODY_MAX, FAP_LOCAL, FA
 log = logging.getLogger("bridge.cli")
 
 
-PROG = "flipper-bridge"  # the command's name, as users type it
+PROG = "flipper-bridge"
 
 
 def _version() -> str:
@@ -299,11 +300,11 @@ def main() -> None:
     _add_daemon_commands(sub)
     from bridge import launch_cli
 
-    launch_cli.add_commands(sub)  # flipper-bridge launch ...
+    launch_cli.add_commands(sub)
     from bridge import ir_cli, tags_cli
 
-    ir_cli.add_commands(sub)  # flipper-bridge ir ...
-    tags_cli.add_commands(sub)  # flipper-bridge nfc ...
+    ir_cli.add_commands(sub)
+    tags_cli.add_commands(sub)
     sp = sub.add_parser("help", help="show this help")
     sp.set_defaults(fn=lambda a: p.print_help(), sync=True)
     p.format_help = lambda: _help_text(sub)  # the commands in groups, not argparse's one long list
@@ -326,9 +327,6 @@ def main() -> None:
         sys.exit(130)
     except Exception as e:
         _die(str(e) or type(e).__name__)
-
-
-# ---- device app: push a message, read the answer, grab the screen ----------------------
 
 
 def _content(msg) -> str:
@@ -632,9 +630,6 @@ def _add_device_commands(sub) -> None:
     sp = sub.add_parser("device-log", help="print the app's own log from the Flipper SD card (last 8 KB)")
     sp.add_argument("--all", action="store_true", help="the whole log, the rotated log.1.txt first")
     sp.set_defaults(fn=cmd_device_log)
-
-
-# ---- through the daemon (what hooks and day-to-day use go through) ------------------------
 
 
 def cmd_notify(args) -> None:
@@ -1699,7 +1694,7 @@ def _statusline_command(wrap: str = "") -> str:
     return cmd
 
 
-def _is_our_statusline(entry: object) -> bool:
+def _is_our_statusline(entry: object) -> TypeGuard[dict[str, Any]]:
     return isinstance(entry, dict) and "bridge.cli statusline" in str(entry.get("command") or "")
 
 
@@ -1707,7 +1702,7 @@ def _wrapped_statusline(entry: object) -> str:
     """The command an earlier `flipper-bridge statusline install` wrapped, or ''."""
     if not _is_our_statusline(entry):
         return ""
-    cmd = str(entry.get("command") or "")  # type: ignore[union-attr]
+    cmd = str(entry.get("command") or "")
     marker = " --wrap "
     if marker not in cmd:
         return ""

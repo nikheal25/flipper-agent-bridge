@@ -101,9 +101,6 @@ def template_name(value: object) -> str:
     return name
 
 
-# ---- the JSON files ------------------------------------------------------------------------------
-
-
 def read_raw(path: Path) -> dict:
     """The file as written, for an edit; {} when there is none. Raises InputError when the file
     is there but is not a JSON object, so an edit never overwrites what it cannot read."""
@@ -161,9 +158,6 @@ class JsonFile:
     @property
     def exists(self) -> bool:
         return self._stamp is not None
-
-
-# ---- waiting for the next input (learn, wait for a tap) ---------------------------------------------
 
 
 class Waiters:

@@ -499,7 +499,6 @@ static void roll_tick(App* app) {
     }
 }
 
-/* The home list in the order the settings ask for. */
 static SessionOrder list_order(const App* app) {
     return settings_order(&app->settings);
 }
@@ -545,7 +544,6 @@ static void settings_custom_track(App* app) {
     app->custom_valid = true;
 }
 
-/* Open the Settings screen from the list. */
 static void open_settings(App* app) {
     app->screen = ScreenSettings;
     app->settings_page = SetPageTop;
@@ -1926,7 +1924,6 @@ static void measure_tab_font(Canvas* canvas, App* app) {
     app->tab_line_h = line_h;
 }
 
-/* Whether a tab has anything to show; empty tabs get a dotted mark in the strip. */
 static bool tab_has_content(const Session* s, Tab tab) {
     switch(tab) {
     case TabStats:
@@ -1938,20 +1935,15 @@ static bool tab_has_content(const Session* s, Tab tab) {
     case TabFiles:
     case TabDiff:
     case TabInfo:
-        return true; /* always something to show */
+        return true;
     default:
         return true;
     }
 }
 
-/* The tab strip: one 18 px segment per tab across the text column, rows y..y+2. The active tab is
- * a filled bar, a tab with content a 1 px line through the middle, an empty tab a dotted line. */
 static const char* const tab_labels[TabCount] =
     {"Feed", "Stats", "Subs", "Queue", "Files", "Diff", "Info"};
 
-/* A labelled tab bar across the top, each segment as wide as its label plus padding; the open tab
- * is a filled rounded segment with white text, a tab with content shows a short underline. */
-/* Width of tab t's segment (label plus padding) in the current font. */
 /* The label of tab t for session s: "Subs(N)" while N subagents run (the larger of the count
  * the daemon sent and the names it listed), the plain name otherwise. */
 static const char* tab_label(const Session* s, int t, char* buf, size_t cap) {
@@ -2059,13 +2051,10 @@ static void tab_emit(void* ctx, uint8_t index, const char* line) {
     if(tab_next(t, &y)) canvas_draw_str(t->canvas, TEXT_X, y, line);
 }
 
-/* text word-wrapped to TEXT_W, at most max_lines lines */
 static void tab_wrapped(TabLines* t, const char* text, uint8_t max_lines) {
     wrap_text(text, TEXT_W, max_lines, tab_measure, tab_emit, t);
 }
 
-/* Stats: the context bar, the model, the turn count and the free-text meta line; a value the host
- * never sent draws nothing. */
 /* One Stats row with a bar: the label left, a STAT_BAR_W bar from STAT_BAR_X filled to pct, the
  * percentage right-aligned. */
 static void stat_bar(TabLines* t, const char* label, int pct) {
@@ -2198,8 +2187,6 @@ static void tab_chars(TabLines* t, const char* text, uint8_t max_lines) {
     wrap_chars(text, TEXT_W, max_lines, tab_measure, chars_emit, t);
 }
 
-/* Info: who the session is and where it works, from the hook payloads (agent, session key, model,
- * the working directory broken over up to four lines). */
 /* One selectable action row (inverted when selected). */
 static void action_row(TabLines* t, bool sel, const char* label, const char* value) {
     int32_t y;
@@ -2934,7 +2921,6 @@ static void draw_notice(Canvas* canvas, const App* app) {
     elements_button_center(canvas, "OK");
 }
 
-/* "Send to <project>?": the message in full, Send on OK, Cancel on Back. */
 static void draw_confirm(Canvas* canvas, const App* app) {
     const Session* s = app->detail < MAX_SESSIONS ? &app->model.sessions[app->detail] : NULL;
     char title[PROJECT_LEN + 16];

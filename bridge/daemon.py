@@ -263,7 +263,7 @@ class Daemon:
                     else:
                         result = await self.dispatch(req)
                     out = {"ok": True, "result": result}
-                except Exception as e:  # report, keep serving
+                except Exception as e:
                     log.warning("op %s failed: %r", line[:60], e)
                     out = {"ok": False, "error": f"{type(e).__name__}: {e}"}
                 writer.write((json.dumps(out) + "\n").encode())
@@ -437,11 +437,11 @@ class Daemon:
         if op == "stop":
             self.stop.set()
             return {"stopping": True}
-        if op in launch.DAEMON_OPS:  # launch_list, launch_run, launch_runs
+        if op in launch.DAEMON_OPS:
             return self.launcher.dispatch(op, req)
-        if op in ir.DAEMON_OPS:  # ir_send, ir_remotes, ir_check, ir_reload, ir_learn
+        if op in ir.DAEMON_OPS:
             return await self.infrared.dispatch(op, req)
-        if op in tags.DAEMON_OPS:  # nfc_tags, nfc_wait, nfc_learn
+        if op in tags.DAEMON_OPS:
             return await self.tags.dispatch(op, req)
         raise ValueError(f"unknown op {op!r}")
 
@@ -453,8 +453,6 @@ class Daemon:
         except Exception as e:
             log.warning("inputs summary failed: %r", e)
             return {}
-
-    # ---- messages from the device to an agent (the Queue tab) ----------------------------------
 
     OUTBOX_KEEP = 8
 
@@ -476,8 +474,6 @@ class Daemon:
             self._background(
                 self.dev.notify(sess["title"], body, sess["state"], sess["agent"], sess["project"], sid, True)
             )
-
-    # ---- the device's file browser --------------------------------------------------------------
 
     def _note_root(self, sid: str, cwd: object) -> None:
         """Remember a session's folder (an absolute path) for browse(), for the newest
@@ -552,8 +548,6 @@ class Daemon:
         else:
             await self.dev.browse_page(sid, "", items[:BROWSE_MAX], len(items) > BROWSE_MAX)
 
-    # ---- activity feed per session (PreToolUse hooks) ---------------------------------------
-
     def _activity_body(self, sid: str, body: str, activity: bool) -> str:
         """The body to show. A tool call (activity=True) joins the session's feed and the body
         becomes the feed, newest first; any other message (a new task, the answer, a note) is shown
@@ -572,8 +566,6 @@ class Daemon:
         if entry:
             feed.append(entry)
         return activity_body(feed) if feed else body
-
-    # ---- running subagents per session (SubagentStart / SubagentStop hooks) -----------------
 
     def _expire_subagents(self) -> None:
         """Drop entries older than SUBAGENT_TTL_S (their SubagentStop was lost), and finished entries
@@ -724,8 +716,6 @@ class Daemon:
                 log.log(level, "background push failed: %r", t.exception())
 
         task.add_done_callback(done)
-
-    # ---- the rows survive a daemon restart --------------------------------------------------
 
     def save_sessions(self) -> None:
         """The remembered rows (title, body, state, folder, stats keys) with their age, to

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from conftest import FakeFlipper, until, until_pushed
 from hardware_fakes import FakeLauncher, Tasks
-from test_daemon import connect, serve, sock_path  # noqa: F401 - sock_path is a fixture
+from test_daemon import connect, serve
 
 from bridge import cli, client, daemon, inputs, launch, mcp_server, tags
 from bridge.device import BADGE_OPTION, BridgeDevice
@@ -732,7 +732,7 @@ async def test_daemon_taps_and_ops(d, tmp_path, fake_fz):
     await asyncio.gather(*d._tasks)
 
 
-async def test_a_learn_whose_client_hangs_up_takes_no_tap(d, tmp_path, sock_path, fake_fz):  # noqa: F811
+async def test_a_learn_whose_client_hangs_up_takes_no_tap(d, tmp_path, sock_path, fake_fz):
     write(tmp_path, tags=TABLE)
     async with serve(d, sock_path):
         async with connect(sock_path) as (reader, writer):

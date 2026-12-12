@@ -90,16 +90,6 @@ def stub(d: daemon.Daemon) -> StubDev:
     return d.dev  # type: ignore[return-value]
 
 
-@pytest.fixture
-def sock_path():
-    # macOS caps a Unix socket path at 104 bytes; pytest's tmp_path is usually longer than that.
-    folder = tempfile.mkdtemp(prefix="fzt")
-    try:
-        yield Path(folder) / "b.sock"
-    finally:
-        shutil.rmtree(folder, ignore_errors=True)
-
-
 # ---- dispatch ------------------------------------------------------------------------------
 
 

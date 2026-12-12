@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from conftest import FakeFlipper, until, until_pushed
 from hardware_fakes import FakeLauncher, Tasks, Ticker
-from test_daemon import connect, serve, sock_path  # noqa: F401 - sock_path is a fixture
+from test_daemon import connect, serve
 
 from bridge import cli, client, daemon, inputs, ir, mcp_server, rpc
 from bridge.device import BridgeDevice
@@ -1059,7 +1059,7 @@ async def test_daemon_without_ir_json_sends_no_new_message(d, fake_fz, caplog):
     assert all("badge" not in m for m in fake_fz.pushed)
 
 
-async def test_a_learn_whose_client_hangs_up_takes_no_key(d, tmp_path, sock_path, fake_fz):  # noqa: F811
+async def test_a_learn_whose_client_hangs_up_takes_no_key(d, tmp_path, sock_path, fake_fz):
     async with serve(d, sock_path):
         async with connect(sock_path) as (reader, writer):
             writer.write(b'{"op": "ir_learn", "name": "ok", "action": "approve", "timeout": 30}\n')

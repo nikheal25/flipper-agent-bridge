@@ -107,8 +107,6 @@ function textOf(content: unknown): string {
 		.join("\n");
 }
 
-// ---- the daemon socket ---------------------------------------------------------------------------
-
 /** One request, one JSON line back. Rejects on any trouble; callers decide what that means. */
 function request(op: string, params: Record<string, unknown>, timeoutMs = CALL_MS): Promise<any> {
 	return new Promise((resolve, reject) => {
@@ -165,8 +163,6 @@ function spawnDaemon(): void {
 		// no daemon: the row stays away, pi works as before
 	}
 }
-
-// ---- the extension -------------------------------------------------------------------------------
 
 export default function flipperBridge(pi: any) {
 	let ctx: any; // the newest context pi handed us; replaced on every event

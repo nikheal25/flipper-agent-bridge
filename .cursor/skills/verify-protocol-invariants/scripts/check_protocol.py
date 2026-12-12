@@ -90,7 +90,6 @@ def build_bmc_solver() -> tuple[z3.Solver, dict[str, Any]]:
     v_inv3 = [z3.Bool(f"v_inv3_{t}") for t in range(T)]  # invisible question answered by IR/badge
     v_inv4 = [z3.Bool(f"v_inv4_{t}") for t in range(T)]  # app_start/exchange sent while paused
 
-    # Initial state (t = 0)
     s.add(
         z3.Not(q1_open[0]),
         z3.Not(q2_open[0]),
@@ -147,8 +146,6 @@ def build_bmc_solver() -> tuple[z3.Solver, dict[str, Any]]:
         btn_resolves_q1 = z3.And(a == ACT_BTN_REPLY, screen_q[t] == 1, q1_open[t])
         btn_resolves_q2 = z3.And(a == ACT_BTN_REPLY, screen_q[t] == 2, q2_open[t])
 
-        # State transitions
-        # q1_open
         s.add(
             q1_open[t + 1]
             == z3.If(
@@ -161,7 +158,6 @@ def build_bmc_solver() -> tuple[z3.Solver, dict[str, Any]]:
                 ),
             )
         )
-        # q2_open
         s.add(
             q2_open[t + 1]
             == z3.If(
@@ -170,7 +166,6 @@ def build_bmc_solver() -> tuple[z3.Solver, dict[str, Any]]:
                 z3.If(z3.Or(btn_resolves_q2, ir_resolves_q2, a == ACT_PAUSE_START), False, q2_open[t]),
             )
         )
-        # q1_badge
         s.add(
             q1_badge[t + 1]
             == z3.If(
@@ -179,7 +174,6 @@ def build_bmc_solver() -> tuple[z3.Solver, dict[str, Any]]:
                 z3.If(a == ACT_ASK_REG_1, False, q1_badge[t]),
             )
         )
-        # q1_pushed / q2_pushed
         s.add(
             q1_pushed[t + 1]
             == z3.If(
@@ -196,7 +190,6 @@ def build_bmc_solver() -> tuple[z3.Solver, dict[str, Any]]:
                 z3.If(z3.Not(q2_open[t + 1]), False, q2_pushed[t]),
             )
         )
-        # newest (Python dict order)
         s.add(
             newest[t + 1]
             == z3.If(
@@ -213,7 +206,6 @@ def build_bmc_solver() -> tuple[z3.Solver, dict[str, Any]]:
                 ),
             )
         )
-        # screen_q (Flipper single-slot m->ask)
         s.add(
             screen_q[t + 1]
             == z3.If(
@@ -236,15 +228,12 @@ def build_bmc_solver() -> tuple[z3.Solver, dict[str, Any]]:
                 ),
             )
         )
-        # paused
         s.add(paused[t + 1] == z3.If(a == ACT_PAUSE_START, True, z3.If(a == ACT_RESUME, False, paused[t])))
-        # push_past_connect
         s.add(
             push_past_connect[t + 1]
             == z3.If(a == ACT_PUSH_CONNECT, True, z3.If(a == ACT_PUSH_SEND, False, push_past_connect[t]))
         )
 
-        # Invariant violation transitions
         # INV1: host press/open_app/close_app reaches Flipper while any question is open or visible
         s.add(
             v_inv1[t + 1]
@@ -466,7 +455,6 @@ async def run_live_checks() -> dict[str, tuple[bool, str]]:
 
         fz.pause_hook = trigger_pause_mid_start
         await dev.push({"op": "show", "sid": "claude:p", "title": "Race"})
-        # Check if app_data_exchange ran AFTER dev.paused became True
         exchange_while_paused = paused_before_exchange and any(
             k == "app_data_exchange" and payload.get("title") == "Race" for k, payload in fz.calls
         )

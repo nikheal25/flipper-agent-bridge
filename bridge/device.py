@@ -261,7 +261,8 @@ def clean_host_keys(raw: dict[str, Any]) -> dict[str, Any]:
 
 async def _read_if_present(fz: rpc.Flipper, path: str) -> bytes:
     """A file's bytes, b"" if it does not exist. Retries briefly while the app has it open to append."""
-    for attempt in range(3):
+    attempt = 0
+    while True:
         try:
             return await fz.storage_read(path)
         except rpc.RpcError as e:
@@ -269,8 +270,8 @@ async def _read_if_present(fz: rpc.Flipper, path: str) -> bytes:
                 return b""
             if e.status != pb.ERROR_STORAGE_ALREADY_OPEN or attempt == 2:
                 raise
+            attempt += 1
             await asyncio.sleep(0.2)
-    return b""  # not reached
 
 
 async def read_device_log(fz: rpc.Flipper, max_bytes: int = 8192, rotated: bool = False) -> str:
@@ -440,11 +441,12 @@ class BridgeDevice:
         self.paused = False
         self.on_pause: Callable[[], None] | None = None  # the app's Disconnect row was confirmed
 
-    # ---- link -------------------------------------------------------------------
+    def _connected_fz(self) -> rpc.Flipper | None:
+        return self.fz if self.fz and self.fz.client.is_connected else None
 
     @property
     def connected(self) -> bool:
-        return bool(self.fz and self.fz.client.is_connected)
+        return self._connected_fz() is not None
 
     @property
     def away(self) -> bool:
@@ -474,19 +476,20 @@ class BridgeDevice:
         Paused while the owner has the link turned off."""
         if self.paused:
             raise Paused(PAUSED)
-        if self.connected:
-            return self.fz  # type: ignore[return-value]
+        if (fz := self._connected_fz()) is not None:
+            return fz
         async with self._connect_lock:
-            if self.connected:  # the attempt we waited for made it
-                return self.fz  # type: ignore[return-value]
+            if (fz := self._connected_fz()) is not None:  # the attempt we waited for made it
+                return fz
             if self._up_since is not None:  # gone without the disconnect callback
                 self._link_down("link lost")
             if self.retry_in() > 0:
                 raise self._away_error()
             self.app_running = False
             self._started.clear()
-            last: Exception | None = None
-            for attempt in range(1 if self.away else FIRST_TRIES):
+            tries = 1 if self.away else FIRST_TRIES
+            attempt = 0
+            while True:
                 if attempt:
                     await asyncio.sleep(FIRST_TRY_PAUSE_S)
                 if self.paused:  # turned off while this waited or scanned: no further attempt
@@ -495,10 +498,10 @@ class BridgeDevice:
                     fz = await rpc.Flipper.connect()
                     break
                 except Exception as e:
-                    last = e
                     self._attempt_failed(e)
-            else:
-                raise last  # type: ignore[misc]
+                    if attempt + 1 >= tries:
+                        raise
+                    attempt += 1
             if self.paused:  # turned off during the scan: the link it found is let go at once
                 await fz.close()
                 raise Paused(PAUSED)
@@ -581,9 +584,9 @@ class BridgeDevice:
         close our app first, so the Flipper is free at once and does not show its link-lost
         screen (False when the app asked for the pause: it closes itself)."""
         self.paused = True
-        if close_app and self.connected and self.app_running:
+        if close_app and (fz := self._connected_fz()) is not None and self.app_running:
             try:
-                await asyncio.wait_for(self.fz.app_exit(), APP_EXIT_TIMEOUT_S)  # type: ignore[union-attr]
+                await asyncio.wait_for(fz.app_exit(), APP_EXIT_TIMEOUT_S)
             except Exception as e:  # the link is closed next either way
                 log.info("pause: app not closed: %r", e)
         await self.disconnect()
@@ -644,17 +647,15 @@ class BridgeDevice:
             if not self._frames.full():
                 self._frames.put_nowait(bytes(msg.gui_screen_frame.data))
 
-    # ---- app ---------------------------------------------------------------------
-
     @property
     def in_use(self) -> bool:
         """True while an agent has another Flipper app open through open_app (see busy_until)."""
         return time.monotonic() < self.busy_until
 
-    async def ensure_app(self) -> None:
+    async def ensure_app(self) -> rpc.Flipper:
         fz = await self.connect()
         if self.app_running:
-            return
+            return fz
         if self.in_use:
             raise RuntimeError(
                 "the Flipper is in use: an agent has another app open (flipper_close_app ends it)"
@@ -699,6 +700,7 @@ class BridgeDevice:
         self.app_running = True
         self.busy_until = 0.0  # ours is back: a later app on the screen is not an agent's
         self._synced = False
+        return fz
 
     async def push(self, fields: dict[str, Any] | None) -> None:
         """Send one message, (re)starting the app or link if needed. While an agent drives another
@@ -712,7 +714,7 @@ class BridgeDevice:
         async with self._lock:
             for attempt in range(2):
                 try:
-                    await self.ensure_app()
+                    fz = await self.ensure_app()
                     if not self._synced:  # app (re)started: replay what it should be showing
                         self._synced = True
                         self._sent.clear()  # the app lost its sticky keys: send everything again
@@ -720,7 +722,7 @@ class BridgeDevice:
                         for sid, sess in list(self.sessions.items()):
                             if fields is None or sid != fields.get("sid"):  # a sync, not news: no buzz
                                 replay = {"op": "show", "sid": sid, **sess, "quiet": "1", **self._night_key()}
-                                await self.fz.app_data_exchange(encode_message(replay))  # type: ignore[union-attr]
+                                await fz.app_data_exchange(encode_message(replay))
                                 self._note_sent(replay)
                                 self._note_night(replay)
                         sid = fields.get("sid") if fields else None
@@ -729,7 +731,7 @@ class BridgeDevice:
                     if fields is None:
                         return
                     fields = {**fields, **self._night_key()}
-                    await self.fz.app_data_exchange(encode_message(fields))  # type: ignore[union-attr]
+                    await fz.app_data_exchange(encode_message(fields))
                     self._note_sent(fields)
                     self._note_night(fields)
                     return
@@ -798,8 +800,6 @@ class BridgeDevice:
             if key in msg and key in sent and sent[key] == msg[key]:
                 del msg[key]
         return msg
-
-    # ---- high level ----------------------------------------------------------------
 
     @staticmethod
     def make_sid(agent: str, project: str) -> str:
@@ -1369,8 +1369,6 @@ class BridgeDevice:
                     await asyncio.sleep(0.25)
                     self._no_question()
                 await fz.press(key, long=long)
-
-    # ---- an agent drives another Flipper app -------------------------------------------------
 
     async def open_app(self, name: str, args: str = "", minutes: float = 5.0) -> None:
         """Close ours and start the Flipper app `name` (a stock app id such as "Infrared", "NFC",

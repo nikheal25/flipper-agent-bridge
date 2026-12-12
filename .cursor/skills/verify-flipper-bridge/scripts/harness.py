@@ -293,7 +293,6 @@ def cmd_start(args: argparse.Namespace) -> None:
             err = (run_dir / "worker.stderr.log").read_text(encoding="utf-8", errors="replace")
             raise SystemExit(f"daemon exited early ({proc.returncode}):\n{err}")
         if sock_path.exists() and pid_path.exists():
-            # verify HTTP MCP port is actually accepting connections
             try:
                 with socket.create_connection(("127.0.0.1", port), timeout=0.5):
                     ready = True
@@ -328,7 +327,6 @@ def cmd_doctor(args: argparse.Namespace) -> None:
     checks["home_mode_0700"] = home.exists() and (home.stat().st_mode & 0o777) == 0o700
     checks["socket_mode_0600"] = sock.exists() and (sock.stat().st_mode & 0o777) == 0o600
 
-    # Real CLI status check against isolated daemon
     r = subprocess.run(
         [str(REPO_ROOT / "flipper-bridge"), "status", "--json"],
         env=_child_env(meta),
@@ -347,7 +345,6 @@ def cmd_doctor(args: argparse.Namespace) -> None:
         checks["status_pid_matches"] = False
         checks["cli_stderr"] = r.stderr.strip()
 
-    # MCP HTTP endpoint reachable AND rejects evil browser Origin
     req_bad = urllib.request.Request(
         meta["mcp_url"],
         data=b"{}",
