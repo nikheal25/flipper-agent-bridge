@@ -21,7 +21,7 @@ It is built with [ufbt](https://github.com/flipperdevices/flipperzero-ufbt) agai
 | `bridge_hw.c` | none | Debounce rules for the NFC reader and the IR receiver: a tag UID is reported once until it has been away 2 s, a held key counts once per 1.5 s, and nothing received within 300 ms of the app's own transmit is a key. |
 | `agent_bridge.c` | yes | Screens, buttons, notifications, SD card I/O, RPC callback. |
 
-The five firmware-free files are tested on the host with ASan and UBSan (`fap/tests/run.sh`). `agent_bridge.c` stays the drawing and furi layer so the testable core does not need a Flipper.
+The five firmware-free files are tested on the host with ASan and UBSan (`fap/tests/run.sh`).
 
 ## Screens
 
@@ -86,7 +86,7 @@ sequenceDiagram
   Note over App,GATT: A button answer is an unsolicited DataExchange the other way
 ```
 
-`rpc.py` talks to the stock serial service. Host-to-Flipper and Flipper-to-host are two GATT characteristics. Each protobuf `Main` is length-prefixed. Writes are chunked. `BridgeDevice` holds one lock around `push`, so device work is one-at-a-time. An `ask` waits on a future and does not hold that lock, so other calls can use the radio.
+`rpc.py` talks to the stock serial service. Host-to-Flipper and Flipper-to-host are two GATT characteristics. `BridgeDevice` holds one lock around `push`, so device work is one-at-a-time. An `ask` waits on a future and does not hold that lock, so other calls can use the radio.
 
 The daemon starts the app with the stock application RPC:
 

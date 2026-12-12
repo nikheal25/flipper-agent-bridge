@@ -15,7 +15,7 @@
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#usage">Usage</a> ·
-  <a href="#turn-the-link-off-and-on">Disconnect</a> ·
+  <a href="#stop-restart-reset">Stop</a> ·
   <a href="#update">Update</a> ·
   <a href="#uninstall">Uninstall</a> ·
   <a href="#troubleshooting">Troubleshooting</a> ·
@@ -27,19 +27,29 @@
 <div align="center">
 <table>
   <tr>
-    <td align="center"><img src="docs/images/home-list.png" width="240" alt="The session list on the Flipper: the header Agents 6, then 4 agent sessions, each with a state badge, the agent's mark, the project name, and the tool that runs or the state"></td>
-    <td align="center"><img src="docs/images/tab-now.png" width="240" alt="The Feed tab of one session on the Flipper: the tab bar, the tool name Grep and the last 4 tool calls"></td>
-    <td align="center"><img src="docs/images/question.png" width="240" alt="A question on the Flipper: the title Deploy to prod?, the options Ship it, Hold and Rollback, and the hints Skip and Pick"></td>
+    <td align="center"><img src="docs/images/home-list.png" width="240" alt="The session list on the Flipper: the header Agents 6, then four rows: one Claude row selected, reading Bash, and three Cursor rows, reading Idle, Shell and Shell"></td>
+    <td align="center"><img src="docs/images/tab-now.png" width="240" alt="The Feed tab on the Flipper: the tab bar, the tool name Bash, the output tokens 23k, and the last tool calls"></td>
+    <td align="center"><img src="docs/images/permission.png" width="240" alt="A permission prompt on the Flipper: Allow Bash? with the command gh run list --branch main --limit 4, the options Allow and Deny, and the hints Back: skip and Pick"></td>
   </tr>
   <tr>
     <td align="center"><b>See every session</b><br>One row for each agent session</td>
     <td align="center"><b>Watch it work</b><br>The tool that runs now</td>
+    <td align="center"><b>Approve it</b><br>Allow / Deny, in the terminal and on the Flipper</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/question.png" width="240" alt="A question on the Flipper: the title Commit the screen.., the options Commit and push, Commit only and Not yet, and the hints Back: skip and Pick"></td>
+    <td align="center"><img src="docs/images/tab-stats.png" width="240" alt="The Stats tab on the Flipper: bars for Context 30%, Plan 5h 47% and Plan week 13%, and the times until the 5 hour and weekly resets"></td>
+    <td align="center"><img src="docs/images/tab-queue.png" width="240" alt="The Queue tab on the Flipper: the saved messages Continue (selected), Review your changes, Run the tests, Summarise what you did and Stop here and wait for me"></td>
+  </tr>
+  <tr>
     <td align="center"><b>Answer it</b><br>A question with its options</td>
+    <td align="center"><b>Check the limits</b><br>Context and plan usage</td>
+    <td align="center"><b>Reply</b><br>Queue a saved message</td>
   </tr>
 </table>
 </div>
 
-Every Claude Code, Cursor or pi session gets a row on the Flipper: what it does now, whether it needs you, its last answer. Step away from the desk, and a question or a permission prompt still reaches you. The bridge runs on official firmware and needs one small app on the SD card.
+Every Claude Code, Cursor or pi session gets a row on the Flipper: what it does now, whether it needs you, its last answer. The bridge runs on official firmware and needs one small app on the SD card.
 
 ## Install
 
@@ -115,6 +125,11 @@ Hold <kbd>Back</kbd> on any screen to close the app at once. Launch starts a new
 | **Files**, **Diff** | The session folder and its git changes, read-only. |
 | **Info** | The agent, the session, the model, the folder and a switch that keeps the screen on. |
 
+<p>
+  <img src="docs/images/tab-files.png" width="256" alt="The Files tab on the Flipper: the folders bridge/, docs/, fap/, tests/ and website/">
+  <img src="docs/images/tab-info.png" width="256" alt="The Info tab on the Flipper: the Keep screen on switch, the agent claude, the session, the model and the folder">
+</p>
+
 ### On the computer
 
 ```sh
@@ -125,33 +140,24 @@ flipper-bridge ask "Deploy?" --opts "Yes|No"        # ask on the Flipper, print 
 flipper-bridge messages set "Continue" "Run tests"  # set the Queue tab's messages, up to 8
 ```
 
-### Turn the link off and on
+### Stop, restart, reset
 
-Turn the link off before you use the Flipper Mobile App or another app on the Flipper. Your agents keep working and ask in the terminal.
+| You want to | Run |
+|---|---|
+| Make the Flipper quiet and keep it quiet | `flipper-bridge disconnect`. It stays off, even after a restart. Your agents ask in the terminal. |
+| Turn it back on | `flipper-bridge connect`. The rows come back. |
+| Remove every row, or clear dead rows | `flipper-bridge reset`. It clears the Flipper and the saved rows, then restarts the daemon. The link stays as it is. |
+| Remove one row | `flipper-bridge remove --sid KEY`. The key is in `flipper-bridge status`. |
+| Restart the daemon | `flipper-bridge daemon stop`. It restarts, it does not stop: the login service starts it again. |
+| Stop the daemon until the next agent message or command | `flipper-bridge daemon uninstall`. Back with `flipper-bridge daemon install`. |
+| Stop it for good | `flipper-bridge uninstall` |
 
-```sh
-flipper-bridge disconnect   # turn the link off; it stays off, even after a restart
-flipper-bridge connect      # turn the link on; the rows come back
-```
-
-On the Flipper, **Settings > General > Disconnect** does the same as `flipper-bridge disconnect`. Settings is the last row of the session list, and <kbd>Left</kbd> opens it too. The Flipper cannot turn the link on again: run `flipper-bridge connect` on the computer.
+On the Flipper, **Settings > General > Disconnect** does the same as `flipper-bridge disconnect`. Only the computer can turn the link on again: run `flipper-bridge connect`.
 
 <p>
   <img src="docs/images/settings-disconnect.png" width="256" alt="The General settings page on the Flipper, row 12 of 12: the Disconnect row is selected, with the help line Turn the computer link off">
   <img src="docs/images/disconnect-confirm.png" width="256" alt="The confirm screen on the Flipper: Disconnect? Link stays off. Reconnect: flipper-bridge connect, with the hints Cancel and OK">
 </p>
-
-### Stop the daemon
-
-A login service starts the daemon when you log in, and starts it again if it exits. So `daemon stop` only restarts the daemon. To stop it, remove the login service.
-
-```sh
-flipper-bridge daemon uninstall  # remove the login service and stop the daemon
-flipper-bridge daemon install    # put the login service back and start the daemon
-flipper-bridge daemon stop       # restart the daemon, for example after you edit config.json
-```
-
-Without the login service, the next agent message or `flipper-bridge` command starts the daemon again. To keep the Flipper quiet, use `flipper-bridge disconnect`. To remove the daemon for good, use `flipper-bridge uninstall`.
 
 ### What happens by itself
 
@@ -258,6 +264,7 @@ For anything else, run `flipper-bridge log` and `flipper-bridge device-log`, the
 | `flipper-bridge setup [--no-mcp]` | Install or update everything. Safe to repeat. |
 | `flipper-bridge uninstall [--purge] [--keep-app]` | Remove everything that `setup` installed. |
 | `flipper-bridge disconnect`, `flipper-bridge connect` | Turn the link off and on. |
+| `flipper-bridge reset` | Remove every row and restart the daemon. |
 | `flipper-bridge status [--json]` | Show the daemon, the link and the rows. |
 | `flipper-bridge log [-n LINES] [-f]` | Show the end of the daemon log. |
 | `flipper-bridge notify TITLE [BODY] [--state idle\|running\|done\|failed]` | Show a message on a row. |
@@ -341,13 +348,17 @@ Pass `agent` and `project` to `flipper_notify`, `flipper_ask` and `flipper_end_s
 | On the Flipper | The Queue tab's messages (up to 8) | `flipper-bridge messages set "Continue" "Run the tests"` |
 | `~/.config/flipper-agent-bridge/config.json` | The computer side, see the keys below | Edit the file, then run `flipper-bridge daemon stop` |
 
+<p>
+  <img src="docs/images/settings.png" width="256" alt="The Settings screen on the Flipper, page 1 of 7: Profile Normal, Silence off, General all on and Alerts Normal">
+</p>
+
 The keys of `config.json`:
 
 | Key | Default | Meaning |
 |---|---|---|
 | `idle_disconnect_s` | 900 | Seconds without an agent message before the daemon drops the link. With 0, it never drops the link. |
 | `session_ttl_s` | 21600 | Seconds a row stays without an update. |
-| `permission_wait_s` | 600 | The most seconds a Claude Code permission prompt stays on the Flipper as Allow / Deny. The terminal prompt shows at the same time, and an answer in either place ends it. By default the buttons stay until you answer, for at most 10 minutes. With 0, the Flipper does not ask: it plays the Needs you alert and only the terminal asks. After you change it, run `flipper-bridge setup`. |
+| `permission_wait_s` | 600 | The most seconds a Claude Code permission prompt stays on the Flipper as Allow / Deny. The terminal prompt shows at the same time, and an answer in either place ends it. With 0, the Flipper does not ask: it plays the Needs you alert and only the terminal asks. After you change it, run `flipper-bridge setup`. |
 | `night_mode` | 0 | 1 turns the sound off between the two hours below. |
 | `night_start_h`, `night_end_h` | 22, 6 | The night hours, by the computer clock. |
 
@@ -388,13 +399,6 @@ One daemon owns the link. Hooks, the command line and MCP clients all talk to it
 | [docs/faq.md](docs/faq.md) | Short answers. |
 | [The documentation site](https://nikheal25.github.io/flipper-agent-bridge/) | The same guides with search, and the architecture pages. |
 | [llms.txt](website/static/llms.txt) | An index of the site for agents. |
-
-## Roadmap
-
-- A release on PyPI, so that the install is `uv tool install flipper-agent-bridge`.
-- A Codex hook adapter.
-- More than one open question on the Flipper, so that two agents can ask at the same time.
-- Tests on Linux and Windows.
 
 ## Contributing
 

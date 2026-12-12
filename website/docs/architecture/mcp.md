@@ -6,7 +6,7 @@ description: The daemon is an MCP server. HTTP calls the device in-process. Stdi
 
 # MCP server
 
-The daemon is an MCP server named `flipper`. Agents connect to it. Hooks are a second door into the same process, not a replacement for MCP.
+The daemon is an MCP server named `flipper`. Agents connect to it.
 
 `Daemon.serve_mcp` builds the server with `build_server(self.dev, ...)`, passing in-process launch, infrared and NFC helpers too, and runs streamable HTTP:
 

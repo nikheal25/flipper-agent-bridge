@@ -6,15 +6,13 @@ description: Install Cursor hooks so each agent conversation is a row on the Fli
 
 # Cursor
 
-Cursor hooks are the counterpart of the [Claude Code hooks](claude-code.md): the same daemon, the same row model, the Cursor cube instead of the Claude mark. The agent does not need MCP for the row to appear. MCP is optional and separate. [MCP](mcp.md).
+Cursor hooks use the same daemon and row model as the [Claude Code hooks](claude-code.md). The agent does not need MCP for the row to appear. MCP is optional and separate: [MCP](mcp.md).
 
 Cursor runs each entry in `hooks.json` as its own process. The event JSON is on stdin. Cursor reads one JSON object on stdout, if the hook prints one.
 
 `bridge/hooks_cursor.py` is that process for every event. It talks to the same daemon socket as the Claude hooks. The shared path (fire-and-forget, the blocking ask, the outbox) is [How a turn runs](how-a-turn-runs.md).
 
-`handle` returns the object to print, or `None` for silence. `main` prints it and `sys.exit(0)`. On any exception it prints that event's `FALLBACK` and still exits 0.
-
-Exit 2 would be deny, so a traceback must not be the exit code. `subagentStart` is in `FALLBACK` as `{"permission": "allow"}`, which is what Cursor does with no hook, and a dead bridge does not block the agent.
+On any exception the hook prints that event's fallback (table below) and exits 0. Exit 2 would be deny.
 
 ## Install
 
@@ -43,8 +41,7 @@ Each entry runs:
 
 `-P` keeps the working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package. With a `uv tool` install, `<python>` is the interpreter of the tool's environment. From a clone the entry is prefixed with `PYTHONPATH=<clone>`: run `install` again after moving the clone or recreating `.venv`.
 
-Every entry has a hook timeout of 20 seconds. No entry asks a permission question. 
-For one project instead of your user, copy the `hooks` object from `show` into `<project>/.cursor/hooks.json`.
+Every entry has a hook timeout of 20 seconds. For one project instead of your user, copy the `hooks` object from `show` into `<project>/.cursor/hooks.json`.
 
 ## What shows on the Flipper
 
@@ -77,11 +74,9 @@ Quiet updates are fire-and-forget, same as Claude Code.
 
 ### Permissions
 
-Cursor asks on the computer, as it does without the bridge. The hooks never put a permission question on the Flipper: Cursor's shell hook fires for every command, also the ones Cursor runs without asking, so the Flipper asked far too often. `permission_wait_s` is a Claude Code setting and does nothing here.
+Cursor asks on the computer, as it does without the bridge. The hooks never put a permission question on the Flipper. `permission_wait_s` is a Claude Code setting and does nothing here.
 
-The bridge installs no hook that decides a tool call. Cursor takes only allow or deny from a `preToolUse` hook and refuses the call on `ask`, so the bridge does not use that event. `postToolUse` runs after the call and prints nothing.
-
-`subagentStart` prints allow, which is what Cursor does with no hook. When a call to the daemon fails, the hook prints that event's fallback, logs one line to stderr, and exits 0:
+The bridge installs no hook that decides a tool call. `postToolUse` runs after the call and prints nothing. When a call to the daemon fails, the hook prints that event's fallback, logs one line to stderr, and exits 0:
 
 | Event | Fallback |
 |---|---|

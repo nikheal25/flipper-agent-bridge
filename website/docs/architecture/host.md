@@ -29,8 +29,6 @@ sequenceDiagram
   Note over Run,HTTP: Bluetooth stays down until a call needs the Flipper, unless idle_disconnect_s is 0
 ```
 
-A second daemon blocks on `daemon.lock` until the first exits, then takes the socket and the port. If port 8420 is taken, `serve_mcp` stops the process with exit code 3. Under launchd that exit is a restart.
-
 ## Processes
 
 | Process | When it exists | What it does |
@@ -66,8 +64,6 @@ A single instance holds an exclusive lock on `daemon.lock`. A second daemon wait
 | Finished subagents | last 3 per session, 16 sessions | Yes |
 | Queue outbox | newest 8 messages per session, 16 sessions | Yes. `SessionEnd` and `flipper-bridge remove` drop that session's outbox. |
 | Open question | one wait at a time per asker | The wait ends on a button, a timeout, the asker disconnecting, or the link dropping. |
-
-Host settings and the Flipper's Bluetooth address are durable computer state. They live in `config.json`, not in the daemon's memory.
 
 ## Settings
 
@@ -141,10 +137,4 @@ Every 30 seconds the daemon removes sessions with no update for `session_ttl_s` 
 
 ## MCP inside the daemon
 
-The daemon serves streamable HTTP MCP at `http://127.0.0.1:8420/mcp`. The bind is loopback only. There is no authentication. `FZ_MCP_PORT` changes the port. Tools call `BridgeDevice` in-process, so an HTTP client does not take the Unix socket.
-
-`python -m bridge.mcp_server` serves the same tools over stdio and forwards every call through the socket, starting the daemon if needed.
-
-With `idle_disconnect_s` set to `0`, the daemon connects at start, so Bluetooth is up before the first MCP call.
-
-Details of each tool are in [MCP tools](../reference/mcp-tools.md). Client setup is in [MCP](../usage/mcp.md).
+The server, its URL and the stdio proxy are described in [MCP server](mcp.md). Details of each tool are in [MCP tools](../reference/mcp-tools.md). Client setup is in [MCP](../usage/mcp.md).

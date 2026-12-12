@@ -12,8 +12,6 @@ Launching is off until you add a template: with no `launch.json`, nothing starts
 
 ## Security
 
-Read this first.
-
 - A template runs an agent with your rights, with nobody watching. The agent can read and change what you can. Give it a narrow prompt and a folder you would let it work in alone.
 - Templates are defined only on the computer, in `launch.json`. The Flipper, the MCP tools, the NFC tags and the remote keys send a template's name and nothing else. They cannot send a prompt, a folder or a command.
 - Anyone who holds the Flipper can start a template that is listed. Any program on the computer that can reach the MCP endpoint (loopback, no authentication) can too. List only templates you accept that for. Use `flipper-bridge launch off` when you want none to start.

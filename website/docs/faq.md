@@ -15,7 +15,7 @@ A Flipper accepts one Bluetooth central. The mobile app, another computer, or a 
 
 **Does it work over USB?**
 
-Bluetooth only. `bridge/rpc.py` uses Bleak and the Flipper's BLE serial service. qFlipper can stay connected over USB. The Flipper runs USB and Bluetooth RPC sessions in parallel.
+Bluetooth only. `bridge/rpc.py` uses Bleak and the Flipper's BLE serial service. qFlipper can stay connected over USB.
 
 **Can several agents use it at once?**
 
@@ -31,11 +31,7 @@ Bluetooth LE range, a few metres indoors. When the link drops, the Flipper shows
 
 **Other firmware (Momentum, Unleashed)?**
 
-Untested. The app is built for official firmware 1.5.x and uses only stock RPC. Reports are welcome.
-
-**Why Python?**
-
-The device app has to be C. ufbt builds a native `.fap`, and the Flipper's JavaScript runtime has no Bluetooth module. On the computer, Bleak is the mature cross-platform BLE library, the official protobuf schema has a Python toolchain, and the MCP SDK is available in Python. One language covers the daemon, the CLI, MCP, and the hooks. A TypeScript MCP client can still use the HTTP endpoint.
+Untested. The app is built for official firmware 1.5.x and uses only stock RPC.
 
 **Linux or Windows?**
 

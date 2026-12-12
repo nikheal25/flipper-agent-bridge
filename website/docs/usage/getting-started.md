@@ -6,7 +6,7 @@ description: Install with uv, run setup, and see the first row on the Flipper.
 
 # Getting started
 
-At the end of this page the Flipper shows a row that says Done. The steps are: install the command, run `flipper-bridge setup`, and send one message. Each step says what you should see.
+The steps are: install the command, run `flipper-bridge setup`, and send one message.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ cd flipper-agent-bridge
 uv tool install .
 ```
 
-uv installs the package in its own environment and puts `flipper-bridge` on your PATH. After this step you can delete the cloned folder, but keep it for updates. If `flipper-bridge` is not found, run `uv tool update-shell` and open a new terminal.
+uv installs the package in its own environment and puts `flipper-bridge` on your PATH. If `flipper-bridge` is not found, run `uv tool update-shell` and open a new terminal.
 
 ## 2. Run setup
 
@@ -138,7 +138,7 @@ flipper-bridge info
 
 `ping` prints `connected to Flipper Xxxxxx (<address>), mtu=...` and three lines `ping 1: NN ms` to `ping 3: NN ms`. It saves the address to `~/.config/flipper-agent-bridge/config.json`, so later connections skip the scan. `info` prints the protobuf version, then lines such as `firmware_version: ...` and `hardware_model: ...`.
 
-## For contributors: a clone
+## Work in a clone
 
 In a clone, the launcher script `./flipper-bridge` takes the same commands, and `uv run pytest` runs the tests. To rebuild the Flipper app you also need [ufbt](https://github.com/flipperdevices/flipperzero-ufbt):
 

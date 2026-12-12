@@ -1,6 +1,6 @@
 # Cursor hooks
 
-With the Cursor hooks installed, every Cursor agent session registers itself on the Flipper and keeps its row up to date while it works (every tool call on the Feed, failures, subagents, the agent's answer on Done). Permission prompts stay in Cursor: the hooks put no question on the Flipper. It is the Cursor counterpart of the [Claude Code hooks](hooks.md): same daemon, same row model, the `cursor` icon (cube) instead of the Claude asterisk, and the agent needs no MCP server for this.
+With the Cursor hooks installed, every Cursor agent session registers itself on the Flipper and keeps its row up to date while it works (every tool call on the Feed, failures, subagents, the agent's answer on Done). Permission prompts stay in Cursor: the hooks put no question on the Flipper. The agent needs no MCP server for this.
 
 Cursor runs each entry in `hooks.json` as a process with the event JSON on stdin and reads a JSON answer on stdout. `bridge/hooks_cursor.py` is one entry point for all events.
 
@@ -18,13 +18,11 @@ uv run python -m bridge.hooks_cursor install
 uv run python -m bridge.hooks_cursor show
 ```
 
-You should see `installed Flipper hooks in ~/.cursor/hooks.json (10 of ours now; backup: hooks.json.bak). New Cursor agent sessions pick them up.` (with your home folder in the path). The old file is kept as `~/.cursor/hooks.json.bak`.
+You should see `installed Flipper hooks in ~/.cursor/hooks.json (10 of ours now; backup: hooks.json.bak). New Cursor agent sessions pick them up.` (with your home folder in the path).
 
 `install` creates `~/.cursor/hooks.json` if it is missing, and otherwise merges into it. Entries of other tools are kept, and entries from this project are replaced (the command recognises them by `bridge.hooks_cursor` in the command). A `hooks.json` that is not valid JSON is left alone: the command prints the error and exits 1.
 
-New Cursor agent sessions pick up the change.
-
-Each entry runs the Python interpreter directly, not the `flipper-bridge` launcher, so a hook does not pay a launcher's startup time on every event. With a `uv tool` install the command is the tool's own interpreter:
+Each entry runs the Python interpreter directly, not the `flipper-bridge` launcher. With a `uv tool` install the command is the tool's own interpreter:
 
 ```
 "<tool env>/bin/python" -P -m bridge.hooks_cursor <event>
@@ -38,7 +36,7 @@ PYTHONPATH="/path/to/flipper-agent-bridge" "/path/to/flipper-agent-bridge/.venv/
 
 `-P` keeps the working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package.
 
-The prefix is there for two reasons, the same as in the Claude Code hooks. User-level hooks run from `~/.cursor/`, not from the clone. And macOS can mark the venv's `.pth` files hidden, which makes Python 3.12 skip them.
+The prefix is there because user-level hooks run from `~/.cursor/`, not from the clone, and macOS can mark the venv's `.pth` files hidden, which makes Python 3.12 skip them.
 
 What `show` prints from a clone (paths shortened):
 
@@ -62,7 +60,7 @@ What `show` prints from a clone (paths shortened):
 
 `timeout` is in seconds. Ten events are installed, each with a 20 second timeout.
 
-`preToolUse`, `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile` and `afterFileEdit` are not installed (`postToolUse` lists shell commands, MCP calls, reads and edits as tool calls). Cursor takes only `allow` or `deny` from a `preToolUse` hook and refuses the call on `ask`, so the bridge has no use for it there. A `hooks.json` from an older version that still carries these events keeps working: the hook answers at once without calling the daemon.
+`preToolUse`, `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile` and `afterFileEdit` are not installed (`postToolUse` lists shell commands, MCP calls, reads and edits as tool calls). A `hooks.json` from an older version that still carries these events keeps working: the hook answers at once without calling the daemon.
 
 - `{"permission": "allow"}` for `preToolUse` and `beforeReadFile`.
 - `{"permission": "ask"}` for `beforeShellExecution` and `beforeMCPExecution`.
@@ -72,10 +70,6 @@ What `show` prints from a clone (paths shortened):
 Run `flipper-bridge setup` (or `install`) again to refresh the file: `install` removes this project's entries under events it no longer installs, and `uninstall` removes this project's entries under every event.
 
 To install for one project instead of your user, copy the `hooks` object from `show` into `<project>/.cursor/hooks.json`. Project hooks run from the project root; the `PYTHONPATH` prefix makes the command work from there too.
-
-### Update
-
-The hook command runs the code that is installed, so after an update new hook runs use the new version at once. Run `flipper-bridge setup` after each upgrade anyway: a new version can add or retire events, and `install` writes the full list.
 
 ### Uninstall
 
@@ -93,11 +87,11 @@ The answer files under `~/.config/flipper-agent-bridge/cursor-replies/` are dele
 
 ### While the link is off
 
-After `flipper-bridge disconnect` the hooks still run, but nothing is sent to the Flipper; the rows are remembered and shown again after `flipper-bridge connect`. Cursor asks its permission questions in the editor anyway, and `flipper-bridge uninstall` removes the hooks for good (sessions that are still open keep them until restarted, and they do nothing).
+After `flipper-bridge disconnect` the hooks still run, but nothing is sent to the Flipper; the rows are remembered and shown again after `flipper-bridge connect`. `flipper-bridge uninstall` removes the hooks for good (sessions that are still open keep them until restarted, and they do nothing).
 
 ### Where permission questions are asked
 
-In Cursor, on the computer, exactly as without the bridge. The Cursor hooks never put a permission question on the Flipper: Cursor's `beforeShellExecution` fires for every shell command, including ones Cursor runs without asking.
+In Cursor, on the computer, exactly as without the bridge. The Cursor hooks never put a permission question on the Flipper.
 
 Shell commands and MCP calls still show on the row and in the Feed through `postToolUse`, after the call has run. `permission_wait_s` in `config.json` applies to Claude Code only ([hooks.md](hooks.md#permission-decisions)).
 
@@ -126,7 +120,7 @@ Every call passes `agent="cursor"` and `project` = the folder name of the first 
 
 A tool call without a tool name gets an empty title, and the device shows the state word instead.
 
-The quiet updates name their event so Cursor sessions signal like Claude ones:
+The quiet updates name their event:
 
 - `sessionStart` sends `ev=session`.
 - `beforeSubmitPrompt` and the quiet "Message" of a queued follow-up send `ev=task`.
@@ -134,11 +128,11 @@ The quiet updates name their event so Cursor sessions signal like Claude ones:
 
 All of these are off by default (see [What buzzes when](protocol.md#what-buzzes-when)). A loud update (`stop`) opens the session's detail screen when the device's Open alerts setting allows it: by default only while the home list is on screen.
 
-**Quiet** updates change the row (badge, title) without buzzing, lighting the LED or changing the screen. They are sent fire-and-forget: the daemon answers at once and pushes in the background, so a hook on every tool call costs Cursor only the socket round trip.
+**Quiet** updates change the row (badge, title) without buzzing, lighting the LED or changing the screen. They are sent fire-and-forget: the daemon answers at once and pushes in the background.
 
 ### The Stats tab
 
-Cursor's hooks give the Flipper two Stats rows: Model (Cursor's model name, sent on every update) and Context after a compaction (`preCompact`, from `context_usage_percent`). Cursor exposes no token counts, cost or plan usage to hooks, so Context tokens, Turn output, Cost, Plan 5h and Plan week stay empty for Cursor sessions, and so does the turn count. Nothing is estimated.
+Cursor's hooks give the Flipper two Stats rows: Model (Cursor's model name, sent on every update) and Context after a compaction (`preCompact`, from `context_usage_percent`). Cursor exposes no token counts, cost or plan usage to hooks, so Context tokens, Turn output, Cost, Plan 5h and Plan week stay empty for Cursor sessions, and so does the turn count.
 
 ### Why a Cursor session has one row
 
@@ -148,7 +142,7 @@ So Cursor's own hooks are the only source for a Cursor conversation: one row, `c
 
 ### Permission decisions
 
-The hooks decide nothing. Cursor shows its own prompt in the editor when it wants one, and the Flipper has no Allow / Deny for a Cursor session.
+The hooks decide nothing. The Flipper has no Allow / Deny for a Cursor session.
 
 Cursor blocks the action if a permission hook prints invalid JSON, so the events that can decide always print exactly one JSON object:
 
@@ -158,14 +152,13 @@ Cursor blocks the action if a permission hook prints invalid JSON, so the events
 | `preToolUse`, `beforeReadFile` (old `hooks.json` only) | `{"permission": "allow"}` | accepts only `allow` or `deny` there |
 | `beforeShellExecution`, `beforeMCPExecution` (old `hooks.json` only) | `{"permission": "ask"}` | shows its own prompt in the editor |
 
-The bridge installs no hook that decides a tool call. `postToolUse` runs after the call and prints nothing, so Cursor's own confirmation is not touched.
 
 On any error (daemon or Flipper unreachable) the hook prints the permissive default for the event, logs one line to stderr and exits 0. It never exits 2, which Cursor reads as `deny`. The defaults:
 
 - `{"permission": "allow"}` for `subagentStart`.
 - `{"continue": true}` for `beforeSubmitPrompt`.
 - Nothing for the rest of the installed events, `postToolUse` included.
-- Each old event keeps its usual answer.
+- Each old event keeps its usual answer (see above).
 
 ## Options
 
@@ -210,13 +203,11 @@ uv run pytest -q tests/test_hooks_cursor.py
 
 ## Limitations
 
-- **No permission questions on the Flipper.** Claude Code's `PermissionRequest` fires only when Claude Code would prompt you; Cursor has no such event. Its `beforeShellExecution` fires for every shell command, including ones Cursor would run without asking, so the hooks do not ask and Cursor's own prompt is the only one. NFC badge rules do not apply to Cursor either ([hardware.md](hardware.md)).
+- **No permission questions on the Flipper.** Cursor's `beforeShellExecution` fires for every shell command, including ones Cursor runs without asking, so the hooks do not ask. NFC badge rules do not apply to Cursor either ([hardware.md](hardware.md)).
 - **No token counts, cost or plan usage.** Cursor does not give them to hooks, so those Stats rows stay empty for Cursor sessions (see The Stats tab).
 - **The Done answer comes from `afterAgentResponse`.** Cursor's `stop` payload has only `status` and `loop_count`, so the answer is kept by the `afterAgentResponse` hook in a per-conversation file and read by `stop`. When Cursor sends no `afterAgentResponse` (an old `hooks.json` without it, or a turn with no text), Done shows the standard text for the status.
 - **A tool call shows after it has run.** The Feed line comes from `postToolUse`, so it appears when the call is done, not while it runs.
 - **One row per Cursor conversation.** Each conversation has its own row, keyed by `cursor:<conversation_id[:8]>`, so two conversations in the same folder get two rows. The folder shown is the first workspace root seen for that conversation; the daemon does not rename the row later.
-- **The Cursor CLI.** Cursor's docs do not say whether `cursor-agent` loads `~/.cursor/hooks.json`. The tested path is the desktop app.
-- **`allow` semantics.** The bridge installs no hook that decides a tool call, so it does not matter whether a hook's `allow` skips Cursor's own confirmation. The one installed hook that answers `allow` is `subagentStart`.
 - **Cloud and background agents** run only project and enterprise hooks, not `~/.cursor/hooks.json`.
 - **macOS only**, like the rest of the bridge. On Windows Cursor runs hooks through PowerShell, where the `PYTHONPATH="..." "python" -m ...` command form does not work.
 
@@ -228,4 +219,4 @@ The answer text is also written to a file under `~/.config/flipper-agent-bridge/
 
 ## Reference
 
-Cursor's hooks reference: <https://cursor.com/docs/agent/hooks>. It lists the `hooks.json` locations, the schema, every event, the stdin fields and the stdout contracts. An exit code of 2 means deny, and invalid JSON from a permission hook blocks the action.
+Cursor's hooks reference: <https://cursor.com/docs/agent/hooks>.

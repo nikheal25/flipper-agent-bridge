@@ -16,13 +16,13 @@ const needs = [
 const screens = [
   {
     src: '/img/question.png',
-    alt: 'A question on the Flipper: Deploy to prod? with the options Ship it, Hold and Rollback',
+    alt: 'A question on the Flipper: the title Commit the screen.. with the options Commit and push, Commit only and Not yet',
     name: 'Question',
     text: 'The Flipper buzzes. Up and Down pick an option, OK sends it, Back skips. The terminal can still answer.',
   },
   {
     src: '/img/tab-now.png',
-    alt: 'The Feed tab: the running tool, the output token count, and the last calls',
+    alt: 'The Feed tab: the tool Bash, the output tokens 23k, and the last calls',
     name: 'Feed',
     text: 'While the agent works: the tool it runs, the output tokens of the turn, and the last four calls.',
   },
@@ -101,7 +101,7 @@ export default function Home() {
             <div className={styles.bezel}>
               <img
                 src={useBaseUrl('/img/home-list.png')}
-                alt="The home list on the Flipper: four agent sessions, each with a state badge, the agent mark, the project and the current tool"
+                alt="The home list on the Flipper: Agents 6, one Claude row and three Cursor rows, each with a state badge, the agent mark, the project and the current tool or state"
                 width="256"
                 height="128"
               />

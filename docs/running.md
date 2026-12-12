@@ -1,8 +1,8 @@
 # Running flipper-agent-bridge
 
-One page, start to finish. Every step has the command to type and what you should see. Questions that are not steps are in [faq.md](faq.md); every other document is listed in [index.md](index.md).
+Questions that are not steps are in [faq.md](faq.md); every other document is listed in [index.md](index.md).
 
-You install the bridge from a clone with `uv tool install .`. After the install you can delete the clone: uv copies the code and the Flipper app. Contributors work in the clone (see [CONTRIBUTING.md](../CONTRIBUTING.md)); there the same commands are `./flipper-bridge ...`.
+You install the bridge from a clone with `uv tool install .`. After the install you can delete the clone: uv copies the code and the Flipper app. In a clone the same commands are `./flipper-bridge ...` (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 ## 1. Prerequisites
 
@@ -12,7 +12,7 @@ You install the bridge from a clone with `uv tool install .`. After the install 
 | Bluetooth permission for your terminal app | macOS asks once, the first time a program in that app uses Bluetooth. Without it no Flipper is found. | System Settings > Privacy & Security > Bluetooth: your terminal app (Terminal, iTerm, VS Code...) is on. |
 | [uv](https://docs.astral.sh/uv/) | Installs the command and its own Python environment. | `uv --version` |
 | Python 3.12 | Installed by uv on its own; the package requires exactly Python 3.12. | nothing to do |
-| Flipper Zero, official firmware 1.5.x | The app is built against the official SDK (API 88.x). Other firmwares are untested. | Settings > About on the Flipper. |
+| Flipper Zero, official firmware 1.5.x | Other firmwares are untested. | Settings > About on the Flipper. |
 | Bluetooth ON on the Flipper, phone app closed | A Flipper accepts one Bluetooth central at a time. | Settings > Bluetooth > ON. Quit or disconnect the Flipper mobile app. |
 | microSD card in the Flipper | The app lives at `/ext/apps/Tools/agent_bridge.fap`. | SD icon on the Flipper desktop. |
 | An agent (optional) | Claude Code, Cursor, pi or any MCP client. You can test the Flipper without one (steps 6 and 7). | `claude --version`, for example. |
@@ -29,7 +29,7 @@ cd flipper-agent-bridge
 uv tool install .
 ```
 
-You can delete the clone now. If the shell says `flipper-bridge: command not found`, see Troubleshooting. Check the install:
+If the shell says `flipper-bridge: command not found`, see Troubleshooting. Check the install:
 
 ```sh
 flipper-bridge --help
@@ -80,7 +80,7 @@ Add `--no-mcp` to skip registering the MCP server with Claude Code and pi. It ru
 
 Setup also ends a `flipper-bridge disconnect` (see [Turn the link off and on](#turn-the-link-off-and-on)). The end lists every step under "What happened" as done, skipped or failed. If any step failed, it prints `Setup is done with failures: <steps>` and exits 1; fix what the step says and run it again, it is safe to repeat.
 
-On success it prints `Setup complete. You are done.`, then how the bridge works, the test command, what to check when something is wrong (`flipper-bridge status`, `flipper-bridge log`), and the documentation links. Each command stands alone on its line, so you can copy it. Open new Claude Code, Cursor and pi sessions to pick the hooks up. Colours and the spinner show only in a terminal, and not when `NO_COLOR` is set.
+On success it prints `Setup complete. You are done.`, then how the bridge works, the test command, what to check when something is wrong (`flipper-bridge status`, `flipper-bridge log`), and the documentation links. Open new Claude Code, Cursor and pi sessions to pick the hooks up. Colours and the spinner show only in a terminal, and not when `NO_COLOR` is set.
 
 `flipper-bridge setup` is also how you update: see [Update to a new version](#14-update-to-a-new-version). The sections below are the same steps one at a time, for when you want only some of them or a step failed.
 
@@ -113,7 +113,7 @@ ufbt
 cd ..
 ```
 
-You should see `ufbt --version` print a version, the SDK download finish, and ufbt compile `agent_bridge.c`, `bridge_msg.c`, `bridge_log.c`, `bridge_settings.c`, `bridge_canned.c` and `bridge_hw.c`, generate `agent_bridge_icons.h` from `fap/images/*.png`, and end with the path of the `.fap`. The repo's CI (`.github/workflows/ci.yml`, job "Flipper app (ufbt)") does the same build on GitHub Actions, alongside the Python and C tests, under one required check named `all-green`.
+The build ends with the path of the `.fap`.
 
 ## 5. Install the app on the Flipper
 
@@ -149,7 +149,7 @@ Only a question turns the backlight on; if the screen was dark, press any button
 
 Each row carries the state badge, the agent's 10 px mark, the project name in bold (the agent name when there is no project) and, on the right, the tool title while the session works, else its state word. The selected row's name rolls sideways when it does not fit: it holds for 2 seconds, moves one character every half second, holds at the end, and starts again. With more sessions it looks like this:
 
-<img src="images/home-list.png" width="256" alt="Home list: header Agents 6 with the Bluetooth icon, then four rows, each with a state badge, the agent's mark and the project name in bold: flipper-agent-.. (Claude, spinner) reading Bash, web-shop (Claude, spinner, selected) reading Grep, api (Cursor, check) reading Done and notebooks (Gemini, ring) reading Idle">
+<img src="images/home-list.png" width="256" alt="Home list: header Agents 6 with the Bluetooth icon, then four rows, each with a state badge, the agent's mark and the project name in bold: flipper-agent-.. (Claude, selected) reading Bash and three Cursor rows reading Idle, Shell and Shell">
 
 The order of the rows follows the device's **List order** setting (see Settings below). *Newest first* is the default: the session updated last is on top, an update moves its session to the top, and the selection follows the session, not the row. *Active first* puts sessions that need you (ask) first, then working, idle, failed and done, newest first within a state.
 
@@ -166,7 +166,7 @@ A session's detail screen has no header: a labelled tab bar across the top is th
 | **Files**, **Diff** | The file browser and the version-control changes (see "The Files and Diff tabs" below). |
 | **Info** | Starts with the action `Keep screen on` (see below), then the `Agent` name, the `Session` row key (for example `claude:1a2b3c4d`), the `Model` when known, then a folder glyph with `Folder` and the agent's working directory broken over up to four lines. It reads `Folder unknown` when no hook sent it; Claude Code hooks send it on `SessionStart` and `UserPromptSubmit`, the Cursor adapter on `beforeSubmitPrompt`. |
 
-A value the computer never sent is left out. Left/Right switch tabs, Up/Down scroll, Back returns to the list.
+A value the computer never sent is left out.
 
 **Keep screen on.** The Info tab starts with one selectable row, `Keep screen on` (off/on, OK toggles). On, that session stays on screen with the backlight lit and no automatic return to the list, until Back leaves the session (which turns it off); use it to keep an eye on a long-running or looping session.
 
@@ -190,12 +190,12 @@ When the agent has not sent a folder the tab says so. Both are read-only, and th
 - A folder that is not a repository shows `(not a repository)`, a clean tree `(clean: nothing changed)`, and a file with nothing on that side `(no diff)`.
 - The bridge never stages, commits or changes anything. The daemon runs git in the session folder with an 8 second timeout, so git must be installed on the computer.
 
-<img src="images/tab-now.png" width="256" alt="Feed tab: the tab bar with Feed filled and a spinner badge at the right, the bold title Grep with the turn's output tokens 5.7k after a down arrow on the right, then the last four tool calls, oldest first and the newest last, each starting with a greater-than sign">
+<img src="images/tab-now.png" width="256" alt="Feed tab: the tab bar with Feed filled and a spinner badge at the right, the bold title Bash with the turn's output tokens 23k after a down arrow on the right, then the last tool calls, each starting with a greater-than sign">
 
 | Button on a session's detail | What it does |
 |---|---|
 | Left / Right | Previous / next tab. It wraps around, and holding the button does not repeat. |
-| Up / Down | Scroll the tab by hand. On Feed the window follows the newest line until you scroll back; scrolling to the bottom pins it again. |
+| Up / Down | Scroll the tab by hand. |
 | OK | Open the question, if this session has one waiting. On the Queue tab: open the confirmation for the selected message. |
 | Back | Go back to the home list. |
 
@@ -205,7 +205,7 @@ A new message that opens the screen always starts on Feed. A quiet update leaves
 
 ### Queue a message for the agent
 
-A message reaches a Claude Code session only through its `Stop` hook, that is, when a turn ends. So a working agent takes the message at once, at the end of its current turn, and an idle agent takes it when you next type something and that turn ends. Hooks cannot wake an idle session, and the bridge does not type into terminals; that is why the tab says Queue.
+A message reaches a Claude Code session only through its `Stop` hook, that is, when a turn ends. So a working agent takes the message at once, at the end of its current turn, and an idle agent takes it when you next type something and that turn ends. Hooks cannot wake an idle session, and the bridge does not type into terminals.
 
 After OK on the confirmation the Flipper shows a short notice that closes with any key or after 4 seconds:
 
@@ -218,7 +218,7 @@ After OK on the confirmation the Flipper shows a short notice that closes with a
 
 The session's Feed shows `< message (queued)` (a working agent), `< message (queued for its next turn)` (an idle one) or `< message (sending)` (a pi session) until the agent takes it, then `> message`.
 
-The **Queue** tab (the fourth on a session's detail, `Feed | Stats | Subs | Queue | Files | Diff | Info`) lists your canned messages, one per line, with the selected one inverted. Up/Down select.
+The **Queue** tab lists your canned messages, one per line, with the selected one inverted. Up/Down select.
 
 OK opens a confirmation, "Queue for <project>?", with the message in full and the hints Cancel (Back) and Queue (OK). After Queue the screen returns to the session's Feed tab, where the feed shows `< <message>`.
 
@@ -250,9 +250,10 @@ How the message reaches the agent: the device sends it to the computer, and the 
 - Cursor: the `stop` hook returns `{"followup_message": "<message>"}`, Cursor's own follow-up prompt ([cursor.md](cursor.md)).
 - pi: the extension checks the outbox every 2 seconds and hands the message to pi as a user message. It starts a turn in an idle session and steers a running one ([pi.md](pi.md)).
 
-A message queued for an idle Claude Code or Cursor session waits until its next turn ends. The daemon op `outbox` shows what waits ([protocol.md](protocol.md)).
+The daemon op `outbox` shows what waits ([protocol.md](protocol.md)).
 
-Ending the session (`SessionEnd`, `flipper-bridge remove`) drops its outbox, and a message for a row the daemon does not know is ignored with a log line. 
+Ending the session (`SessionEnd`, `flipper-bridge remove`) drops its outbox, and a message for a row the daemon does not know is ignored with a log line.
+
 The device log records the Queue tab with these lines: `messages load ok n=5` (or `messages load defaults reason=no-file ...` when the file was missing or empty), `messages defaults written=1`, and `send sid=<row> text=<first 24 characters> sent=1` when you confirm a message.
 
 ### Settings
@@ -393,7 +394,7 @@ remind_led=yellow
 
 Values are case-insensitive. Lines starting with `#` or `;` are comments.
 
-Unknown keys and lines the app cannot read are skipped, and that setting keeps its default, so an old `quiet_buzz` line is simply ignored. A missing or unreadable file means all defaults, and the device log records each load and save (see "Pull the device log").
+Unknown keys and lines the app cannot read are skipped, and that setting keeps its default. A missing or unreadable file means all defaults, and the device log records each load and save (see "Pull the device log").
 
 #### Change settings from the computer
 
@@ -407,7 +408,7 @@ flipper-bridge settings set ev_tool=off remind_every=5m
 
 `flipper-bridge settings` reads the file from the Flipper through the daemon. `flipper-bridge settings set key=value [key=value ...]` rewrites those lines (cut to 1024 bytes, what the app reads) and stops the app; the next message starts it again, and it reads the new file.
 
-The app checks every line: an unknown key or value is ignored. An agent such as Claude can run this when you ask it to "disable the light for subagents". The daemon op behind it is `device_settings` ([protocol.md](protocol.md)).
+The app checks every line: an unknown key or value is ignored. The daemon op behind it is `device_settings` ([protocol.md](protocol.md)).
 
 ## 7. Ask a question
 
@@ -419,7 +420,7 @@ The Flipper turns the backlight on, blinks magenta, double-buzzes and shows the 
 
 At the bottom, when there is room, are the hints `Back: skip` and `Pick` (OK). The home header shows a bell while the question waits; move with Up/Down (Left/Right scroll a long body), press OK.
 
-<img src="images/question.png" width="256" alt="Question screen: the Claude mark, the bold title Deploy to prod? and a bell badge on the first row, the body main is green, 112 tests pass, the option rows Ship it (selected), Hold and Rollback, and the Skip and Pick button hints">
+<img src="images/question.png" width="256" alt="Question screen: the Claude mark, the bold title Commit the screen.. and a bell badge on the first row, a body line, the option rows Commit and push (selected), Commit only and Not yet, and the Back: skip and Pick button hints">
 
 You should see, for example:
 
@@ -504,7 +505,7 @@ When no daemon is running the command prints `daemon: not running (started on de
 
 `link` is `up`, `idle`, `down` or `paused` (the link is off on purpose); `down` adds `down_for_s` (for how long), `attempts` (how many connects failed), `last_error` (why) and `hint` (what to check on the Flipper).
 
-The `daemon` subcommands still exist next to the short forms:
+The `daemon` subcommands:
 
 ```sh
 # the same JSON as status --json; the last 4000 characters of ~/.config/flipper-agent-bridge/daemon.log
@@ -557,7 +558,7 @@ The daemon writes the rows it holds (state, title, body, folder, stats keys, and
 
 ### Disconnects
 
-By design the daemon drops the Bluetooth link after `idle_disconnect_s` seconds (default 900, 15 minutes) without agent traffic, meaning hooks or MCP calls. That saves the Flipper's battery.
+The daemon drops the Bluetooth link after `idle_disconnect_s` seconds (default 900, 15 minutes) without agent traffic, meaning hooks or MCP calls.
 
 `idle_disconnect_s` set to `0` means always connected: the daemon connects at start, never drops the link for being idle, and reconnects (and starts the app) as soon as the link drops, trying until the Flipper is back. With any other value the next hook or MCP call reconnects: a few seconds, or up to about 40 seconds if the Flipper is slow to advertise again.
 
@@ -589,8 +590,6 @@ The host reads optional settings from `~/.config/flipper-agent-bridge/config.jso
 | `night_mode` | 0 (off) | 0 or 1 | `1` turns night mode on: between `night_start_h` and `night_end_h` the Flipper plays no sound. The light and the buzz still work, so a question can still wake you. The computer's clock decides. Restart the daemon to apply it. |
 | `night_start_h` | 22 (10 pm) | 0 to 23 | The hour night mode starts. |
 | `night_end_h` | 6 (6 am) | 0 to 23 | The hour night mode ends. The window may cross midnight. Equal to `night_start_h` means never. |
-
-The same mute is a switch on the Flipper: Settings > General > Night mode. It silences all sound until you turn it off; the `night_mode` key above only does it between the two hours.
 
 To silence the Flipper from 10 pm to 6 am, add `"night_mode": 1` to the file (the window is already 22 to 6) and restart the daemon. The daemon sends `night=1` or `night=0` with the next message after the window changes; the app mutes only its sound while it is 1. A fresh app start begins with night off until the daemon says otherwise.
 
@@ -635,7 +634,7 @@ If you ran `flipper-bridge disconnect`, the link stays off after the restart unt
 
 The daemon serves MCP over streamable HTTP at `http://127.0.0.1:8420/mcp` (port from `FZ_MCP_PORT`). Any number of clients can connect at once.
 
-Tools: `flipper_status`, `flipper_ping`, `flipper_notify`, `flipper_ask`, `flipper_end_session`, `flipper_alert`, `flipper_screenshot`, `flipper_device_log`, `flipper_ir_remotes`, `flipper_ir_send`, `flipper_launch_list`, `flipper_launch_run`, `flipper_tags`, `flipper_nfc_wait_tap`, and the tools that drive the Flipper's own apps: `flipper_open_app`, `flipper_press`, `flipper_close_app`, `flipper_ls`, `flipper_read_file`, `flipper_write_file` (see [Let the agent drive the Flipper](#let-the-agent-drive-the-flipper)). While the link is off, the tools answer with an error that says `the link is off: run flipper-bridge connect`.
+Every tool is listed in [The MCP tools](#the-mcp-tools). While the link is off, the tools answer with an error that says `the link is off: run flipper-bridge connect`.
 
 `flipper-bridge setup` registers the server with Claude Code (and pi). Other clients by hand:
 
@@ -659,8 +658,6 @@ Restart Claude Code, then ask it to call `flipper_ping`. You should get `{"ms": 
 [mcp_servers.flipper]
 url = "http://127.0.0.1:8420/mcp"
 ```
-
-The exact table name and key for HTTP servers differ between Codex versions. Check the Codex MCP documentation for yours.
 
 **Any other HTTP MCP client**: point it at `http://127.0.0.1:8420/mcp`, transport "streamable HTTP", no authentication (the endpoint only listens on loopback).
 
@@ -700,10 +697,10 @@ Every tool, its arguments with their defaults, and what it returns. A tool with 
 | `flipper_ask` | `title`, `options` (1 to 4 labels of up to 24 characters), `body=""`, `agent="agent"`, `project=""`, `timeout_s=120` | `{id, index, label, elapsed_ms, timed_out}`. `index` is the option picked, from 0; `-1` means Back or no answer. `busy: true` when another Flipper app is open, so nothing was shown. While the link is off: `{"index": -1, "label": null, "timed_out": true, "paused": true}` at once. `timed_out` with `paused` or `busy` means the question was not shown: ask in the conversation instead. |
 | `flipper_end_session` | `agent="agent"`, `project=""` | `{"removed": sid}`. Takes the row off the Flipper. |
 | `flipper_alert` | none | `{"alerted": true}`. The firmware's own LED, buzz and beep. It does not go through the app, so the app's settings do not apply. |
-| `flipper_screenshot` | `wait_s=0` (0 to 30) | The screen as a PNG. |
-| `flipper_open_app` | `name`, `args=""`, `minutes=5` (1 to 30) | The screen of the app it opened. See the next section. |
+| `flipper_screenshot` | `wait_s=0` (0 to 30) | The screen as a PNG at 4x scale. `wait_s` waits first, so an open app can listen without a key press. |
+| `flipper_open_app` | `name` (`Sub-GHz`, `NFC`, `125 kHz RFID`, `Infrared`, `iButton`, `GPIO`, `Bad USB`, or a `.fap` path), `args=""` (a file to load, for example a `.ir` file), `minutes=5` (1 to 30) | Closes the agent list, starts the app and returns its screen. The NFC app may not start while the Bluetooth link is up; the tool then returns an error. See the next section. |
 | `flipper_press` | `key` (`up`, `down`, `left`, `right`, `ok`, `back`), `long=False`, `count=1` (1 to 20), `wait_s=0.6` (0 to 30) | The screen after the press. |
-| `flipper_close_app` | none | `{"closed": true}`. |
+| `flipper_close_app` | none | `{"closed": true}`. Closes the app, brings the agent list back and replays every row. |
 | `flipper_ls` | `path="/ext"` | A list of `{name, size, dir}`. Only paths under `/ext`. |
 | `flipper_read_file` | `path`, `max_kb=64` (1 to 512) | The file as text, or `base64:` and the bytes in base64 when it is not text. |
 | `flipper_write_file` | `path`, `text` | `{written, bytes, md5}`. The folder must exist. Paths must be under `/ext`. Writes under `/ext/apps`, `/ext/apps_data/agent_bridge` and `/ext/update` are refused, so a client cannot replace the app, its settings or a firmware update. |
@@ -717,15 +714,7 @@ Every tool, its arguments with their defaults, and what it returns. A tool with 
 
 ### Let the agent drive the Flipper
 
-Any MCP client (Claude Code with the registered server, any new chat) can operate the Flipper's own apps the way a person would. The tools:
-
-| Tool | What it does |
-|---|---|
-| `flipper_open_app(name, args="", minutes=5)` | Closes the agent list and starts a stock app: `Sub-GHz`, `NFC`, `125 kHz RFID`, `Infrared`, `iButton`, `GPIO`, `Bad USB`, or a `.fap` path. The NFC app may not start while the Bluetooth link is up; the tool then returns an error. `args` is an optional file to load (for example a `.ir` file). `minutes` is clamped to 1 to 30. Returns a screenshot. |
-| `flipper_press(key, long=False, count=1, wait_s=0.6)` | Presses `up`, `down`, `left`, `right`, `ok` or `back`, waits `wait_s` seconds (0 to 30; longer for a scan), returns the screen. `long=True` holds the button; `count` repeats the press, 1 to 20. |
-| `flipper_screenshot(wait_s=0)` | The screen as it is, as a PNG at 4x scale. `wait_s` (0 to 30) waits first, so an open app can listen without a key press. |
-| `flipper_close_app()` | Closes the app, brings the agent list back and replays every row. Returns `{"closed": true}`. |
-| `flipper_ls(path="/ext")`, `flipper_read_file(path, max_kb=64)`, `flipper_write_file(path, text)` | The SD card. `flipper_read_file` returns text, or `base64:` followed by base64 for binary content (`max_kb` 1 to 512). `flipper_write_file` needs the folder to exist and returns the path, size and md5. Captures live in `/ext/subghz`, `/ext/nfc`, `/ext/lfrfid`, `/ext/infrared` and `/ext/ibutton`. |
+`flipper_open_app`, `flipper_press`, `flipper_screenshot`, `flipper_close_app`, `flipper_ls`, `flipper_read_file` and `flipper_write_file` operate the Flipper's own apps and its SD card. Captures live in `/ext/subghz`, `/ext/nfc`, `/ext/lfrfid`, `/ext/infrared` and `/ext/ibutton`.
 
 While the Flipper is in use:
 
@@ -734,12 +723,6 @@ While the Flipper is in use:
 - The daemon's always-connected keeper leaves the screen alone.
 
 The use ends with `flipper_close_app`, or when the minutes run out. After that, the next message closes the other app and brings the agent list back; with `idle_disconnect_s` at `0` the daemon does it by itself within 30 seconds.
-
-The agent reads the screen like a person: it picks menu items with ok and goes up with back. You hold cards, remotes and tags to the Flipper when it tells you to. Three requests to try in any chat:
-
-- "Scan the room for radio signals." The agent opens Sub-GHz, starts Read, and lists the frequencies and protocols as they come in.
-- "What is this card?" The agent opens NFC (or 125 kHz RFID) and starts Read. You hold the card to the Flipper; the result screen names the card type and ID.
-- "Learn my TV remote's power button." The agent opens Infrared, picks Learn New Remote, you press the button on your remote, and the agent saves the signal as a file. Later, "turn the TV off" sends it.
 
 What the Flipper cannot sense: there is no camera, microphone, Wi-Fi or GPS. Bluetooth scanning is not available, because the radio is busy with the link to the computer. The server's instructions tell the agent that transmitting (sending a signal, emulating a card) happens only when you asked for exactly that.
 
@@ -753,7 +736,7 @@ You should see `installed Flipper hooks in ~/.claude/settings.json (backup: sett
 
 Start a new Claude Code session anywhere. The Flipper shows a row `claude:<folder>` with an idle ring, the Claude mark and "Idle"; nothing buzzes. The row belongs to that session (its `sid` is `claude:` plus the first 8 characters of the session id), so a second session in the same folder gets a second row, and a session that changes directory keeps its row and its first folder name.
 
-Send a prompt: the badge becomes a spinner and the row reads "New task", then the name of the tool Claude is using (`Bash`, `Read`, `Edit`...), still without buzzing. Open the row with OK to see what is running on the Feed tab: the title is the tool's name exactly as the agent sent it, with the turn's output tokens at its right in the small font (`5.7k`), and the body is a feed of the last four tool calls, oldest first and the newest last, each starting with `> `. Each line is one short detail cut to 80 characters:
+Send a prompt: the badge becomes a spinner and the row reads "New task", then the name of the tool Claude is using (`Bash`, `Read`, `Edit`...), still without buzzing. The Feed tab shows the last four tool calls (see step 6). Each line is one short detail cut to 80 characters:
 
 | Tool | The detail shown |
 |---|---|
@@ -765,13 +748,11 @@ Send a prompt: the badge becomes a spinner and the row reads "New task", then th
 
 Any other message for the session (a new task, Done, a notification) shows as it is and starts the feed over.
 
-<img src="images/tab-now.png" width="256" alt="Feed tab: the tab bar with Feed filled and a spinner badge at the right, the bold title Grep with the turn's output tokens 5.7k after a down arrow on the right, then the last four tool calls, oldest first and the newest last, each starting with a greater-than sign">
+<img src="images/tab-now.png" width="256" alt="Feed tab: the tab bar with Feed filled and a spinner badge at the right, the bold title Bash with the turn's output tokens 23k after a down arrow on the right, then the last tool calls, each starting with a greater-than sign">
 
-Once the session has a transcript, press Right for the Stats tab: a bar for the share of the context window in use with its percentage, the model (`opus 4.1`), the number of turns (counted at the end of each turn), `Context tokens` (the context size of Claude's last message, for example `719k`) and `Turn output` (the current turn's output tokens, for example `5.7k`; a very long turn shows none until the next turn). The hooks read all of it from the transcript on every update; nothing to configure, and a value the transcript cannot give is left out. Plan usage and cost come from the status line, see the next section.
+Once the session has a transcript, the hooks fill the Stats tab's context bar, model, turns, `Context tokens` and `Turn output` from it on every update; nothing to configure, and a value the transcript cannot give is left out. Plan usage and cost come from the status line, see the next section.
 
-While Claude delegates, the Subs tab lists the running subagents by name (`SubagentStart` / `SubagentStop`), and keeps the finished subagents' last text under them.
-
-When Claude needs a permission, the Flipper double-buzzes and shows "Allow <tool>?" with Allow / Deny (see the screenshot in step 7). Press OK to answer from the device, or answer in the terminal, where Claude Code shows its own prompt at the same time. By default the buttons stay on the Flipper until you answer, for at most 10 minutes. An answer in the terminal takes the question off the Flipper; Back on the Flipper leaves the terminal prompt to you.
+When Claude needs a permission, the Flipper double-buzzes and shows "Allow <tool>?" with Allow / Deny. Press OK to answer from the device, or answer in the terminal, where Claude Code shows its own prompt at the same time. By default the buttons stay on the Flipper until you answer, for at most 10 minutes. An answer in the terminal takes the question off the Flipper; Back on the Flipper leaves the terminal prompt to you.
 
 When the turn ends the Flipper buzzes once and the row reads "Done"; the body is the agent's answer (tidied: code blocks dropped, markdown marks removed, line breaks kept, 600 characters; "Turn finished. Waiting for you." when there is none).
 
@@ -787,7 +768,7 @@ flipper-bridge statusline install
 
 This sets Claude Code's `statusLine` command in `~/.claude/settings.json` (backup in `settings.json.bak`). It is not a hook: Claude Code runs it every few hundred milliseconds and pipes it a JSON status.
 
-The command sends the plan usage, the session's cost, the context share and the model to the daemon, and prints the status line Claude Code shows: `Opus 4.1 | ctx 37% | 5h 42% | wk 17% | $1.23`. If you already had a status line command, it is kept: ours runs it with the same input and prints its output instead. New Claude Code sessions pick it up.
+The command sends the plan usage, the session's cost, the context share and the model to the daemon, and prints the status line Claude Code shows: `Opus 4.1 | ctx 37% | 5h 42% | wk 17% | $1.23`. If you already had a status line command, it is kept: the bridge runs it with the same input and prints its output instead. New Claude Code sessions pick it up.
 
 On the Flipper, the Stats tab gains these rows:
 
@@ -815,7 +796,7 @@ The plan numbers are for the whole account, the same in every session. The cost 
 
 ## 12. Run the tests
 
-For contributors, in a clone: neither suite touches Bluetooth or a Flipper. The Makefile has `make test` (runs both), `make sync`, `make lint`, `make fmt`, `make fap`, `make icons`, `make setup`, `make install-fap`, `make daemon-install` and `make hooks-install` as shortcuts for the commands on this page.
+In a clone. Neither suite touches Bluetooth or a Flipper. The Makefile has `make test` (runs both), `make sync`, `make lint`, `make fmt`, `make fap`, `make icons`, `make wheel`, `make setup` and `make install-fap` as shortcuts for the commands on this page.
 
 ```sh
 # the Python tests
@@ -825,7 +806,7 @@ uv run pytest -q
 fap/tests/run.sh
 ```
 
-`pytest` should end in a line with `passed, 3 skipped` and no failures, after a few seconds. The 3 skipped tests are in `tests/test_diff_tab.py`: they create a temporary repository and run only with `FZ_VCS_TESTS=1` set (CI sets it). The tests under `tests/` drive `rpc.Flipper` with a fake Bleak client and `BridgeDevice` with a fake Flipper, and cover the daemon socket, the MCP tools and the hook mapping.
+`pytest` should end with no failures. The tests in `tests/test_diff_tab.py` create a temporary repository and run only with `FZ_VCS_TESTS=1` set (CI sets it). The tests under `tests/` drive `rpc.Flipper` with a fake Bleak client and `BridgeDevice` with a fake Flipper, and cover the daemon socket, the MCP tools and the hook mapping.
 
 `fap/tests/run.sh` needs only a C compiler (clang or gcc). It builds `fap/bridge_msg.c`, `fap/bridge_log.c`, `fap/bridge_settings.c`, `fap/bridge_canned.c` and `fap/bridge_hw.c` with AddressSanitizer and UBSan and prints one `ok` line per test and a summary per file (the parser, the log helpers, the settings file and the notification policy, the Queue tab's messages file, and the tag and remote-key debounce). Each file ends with a `0 failures` summary line.
 
@@ -859,12 +840,11 @@ The other direct commands, for checks and for files on the SD card (all need the
 
 ## 13. Rebuild the app and icons
 
-For contributors, in a clone. Icons are generated from ASCII art in `fap/tools/make_icons.py`:
+In a clone. Icons are generated from ASCII art in `fap/tools/make_icons.py`:
 
 | Icon | Notes |
 |---|---|
 | Agent marks | `agent_<name>_s.png` at 10x10 are the ones the app draws, on the home rows and in the detail and question header. `agent_<name>.png` at 24x24 are kept as larger artwork and are not drawn. |
-| The marks themselves | Claude's is the Claude mark redrawn from the official logo's ray angles (12 rays, off-centre hub), then the Cursor cube, Codex `>_`, Gemini sparkle, Copilot helmet, Windsurf wave, the pi mark and a generic robot for any other agent name. |
 | State badges | 10x10. The working badge is a four-frame spinner, `badge_running_a` to `badge_running_d`: two opposite arcs turning 45 degrees every 500 ms. |
 | Link icons | 8x8. |
 | Glyphs | `icon_tokens` (the down arrow before the turn's output tokens on the Feed title line) and `icon_folder` (the Info tab's Folder row). |
@@ -878,7 +858,7 @@ make fap
 ./flipper-bridge install
 ```
 
-`make_icons.py` prints each icon as ASCII so you can check it. A running copy of the app keeps the old code until the daemon restarts it; the daemon does that on the next message. To ship a new build to users, copy it to `bridge/assets/agent_bridge.fap`.
+`make_icons.py` prints each icon as ASCII so you can check it. A running copy of the app keeps the old code until the daemon restarts it; the daemon does that on the next message.
 
 ## 14. Update to a new version
 
@@ -970,7 +950,7 @@ The Cursor hooks, from a clone: `uv run python -m bridge.hooks_cursor uninstall`
 | `another app is open on the Flipper` | Press Back on the Flipper until the desktop shows, then retry. The bridge waits 4 seconds for a previous instance to close by itself, then sends one long Back. An app that an agent opened and left open past its time is pressed back to the desktop (short Back, and Left on an `Exit?` dialog). An app you opened by hand is left alone after the long Back. |
 | `app not on the Flipper` / `Agent Bridge app is not installed` | Run `flipper-bridge setup` (or `flipper-bridge install`, step 5). |
 | `the open app is not ours (or lost its link)` | An app without an RPC link is open. Close it on the Flipper and retry. |
-| Flipper frozen, buttons dead | Hold Back + Left for about 5 seconds to reboot. Report it with the daemon log and the device log (below): the app is written to never crash. |
+| Flipper frozen, buttons dead | Hold Back + Left for about 5 seconds to reboot.  |
 | The app shows something unexpected, ignores a message, or closes by itself | Pull the device log (below): it shows what the app received and why it exited. |
 | Daemon misbehaving | `flipper-bridge log`, then `flipper-bridge daemon stop`. It restarts on the next command, or at once if installed as a service. |
 | `bridge daemon did not come up` | Read `~/.config/flipper-agent-bridge/daemon.log` (`flipper-bridge log`). A stale `bridge.sock` is removed by `flipper-bridge daemon stop`. If the log says another daemon holds `daemon.lock`, that older process is still alive; see the next row. |
@@ -984,7 +964,6 @@ The Cursor hooks, from a clone: `uv run python -m bridge.hooks_cursor uninstall`
 | `flipper-bridge: Flipper said ERROR_... (N)` | The Flipper refused a request, for example a path that does not exist on the SD card. Check the path and that the SD card is in. |
 | `launchctl bootstrap failed: ...` | Run `flipper-bridge daemon uninstall`, then `flipper-bridge daemon install` again. Without launchd (not macOS), use `flipper-bridge daemon start`. |
 | `flipper-bridge: no device log yet` | The app has not written its log yet. Send one message (`flipper-bridge notify "Hello"`), then retry. |
-| qFlipper connected over USB | Fine. Leave it. |
 
 Files the bridge writes on the computer, all under `~/.config/flipper-agent-bridge/`: `config.json` (saved Flipper address and the host settings; path override `FZ_CONFIG`), `bridge.sock`, `daemon.pid`, `daemon.lock`, `daemon.log`, `sessions.json` (the rows, see above), `paused` (only while the link is off), `uninstalled` (the marker an uninstall leaves, see [Uninstall](#15-uninstall)), and when you use them `launch.json`, `runs/`, `ir.json` and `tags.json` (folder override for all of these except `config.json`: `FZ_HOME`). The login service also writes `launchd.log`: in `FZ_HOME` when that was set at `flipper-bridge daemon install` (the service then gets `FZ_HOME` too), else here.
 

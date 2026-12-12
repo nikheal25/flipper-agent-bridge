@@ -1,7 +1,5 @@
 # Contributing
 
-Thanks for helping. This file says where things are, how to test, and the few rules that are not negotiable.
-
 Users clone the repository, run `uv tool install .` and use `flipper-bridge`. Contributors work in the clone: the launcher `./flipper-bridge` runs the same commands, and `uv run pytest` runs the tests.
 
 ## Layout
@@ -54,7 +52,6 @@ Users clone the repository, run `uv tool install .` and use `flipper-bridge`. Co
 | `pyproject.toml`, `uv.lock` | Python 3.12 (exactly), bleak, protobuf, mcp; dev group: pytest, pytest-asyncio. |
 | `CHANGELOG.md` | Release notes; add a line for every user-visible change. |
 | `SECURITY.md` | How to report a vulnerability. |
-| `CODE_OF_CONDUCT.md` | Expected behaviour. |
 
 ## Setup
 
@@ -120,7 +117,7 @@ Then let the daemon idle out (or `./flipper-bridge daemon stop` and `./flipper-b
 
 ### The C app must never crash
 
-The app runs on a device with no watchdog that helps you and a user who cannot read a stack trace. A crash means a frozen Flipper and a hard reboot (Back + Left for 5 seconds).
+A crash means a frozen Flipper and a hard reboot (Back + Left for 5 seconds).
 
 - Bounds on every copy. Every string field has a `*_LEN` define and a `+1` buffer; use `copy_field` or `snprintf`, never raw `strcpy` from input. Check `n_opts < MAX_OPTS`, `slot >= 0`, `index < n_opts` before indexing.
 - Treat every byte from the host as hostile: missing `=`, no trailing newline, empty values, 4000-byte lines, unknown keys, `op=remove` for a session that does not exist, a reply when no question is open.
@@ -151,9 +148,9 @@ grep -rn -E '/Users/|/home/|([0-9A-F]{2}:){5}[0-9A-F]{2}' --exclude-dir=.venv --
 
 If you change a limit, an op, a hook event or a return shape, change `docs/protocol.md`, `docs/hooks.md`, the matching page under `website/docs/` and the README table in the same PR, and add a line to `CHANGELOG.md`. The docs describe the code, not the plan. New screenshots go in `docs/images/` (and the same file in `website/static/img/`) and must not show real project or path names you would not publish.
 
-### Security and conduct
+### Security
 
-Report vulnerabilities as described in `SECURITY.md`, not in a public issue. `CODE_OF_CONDUCT.md` applies everywhere in this project.
+Report vulnerabilities as described in `SECURITY.md`, not in a public issue.
 
 ## Style
 
@@ -179,11 +176,11 @@ pnpm update
 
 ## Releasing
 
-Maintainers only. A release is a `v*` tag on `main`; CI builds the app again and attaches `agent_bridge.fap` to the GitHub release.
+A release is a `v*` tag on `main`; CI builds the app again and attaches `agent_bridge.fap` to the GitHub release.
 
 1. `make test` and `make lint` pass. `make wheel` builds, and `pnpm run build` in `website/` builds the site with no warning.
 2. Rebuild the app with `make fap`, upload it with `./flipper-bridge setup`, and run the hardware checks above on a real Flipper.
-3. Set the version in three places: `version` in `pyproject.toml` (then `uv lock`), `fap_version` in `fap/application.fam`, and the status lines in `README.md` and `website/docs/intro.md`.
+3. Set the version in three places: `version` in `pyproject.toml` (then `uv lock`), `fap_version` in `fap/application.fam`, and the version in `website/docs/intro.md`.
 4. In `CHANGELOG.md`, rename `## [Unreleased]` to the version with the date, add a fresh `## [Unreleased]` above it, and update the two links at the bottom.
 5. Commit, push, and wait for the `all-green` check.
 6. Tag and push the tag:

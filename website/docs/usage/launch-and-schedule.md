@@ -12,8 +12,6 @@ The started session's own hooks register it, so it gets a row on the Flipper lik
 
 :::warning Security
 
-Read this first.
-
 - A template runs an agent with your rights, with nobody watching. The agent can read and change what you can. Give it a narrow prompt and a folder you would let it work in alone.
 - Templates are defined only on the computer, in `launch.json`. The Flipper, the MCP tools, tags and remote keys send a template's name and nothing else. They cannot send a prompt, a folder or a command.
 - Anyone who holds the Flipper can start a template that is listed. Anyone with a tag or a remote key that you mapped to a template can start that template. Any program on the computer that can reach the MCP endpoint (loopback, no authentication) can start any template by name.
@@ -94,7 +92,7 @@ A template with a mistake is skipped and the others still load. `flipper-bridge 
 | `headless` | `claude [args] -p <prompt>` | Runs without a window, detached from the daemon. Output goes to a log file in `~/.config/flipper-agent-bridge/runs/`, named like `20250131-090000-morning-review.log` (date, time, and the name in lower case with dashes). The newest `keep_runs` logs are kept. |
 | `terminal` | `claude [args] <prompt>` | macOS only. Opens the Terminal app in the folder with the interactive agent and the prompt. macOS asks once for permission to control Terminal. |
 
-The other agents: `codex exec <prompt>` and `codex <prompt>`; `gemini -p <prompt>` and `gemini -i <prompt>`; `cursor-agent -p <prompt>` and `cursor-agent <prompt>`. The table is `AGENT_COMMANDS` in `bridge/launch.py`.
+The other agents: `codex exec <prompt>` and `codex <prompt>`; `gemini -p <prompt>` and `gemini -i <prompt>`; `cursor-agent -p <prompt>` and `cursor-agent <prompt>`.
 
 The command is an argument list. No shell reads the prompt in headless mode. In terminal mode the line typed into Terminal is quoted with `shlex`, and every run of spaces and line breaks in the prompt becomes one space.
 

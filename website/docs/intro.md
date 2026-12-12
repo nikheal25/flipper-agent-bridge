@@ -10,9 +10,9 @@ Flipper Agent Bridge shows your AI coding agent sessions on a Flipper Zero. You 
 
 The coding agent stays on your computer. A daemon on the computer holds one Bluetooth LE link to the Flipper. Each agent session is one row on the 128×64 screen. You see the tool the agent runs, you allow or deny a request, and you queue a line for the agent to take when its turn ends.
 
-![Home list: one row per agent session](/img/home-list.png)
+![Home list: Agents 6, one Claude row and three Cursor rows](/img/home-list.png)
 
-![Question: the options on the screen, answered with the Flipper buttons](/img/question.png)
+![Question: three options on the screen, answered with the Flipper buttons](/img/question.png)
 
 The detail tabs of a session are Feed, Stats, Subs, Queue, Files, Diff and Info. The home list also opens Launch and Settings. [The screen](usage/the-screen.md) shows each one.
 
@@ -69,8 +69,6 @@ The machine-readable index of this site is [llms.txt](pathname:///llms.txt).
 | [Reference](reference/mcp-tools.md) | The MCP tools, the daemon socket, the text protocol, alerts, and the device log. |
 | [Architecture](architecture/overview.md) | The MCP server, the daemon, the Flipper app, sessions, and the security model. |
 | [FAQ](faq.md) | Short answers. |
-
-The repository keeps the same material as plain Markdown in its `docs/` folder. This site is the published form of the documentation for version 1.0.5.
 
 ## Limits
 

@@ -28,7 +28,7 @@ flipper-bridge hooks uninstall
 - After `flipper-bridge uninstall`, hooks of sessions that are still open do nothing: no daemon is started until you run `flipper-bridge setup` again.
 - While the link is off ([`flipper-bridge disconnect`](daemon.md#turn-the-link-off-and-on)), the hooks still run but nothing is sent. The rows are remembered and shown when you reconnect, and a permission question returns at once, so Claude Code's own prompt asks.
 
-Each hook runs the Python interpreter directly, not the `flipper-bridge` launcher, so a tool call does not pay for startup:
+Each hook runs the Python interpreter directly, not the `flipper-bridge` launcher:
 
 ```
 "<python>" -P -m bridge.cli hook
@@ -42,7 +42,7 @@ For a clone, run `install` again after moving it or recreating `.venv`.
 
 `PermissionRequest` is installed with `--timeout <permission_wait_s>` (default 600) and a hook timeout of that many seconds plus 30 (630 by default), so Claude Code does not kill the hook before the Flipper wait ends. `flipper-bridge hooks install --permission-wait N` overrides the config value for that install. A value outside 0 to 600 is pulled into that range.
 
-Run `flipper-bridge hooks install` again on an older settings file to add `PostToolUseFailure` and `StopFailure`. `PostToolUse` is not installed: the next `PreToolUse` or `Stop` says what happened next.
+`PostToolUse` is not installed: the next `PreToolUse` or `Stop` says what happened next.
 
 To limit which tools reach the Flipper, add a `matcher` (for example `"Bash"`) on the `PreToolUse` or `PermissionRequest` entry by hand.
 
@@ -109,9 +109,7 @@ The installed command is `bridge.cli hook --timeout <permission_wait_s>` (defaul
 
 The value is read when the hooks are installed: run `flipper-bridge setup` again after changing it.
 
-The Flipper question stays up until a button, that wait, or the hook process exiting. With the default, the buttons stay on the Flipper until you answer, in the terminal or on the Flipper, for at most 10 minutes. If the process is killed first, `Daemon._dispatch_until_gone` sees the socket close and cancels the ask (`asker gone`). Back and timeout print nothing, so Claude uses its own prompt.
-
-There is no "No answer" row.
+The Flipper question stays up until a button, that wait, or the hook process exiting. With the default, the buttons stay on the Flipper until you answer, in the terminal or on the Flipper, for at most 10 minutes. If the process is killed first, the daemon sees the socket close and cancels the ask (`asker gone`). Back and timeout print nothing, so Claude uses its own prompt.
 
 The hook prints a decision only when a button was pressed:
 
@@ -161,7 +159,7 @@ A missing transcript leaves the previous values on the device.
 
 ## Status line
 
-Plan usage and cost do not come from a hook. Claude Code runs a status-line command every few hundred milliseconds.
+Plan usage and cost do not come from a hook. Claude Code runs a status-line command to draw its status line.
 
 ```sh
 flipper-bridge statusline install

@@ -47,9 +47,9 @@ Add to `~/.cursor/mcp.json`:
 }
 ```
 
-Cursor's own hooks are separate. [Cursor](cursor.md). The hooks never put a permission question on the Flipper, for this server or any other.
+Cursor's own hooks are separate. [Cursor](cursor.md).
 
-Cursor decides on the computer whether a tool call may run. Each MCP call still shows on the row and in the Feed.
+Each MCP call shows on the row and in the Feed.
 
 ## pi
 
@@ -64,7 +64,7 @@ Add to `~/.codex/config.toml`:
 url = "http://127.0.0.1:8420/mcp"
 ```
 
-The table name and the key for HTTP servers differ between Codex versions. Check the Codex MCP documentation for the version you run. There is no Codex hook adapter yet.
+The table name and the key for HTTP servers differ between Codex versions. Check the Codex MCP documentation for the version you run. There is no Codex hook adapter.
 
 MCP is the way a Codex session gets a row. Use `agent` `codex` so the row shows the Codex mark.
 

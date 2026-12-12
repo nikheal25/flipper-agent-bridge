@@ -2,7 +2,7 @@
 
 ## Threat model in plain words
 
-This project puts a small daemon on your computer and a small app on your Flipper Zero. It is built for one person on one machine. Here is what that means.
+This project puts a small daemon on your computer and a small app on your Flipper Zero. It is built for one person on one machine.
 
 **The MCP endpoint has no authentication.** The daemon serves MCP over HTTP on `127.0.0.1:8420`. It binds to loopback only, so nothing outside your computer can reach it, but any process running on your computer can. Such a process can read the session list, push rows and messages to the Flipper, buzz it, take a screenshot of its screen, put its own question on it, open the Flipper's own apps and press their buttons, read and write files on the SD card, send a saved infrared signal, and start one of your launch templates by name.
 
@@ -40,10 +40,10 @@ This project puts a small daemon on your computer and a small app on your Flippe
 
 There is no project email. Please use one of these:
 
-1. **GitHub Security Advisories** (preferred): on the repository page, open the Security tab and choose "Report a vulnerability". This creates a private report that only the maintainers can see.
-2. If advisories are not available to you, open an issue with the title prefixed `[security]` and leave out the exploit details; a maintainer will reply with a private channel.
+1. **GitHub Security Advisories** (preferred): on the repository page, open the Security tab and choose "Report a vulnerability". This creates a private report.
+2. If advisories are not available to you, open an issue with the title prefixed `[security]` and leave out the exploit details.
 
-Please include the version (`flipper-bridge --version`), your macOS version, your Flipper firmware version, and the steps to reproduce. You can expect an acknowledgement within a week. Fixes ship as a patch release with a `CHANGELOG.md` entry; credit goes to the reporter unless they ask otherwise.
+Please include the version (`flipper-bridge --version`), your macOS version, your Flipper firmware version, and the steps to reproduce. Fixes ship as a patch release with a `CHANGELOG.md` entry.
 
 ## Supported versions
 

@@ -49,7 +49,7 @@ The prefix is needed because the hook's working directory is the agent's directo
 
 It never exits 2, which Cursor reads as deny.
 
-If the payload contains `cursor_version`, or `CURSOR_VERSION` is set, `cmd_hook` exits immediately and sends nothing. Cursor also runs commands from `~/.claude/settings.json`. Without this exit, one Cursor conversation would get a second row from the Claude adapter.
+If the payload contains `cursor_version`, or `CURSOR_VERSION` is set, `cmd_hook` exits immediately and sends nothing. Cursor also runs commands from `~/.claude/settings.json`.
 
 ## Finding the daemon
 
@@ -105,13 +105,9 @@ plus the stats keys when the transcript has them.
 
 A later notify without `activity` deletes that deque and sends its own body. HTTP `flipper_notify` never sets `activity` and never touches this deque. It calls `BridgeDevice.notify` directly.
 
-On the Flipper the home row's right side becomes the tool name. Feed shows the four lines. The screen does not jump, because the update is quiet.
+On the Flipper the home row's right side becomes the tool name. Feed shows the four lines.
 
 Cursor's `postToolUse` does the same quiet notify after the tool has run, prints nothing and exits. So a Cursor tool call shows when it has finished, not while it runs.
-
-The Flipper is not in the path of an ordinary tool approval.
-
-A `PreToolUse` whose payload has `agent_id` does not join the feed. `cmd_hook` sends `subagent` start instead, so the Subs list stays current while the main row's title and feed stay as they were.
 
 ## One permission
 
@@ -140,19 +136,19 @@ The endings:
 | Back (`index` -1) | Row becomes "Dismissed", body "Back pressed". Held notifies are dropped. | nothing |
 | The wait ends | The question comes off the screen. The previous row is restored, quietly, or the last notify that arrived during the question is shown. | nothing |
 
-Printing nothing is the point of Back and timeout. Claude then uses its own prompt. The Flipper does not write a "No answer" row.
+On Back and timeout the hook prints nothing and Claude uses its own prompt.
 
 While the question is open, `BridgeDevice.notify` for that same `sid` does not push. It stores one held message (`_after_ask`) and returns `shown: false, deferred: true`. A button answer, Back included, drops it.
 
 A timeout shows it, if there is one.
 
-If the hook process dies first, `_dispatch_until_gone` cancels the future. `ask` logs `asker gone`, restores the previous row, and does not show the held message. That is the path when something stops the hook before it prints.
+If the hook process dies first, `_dispatch_until_gone` cancels the future. `ask` logs `asker gone`, restores the previous row, and does not show the held message.
 
 ### Cursor
 
-The Cursor hooks put no permission question on the Flipper. Cursor asks on the computer, as it does without the bridge. Cursor's shell hook fires for every command, also the ones Cursor runs without asking, so `beforeShellExecution` and `beforeMCPExecution` are not installed.
+The Cursor hooks put no permission question on the Flipper. Cursor asks on the computer, as it does without the bridge. `beforeShellExecution` and `beforeMCPExecution` are not installed.
 
-`postToolUse` shows each shell and MCP call on the row and in the Feed once it has run, and prints nothing. Cursor takes only allow or deny from a `preToolUse` hook, so the bridge does not use that event.
+`postToolUse` shows each shell and MCP call on the row and in the Feed once it has run, and prints nothing. The bridge does not use `preToolUse`.
 
 An older `hooks.json` that still runs the two shell and MCP events gets `{"permission": "ask"}` at once, with no call to the daemon. One that still runs `preToolUse` gets `{"permission": "allow"}`.
 
@@ -201,7 +197,7 @@ On `UserPromptSubmit`, `PreToolUse`, `Stop`, and `Notification`, the Claude hook
 
 Missing data means the key is omitted. The Flipper keeps the previous value.
 
-The status line is a different command, `python -P -m bridge.cli statusline`, run by Claude every few hundred milliseconds. It is not a hook. `cmd_statusline` reads the status JSON, sends a `stats` op with `fire: true` for plan windows, reset text, cost, context percent, and model, then prints the line Claude shows in the terminal.
+The status line is a different command, `python -P -m bridge.cli statusline`, run by Claude. It is not a hook. `cmd_statusline` reads the status JSON, sends a `stats` op with `fire: true` for plan windows, reset text, cost, context percent, and model, then prints the line Claude shows in the terminal.
 
 `Daemon.dispatch` for `stats` updates a session the daemon already knows. It does not create a row. Unchanged values are not sent.
 
@@ -209,7 +205,7 @@ Values that arrive during a question wait. A daemon error goes to stderr and the
 
 Cursor has no transcript reader. Every Cursor call sends `model` from the payload. `preCompact` can send `ctx_pct` from `context_usage_percent`.
 
-There is no plan usage and no cost.
+Cursor sends no plan usage and no cost.
 
 ## Subagents
 
@@ -228,11 +224,5 @@ A hook event with `agent_id` set is ignored unless it is in `SUBAGENT_EVENTS`: `
 Its `PreToolUse` refreshes the Subs list and does not add a feed line.
 
 ## What this path never does
-
-The hook does not type into a terminal. It does not start a turn on an idle session. A queued line waits until a turn ends, which for an idle session means you send a prompt and that turn finishes.
-
-The pi extension is the exception: it starts a turn in an idle pi session.
-
-The hook does not open Bluetooth. Direct `flipper-bridge` commands such as `scan` and `send` do, and they refuse while the daemon holds the radio.
 
 A notify from HTTP MCP is a different door. It can change the same row, if `agent` and `project` match, but it does not pass `sid`, `quiet`, `ev`, or `activity`, so it will not build the feed, and it is a loud message that may open the screen.

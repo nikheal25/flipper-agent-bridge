@@ -64,7 +64,7 @@ When a permission question matches a rule, the Flipper shows it with no option r
 
 A rule is a substring, compared without case. A rule that starts with `re:` is a regular expression (Python syntax, also without case), for example `re:^Allow Bash\? .*\bsudo\b`. A rule is at most 200 characters, and `tags.json` holds at most 32 rules.
 
-Badge questions need `permission_wait_s` above 0: with 0 no permission question goes to the Flipper. A remote key never answers a badge question. An older app that does not know badge questions shows a normal question with the one button `Tap badge`; the daemon does not accept that button as approval, and the computer asks.
+Badge questions need `permission_wait_s` above 0: with 0 no permission question goes to the Flipper. A remote key never answers a badge question.
 
 To try a rule without an agent:
 

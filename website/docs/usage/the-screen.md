@@ -12,9 +12,9 @@ A question takes over the screen until you press a button.
 
 The Flipper shows a home list of sessions and, inside a session, seven tabs.
 
-![Home list: Agents header, Bluetooth icon, rows with a badge, an agent mark, a project name, and a state or tool name](/img/home-list.png)
+![Home list: the Agents 6 header, the Bluetooth icon, and four rows with a badge, an agent mark, a project name, and a state or tool name](/img/home-list.png)
 
-![Question screen with a title, a body, and option rows](/img/question.png)
+![Question screen with the title Commit the screen.., a body line, and the options Commit and push, Commit only and Not yet](/img/question.png)
 
 ## Badges
 
@@ -92,7 +92,7 @@ While an agent works:
 
 When the turn ends, the title is Done and the body is the agent's answer, up to 600 characters, shown from the top.
 
-![Feed tab with a tool title and the last tool calls](/img/tab-now.png)
+![Feed tab with the tool title Bash, the output tokens 23k and the last tool calls](/img/tab-now.png)
 
 A longer body wraps to at most 48 lines. Up and Down scroll it. Only the question screen rolls its body by itself.
 

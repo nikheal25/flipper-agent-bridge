@@ -74,6 +74,10 @@ class StubDev:
     async def disconnect(self) -> None:
         self.calls.append(("disconnect",))
 
+    async def reset(self) -> dict:
+        self.calls.append(("reset",))
+        return {"removed": 2, "flipper": "cleared"}
+
 
 @pytest.fixture
 def d(monkeypatch) -> daemon.Daemon:
@@ -979,3 +983,65 @@ def test_table_files_are_written_fresh_and_owner_only(tmp_path):
     os.chmod(tmp_path / "tags.json.tmp", 0o644)
     inputs.write_raw(f, {"tags": []})
     assert json.loads(f.read_text()) == {"tags": []} and f.stat().st_mode & 0o777 == 0o600
+
+
+async def test_reset_clears_every_row_the_daemon_remembers_and_the_saved_file(d, stub, monkeypatch, tmp_path):
+    saved = tmp_path / "sessions.json"
+    monkeypatch.setattr(daemon, "SESSIONS_FILE", saved)
+    stub.sessions, stub.updated = {}, {}
+    saved.write_text('{"claude:1a2b3c4d": {}}')
+    d.activity["claude:1a2b3c4d"] = ["x"]
+    d.outbox["claude:1a2b3c4d"] = ["hi"]
+    d.roots["claude:1a2b3c4d"] = "/w/api"
+    d.running_subagents["claude:1a2b3c4d"] = {"a": "b"}
+    assert await d.dispatch({"op": "reset"}) == {"removed": 2, "flipper": "cleared"}
+    assert stub.calls == [("reset",)]
+    assert not (d.activity or d.outbox or d.roots or d.running_subagents)
+    assert json.loads(saved.read_text()) == {}
+
+
+async def test_reset_leaves_the_paused_state_alone(d, stub, tmp_path):
+    daemon.PAUSE_FILE.write_text("")
+    stub.sessions, stub.updated = {}, {}
+    await d.dispatch({"op": "reset"})
+    assert daemon.PAUSE_FILE.exists()
+
+
+async def test_device_reset_removes_rows_and_questions_and_keeps_the_pause(monkeypatch):
+    dev = device.BridgeDevice()
+    for sid in ("claude:a", "cursor:b"):
+        dev._remember(sid, sid.split(":")[0], "p", "running", "t", "")
+    pushed = []
+
+    async def push(fields):
+        pushed.append(fields)
+
+    monkeypatch.setattr(dev, "push", push)
+    fut = asyncio.get_running_loop().create_future()
+    dev._asks["req_1"] = (fut, time.monotonic(), "claude:a")
+    assert await dev.reset() == {"removed": 2, "flipper": "cleared"}
+    assert dev.sessions == {} and dev.updated == {} and dev._asks == {}
+    assert fut.done() and fut.exception() is not None
+    assert pushed == [{"op": "remove", "sid": "claude:a"}, {"op": "remove", "sid": "cursor:b"}]
+    assert not dev.paused
+
+    dev.paused = True
+    dev._remember("claude:c", "claude", "p", "running", "t", "")
+    pushed.clear()
+    assert await dev.reset() == {"removed": 1, "flipper": "paused"}
+    assert dev.paused and pushed == []
+
+
+async def test_device_reset_out_of_range_still_clears_memory(monkeypatch):
+    dev = device.BridgeDevice()
+    for sid in ("claude:a", "claude:b"):
+        dev._remember(sid, "claude", "p", "running", "t", "")
+    tries = []
+
+    async def push(fields):
+        tries.append(fields)
+        raise RuntimeError("away")
+
+    monkeypatch.setattr(dev, "push", push)
+    assert await dev.reset() == {"removed": 2, "flipper": "not_reached"}
+    assert dev.sessions == {} and len(tries) == 1

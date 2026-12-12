@@ -354,6 +354,16 @@ class Daemon:
             self.outbox.pop(removed, None)
             self.roots.pop(removed, None)
             return r
+        if op == "reset":  # `flipper-bridge reset`: no row left, in memory, on disk or on the Flipper
+            r = await d.reset()
+            for sid in {*self.running_subagents, *self.finished_subagents, *self.activity, *self.roots}:
+                self._forget_subagents(sid)
+            self.activity.clear()
+            self.outbox.clear()
+            self.roots.clear()
+            self._saved_sessions = ""  # write the empty table even if the last write was the same
+            self.save_sessions()
+            return r
         if op == "subagent":
             keys = self._track_subagent(req)
             if keys is None:  # nothing changed (or nothing to track): no push

@@ -162,7 +162,7 @@ Rows already older than `session_ttl_s` are left out. A missing or damaged file 
 
 ## Disconnects
 
-The daemon drops Bluetooth after `idle_disconnect_s` (default 15 minutes) with no hooks and no MCP calls, and with no question open. That is to save the Flipper's battery. Set `idle_disconnect_s` to `0` to stay connected: the daemon connects as soon as it starts, never drops the link for being idle, and when the link drops it reconnects and starts the app again at once.
+The daemon drops Bluetooth after `idle_disconnect_s` (default 15 minutes) with no hooks and no MCP calls, and with no question open. Set `idle_disconnect_s` to `0` to stay connected: the daemon connects as soon as it starts, never drops the link for being idle, and when the link drops it reconnects and starts the app again at once.
 
 A link that drops by itself is logged at once (`link dropped after 16m05s up`). Bluetooth is then tried again: first two scans in a row, then one scan after a delay that grows from 2 to 30 seconds. With `idle_disconnect_s` at `0` the daemon does this itself; otherwise the next hook or MCP call does.
 
@@ -176,8 +176,6 @@ The app then shows a full-screen notice:
 - Link lost set to stay open: "Computer link lost. Waiting for it to come back. Back = close."
 
   There is no bar. The app stays until Back.
-
-Rows are kept, so the replay after reconnect does not flicker the list empty.
 
 The next hook or MCP call reconnects, starts the app, and replays. Expect a few seconds, or up to about 30 seconds if the Flipper is slow to advertise.
 

@@ -1059,6 +1059,28 @@ class BridgeDevice:
             log.info("remove %s: %s", sid, e)
         return {"removed": sid}
 
+    async def reset(self) -> dict[str, Any]:
+        """Remove every row, open questions included: from memory, then from the Flipper screen
+        (the push `remove` uses). The pause stays as it is. The Flipper is reported as "cleared",
+        "paused" (the link is off), "not_reached" (the first push failed; the rest are skipped) or
+        "" (there was no row to remove)."""
+        sids = list(self.sessions)
+        self._fail_asks("reset")  # the askers fall back to their own prompt
+        self._ask_info.clear()
+        self._after_ask.clear()
+        for sid in sids:
+            self.forget(sid)
+        flipper = "" if not sids else "paused" if self.paused or self.in_use else "cleared"
+        if flipper == "cleared":
+            for sid in sids:
+                try:
+                    await self.push({"op": "remove", "sid": sid})
+                except Exception as e:  # out of range: the rest would fail the same way
+                    log.info("reset: Flipper not reached: %s", e)
+                    flipper = "not_reached"
+                    break
+        return {"removed": len(sids), "flipper": flipper}
+
     async def subagents(
         self,
         sid: str,

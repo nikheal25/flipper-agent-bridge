@@ -190,7 +190,7 @@ async def cmd_exit(args) -> None:
 # no group shows under "Other", so a new one can never be missing from the help
 HELP_GROUPS = (
     ("Start here", ("setup", "test", "status", "uninstall", "help")),
-    ("The link and the daemon", ("connect", "disconnect", "log", "daemon")),
+    ("The link and the daemon", ("connect", "disconnect", "reset", "log", "daemon")),
     ("Rows on the Flipper", ("notify", "ask", "remove")),
     ("Your agents", ("hooks", "statusline", "pi", "hook")),
     ("Launch, infrared and NFC", ("launch", "ir", "nfc")),
@@ -2390,6 +2390,41 @@ def cmd_disconnect(args) -> None:
     print(f"link: off. Hooks stay quiet and questions go to the terminal. Turn it on: {PROG} connect")
 
 
+def cmd_reset(args) -> None:
+    """Remove every row (memory, the saved rows, the Flipper screen), then restart the daemon.
+    The link stays as it is: a `disconnect` stays in force."""
+    from types import SimpleNamespace
+
+    from bridge import client
+    from bridge.daemon import SESSIONS_FILE
+
+    if client.daemon_running():
+        try:
+            r = client.call("reset", wait=LINK_WAIT_S)
+        except RuntimeError as e:
+            _die(str(e), 5)
+        print(f"rows removed: {r.get('removed', 0)}")
+        print(
+            {
+                "cleared": "Flipper: cleared",
+                "paused": f"Flipper: not touched, the link is off. The rows are gone on this computer. Turn it on: {PROG} connect",
+                "not_reached": "Flipper: not reached (out of range?). The rows are gone on this computer.",
+            }.get(r.get("flipper"), "Flipper: no rows to clear")
+        )
+        cmd_daemon(SimpleNamespace(action="stop"))
+    else:
+        try:
+            saved = json.loads(SESSIONS_FILE.read_text(encoding="utf-8"))
+            n = len(saved) if isinstance(saved, dict) else 0
+        except (OSError, ValueError):
+            n = 0
+        SESSIONS_FILE.unlink(missing_ok=True)
+        print(f"rows removed: {n} (saved rows)")
+        print("daemon: was not running")
+        print("Flipper: not touched. A row it still shows goes at the next connection.")
+    print(f"Check: {PROG} status")
+
+
 def cmd_connect(args) -> None:
     """Turn the link on again and connect now (starts the daemon if needed)."""
     from bridge import client
@@ -2425,6 +2460,8 @@ def _add_daemon_commands(sub) -> None:
     sp.set_defaults(fn=cmd_log, sync=True)
     sp = sub.add_parser("disconnect", help="turn the Bluetooth link off and keep it off, until `connect`")
     sp.set_defaults(fn=cmd_disconnect, sync=True)
+    sp = sub.add_parser("reset", help="remove every row (also the saved ones), then restart the daemon")
+    sp.set_defaults(fn=cmd_reset, sync=True)
     sp = sub.add_parser("connect", help="turn the Bluetooth link on again and connect now")
     sp.set_defaults(fn=cmd_connect, sync=True)
     sp = sub.add_parser(

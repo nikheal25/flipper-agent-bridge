@@ -1520,3 +1520,57 @@ def test_ask_exit_code_says_whether_a_button_was_pressed(monkeypatch, capsys, an
         cli.main()
     assert ei.value.code == code and json.loads(capsys.readouterr().out) == answer
     assert seen["op"] == "ask" and seen["options"] == ["Yes", "No"] and seen["wait"] == 15
+
+
+def _reset_env(monkeypatch, tmp_path, running):
+    from bridge import daemon
+
+    saved = tmp_path / "sessions.json"
+    saved.write_text(json.dumps({"claude:1a2b3c4d": {}, "cursor:5e6f7a8b": {}}))
+    monkeypatch.setattr(daemon, "SESSIONS_FILE", saved)
+    monkeypatch.setattr(client, "daemon_running", lambda: running)
+    return saved
+
+
+def test_reset_clears_the_rows_then_stops_the_daemon_like_daemon_stop(monkeypatch, capsys, tmp_path):
+    _reset_env(monkeypatch, tmp_path, True)
+    calls = []
+    monkeypatch.setattr(
+        client, "call", lambda op, **kw: calls.append(op) or {"removed": 2, "flipper": "cleared"}
+    )
+    actions = []
+    monkeypatch.setattr(cli, "cmd_daemon", lambda a: actions.append(a.action) or print("daemon: stopped"))
+    monkeypatch.setattr(sys, "argv", ["flipper-bridge", "reset"])
+    cli.main()
+    out = capsys.readouterr().out
+    assert calls == ["reset"], "reset never pauses or resumes the link"
+    assert actions == ["stop"]
+    assert out.splitlines() == [
+        "rows removed: 2",
+        "Flipper: cleared",
+        "daemon: stopped",
+        "Check: flipper-bridge status",
+    ]
+
+
+def test_reset_says_when_the_flipper_was_not_reached(monkeypatch, capsys, tmp_path):
+    _reset_env(monkeypatch, tmp_path, True)
+    monkeypatch.setattr(client, "call", lambda op, **kw: {"removed": 2, "flipper": "not_reached"})
+    monkeypatch.setattr(cli, "cmd_daemon", lambda a: None)
+    cli.cmd_reset(SimpleNamespace())
+    assert "Flipper: not reached" in capsys.readouterr().out
+
+
+def test_reset_without_a_daemon_clears_the_saved_rows(monkeypatch, capsys, tmp_path):
+    saved = _reset_env(monkeypatch, tmp_path, False)
+    monkeypatch.setattr(client, "call", lambda *a, **k: pytest.fail("no daemon call"))
+    monkeypatch.setattr(cli, "cmd_daemon", lambda a: pytest.fail("no daemon to stop"))
+    cli.cmd_reset(SimpleNamespace())
+    out = capsys.readouterr().out
+    assert not saved.exists()
+    assert "rows removed: 2" in out and "daemon: was not running" in out
+
+
+def test_reset_is_listed_with_connect_and_disconnect():
+    group = next(names for title, names in cli.HELP_GROUPS if "link" in title)
+    assert {"connect", "disconnect", "reset"} <= set(group)

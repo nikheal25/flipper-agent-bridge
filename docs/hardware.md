@@ -1,6 +1,6 @@
 # The Flipper's own hardware: infrared and NFC
 
-The bridge can use the Flipper's infrared LED and receiver and its NFC reader. Every feature is off by default: a fresh install powers no reader, transmits nothing and shows no new prompt.
+Every feature here is off by default: a fresh install powers no reader and transmits nothing.
 
 The rules are the same for all of them:
 
@@ -33,7 +33,7 @@ Settings > About shows the state of both on the `Readers` line: `NFC on`, `off` 
 
 ## Infrared: status light and remote clicker
 
-A lamp or LED strip with an infrared remote shows what your agents do. Any infrared remote is a clicker: one key approves a question, one dismisses it, one starts a launch template.
+A lamp or LED strip with an infrared remote can show what your agents do. Any infrared remote can be a clicker: one key approves a question, one dismisses it, one starts a launch template.
 
 Both parts are off until you map something. **Nothing is transmitted that `ir.json` does not name.** With no `ir.json`, or an empty one, the daemon sends no infrared message at all, and a remote key does nothing.
 
@@ -182,9 +182,9 @@ The daemon log has one warning per signal that cannot be sent, not one per event
 
 ## NFC: tap to launch and badge to approve
 
-Tap the Flipper on an NFC tag and the launch template tied to that tag starts. For commands you mark as risky, a button press is not enough: the Flipper asks for your badge.
+Tap the Flipper on an NFC tag and the launch template tied to that tag starts. For commands you mark as risky, the Flipper asks for your badge.
 
-NFC is off by default: turn on `NFC` in the device's Settings > General. Off, the NFC chip is never powered. On, the app scans while the home list or the Launch screen is on screen, and always while a badge question is open.
+Turn on `NFC` in the device's Settings > General ([the two reader settings](#the-two-reader-settings)).
 
 The app reads ISO 14443-3A tags, and only their UID. A tag that stays on the Flipper counts once; take it away for 2 seconds before it counts again.
 

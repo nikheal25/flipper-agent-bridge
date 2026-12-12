@@ -1,6 +1,6 @@
 # Flipper Agent Bridge
 
-> Flipper Agent Bridge (version 1.0.5, MIT licence) shows AI coding agent sessions on a Flipper Zero over Bluetooth LE. A Python daemon on the computer holds one Bluetooth link to the Flipper and shows each agent session as a row on its 128x64 screen. Agents update their row, ask questions that the owner answers with the Flipper buttons, and receive short saved lines from the device. Claude Code and Cursor connect through hooks, pi through an extension, and any MCP client through the MCP server at http://127.0.0.1:8420/mcp (or over stdio). The Flipper runs official firmware 1.5.x and one app from the SD card. macOS is tested; Linux and Windows are untested.
+> Flipper Agent Bridge (MIT licence) shows AI coding agent sessions on a Flipper Zero over Bluetooth LE. A Python daemon on the computer holds one Bluetooth link to the Flipper and shows each agent session as a row on its 128x64 screen. Agents update their row, ask questions that the owner answers with the Flipper buttons, and receive short saved lines from the device. Claude Code and Cursor connect through hooks, pi through an extension, and any MCP client through the MCP server at http://127.0.0.1:8420/mcp (or over stdio). The Flipper runs official firmware 1.5.x and one app from the SD card. macOS is tested; Linux and Windows are untested.
 
 Source: https://github.com/nikheal25/flipper-agent-bridge. The same documentation is in the repository as plain Markdown in `docs/`; `docs/running.md` is the step-by-step set-up. The command is `flipper-bridge`.
 

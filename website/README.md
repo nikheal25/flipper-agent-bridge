@@ -1,6 +1,6 @@
 # Documentation site
 
-The Docusaurus site for Flipper Agent Bridge, published at https://nikheal25.github.io/flipper-agent-bridge/. It does not build or change the Python package or the Flipper app.
+The Docusaurus site for Flipper Agent Bridge, published at https://nikheal25.github.io/flipper-agent-bridge/.
 
 You need Node 22 or later and pnpm 10. Run every command below from this `website/` folder.
 

@@ -40,7 +40,7 @@ Line breaks travel as the two characters `\n`, each counting as two of the 600.
 
 ## Diff
 
-The tab lists version-control changes under two bold headings, `Staged` and `Changes`, in the same spirit as a source-control view. Each file is a status letter and a name:
+The tab lists version-control changes under two bold headings, `Staged` and `Changes`,. Each file is a status letter and a name:
 
 | Letter | Meaning |
 |---|---|

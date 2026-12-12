@@ -6,7 +6,7 @@ A Flipper Zero accepts one Bluetooth central at a time. The Flipper mobile app, 
 The bridge enforces the same rule on the computer side: direct `flipper-bridge` commands (`scan`, `ping`, `ls`, `send`, ...) refuse while the daemon runs and the link is on. Run `flipper-bridge disconnect` first; after that they work without `--force`, which skips the check.
 
 **Does it work over USB?**
-No, Bluetooth only today. The transport in `bridge/rpc.py` is Bleak over the Flipper's BLE serial service. qFlipper can stay connected over USB at the same time; the Flipper runs USB and Bluetooth RPC sessions in parallel.
+No, Bluetooth only today. The transport in `bridge/rpc.py` is Bleak over the Flipper's BLE serial service.
 
 **Can several agents use it at once?**
 Yes. The daemon holds the single Bluetooth link and serves any number of MCP clients plus the hooks.
@@ -31,12 +31,7 @@ It travels over the Bluetooth link to the Flipper screen and is kept in the daem
 Bluetooth LE range, a few metres indoors. When the link drops the Flipper shows a Disconnected notice and the app closes after the Link lost delay (30 seconds by default). The daemon reconnects and replays the session list on the next message, so you can walk away and come back.
 
 **Does it work with Momentum, Unleashed or other firmware?**
-Untested. The app is built against the official SDK and uses only stock RPC, so it may work, but nothing here has been run on other firmware. Reports welcome.
-
-**Why Python and not TypeScript?**
-The device side has to be C (ufbt builds native `.fap` files; the Flipper's JavaScript runtime has no Bluetooth module). On the computer side the mature cross-platform BLE library is Bleak (Python), the official protobuf schema has a Python toolchain, and the MCP SDK is available in Python.
-
-One language for the daemon, the CLI, the MCP server and the hooks kept the project small. A TypeScript MCP client can connect to the HTTP endpoint without caring what the daemon is written in.
+Untested. The app is built against the official SDK and uses only stock RPC, so it may work, but nothing here has been run on other firmware.
 
 **Can I run it on Linux or Windows?**
 Both are untested; macOS is the only system the project is tested on.
@@ -60,7 +55,7 @@ The Stats tab of a session's detail (one stat per line: the context bar with its
 The numbers are Claude Code's own usage figures, not a bill, and nothing is sent anywhere but the Flipper. An MCP client that wants its own stats on the device passes `meta` (up to 32 ASCII characters), `ctx_pct` and `model` to `flipper_notify`. If the transcript has no usage data the tab says "No stats yet".
 
 **Why is there no plan usage on the Stats tab?**
-Plan usage (the `Plan 5h` and `Plan week` bars, the `5h resets in` and `Week resets in` rows) and `Cost` come from Claude Code's status line, not from the hooks. Run `flipper-bridge statusline install` and start a new Claude Code session (`flipper-bridge setup` does it too). Claude Code only reports plan usage for Pro, Max and Ultra subscribers, and only after the first API response of a session, so an API-key user never sees it and a fresh session needs one answer first.
+Plan usage (the `Plan 5h` and `Plan week` bars, the `5h resets in` and `Week resets in` rows) and `Cost` come from Claude Code's status line, not from the hooks. Run `flipper-bridge statusline install` and start a new Claude Code session (`flipper-bridge setup` does it too). Claude Code only reports plan usage for subscription plans, and only after the first API response of a session, so an API-key user never sees it and a fresh session needs one answer first.
 
 The daemon must be running, and the session must already have a row (a hook makes it). The plan numbers are for the whole account, the cost is Claude Code's estimate for this session and starts over on `/clear`. `flipper-bridge statusline uninstall` brings back your previous status line.
 
@@ -72,7 +67,7 @@ Messages that arrive for that row meanwhile (the terminal's "Needs you", a tool 
 **Can the permission prompt be on the computer instead of the Flipper?**
 Yes. Set `permission_wait_s` to `0` in `~/.config/flipper-agent-bridge/config.json` and run `flipper-bridge setup` again (the value is read when the hooks are installed). Then Claude Code asks on the computer, and the Flipper only shows the question as a Needs you row update (yellow blink, buzz and sound by default).
 
-With a number of seconds (default 600, up to 600) the question is on the Flipper for at most that long, with Claude Code's own prompt showing in the terminal at the same time; an answer in either place ends it. By default the buttons stay on the Flipper until you answer, for at most 10 minutes.
+With a number of seconds (default 600, up to 600) the question is on the Flipper for at most that long, with Claude Code's own prompt showing in the terminal at the same time; an answer in either place ends it. 
 
 Cursor always asks on the computer; its hooks put no permission question on the Flipper.
 

@@ -93,7 +93,7 @@ The saved address in `config.json` is not a cryptographic secret. It identifies 
 
 ## The app treats host bytes as hostile
 
-The parser bounds every copy, confirms every data exchange, and is fuzzed under ASan and UBSan in `fap/tests/`. A malformed message should be a dropped frame, not a frozen Flipper. A payload that crashes the app is a bug worth reporting.
+The parser bounds every copy, confirms every data exchange, and is fuzzed under ASan and UBSan in `fap/tests/`. 
 
 ## Out of scope
 
@@ -107,4 +107,4 @@ The parser bounds every copy, confirms every data exchange, and is fuzzed under 
 
 Use GitHub Security Advisories on the repository (Security tab, "Report a vulnerability"). If that is unavailable, open an issue titled `[security]` and leave the exploit details out. Include the version, the operating system and its version, the Flipper firmware version, and how to reproduce it.
 
-Supported versions: 1.0.x. Older versions and the design history are unsupported. Fixes ship as a patch release.
+Supported versions: 1.0.x.
