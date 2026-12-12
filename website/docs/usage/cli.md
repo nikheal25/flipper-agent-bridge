@@ -62,6 +62,7 @@ These use the shared link. They start the daemon when it is not running, unless 
 | `notify TITLE [BODY] [--state idle\|running\|done\|failed] [--agent claude] [--project NAME]` | Show a message. The default state is `running`. Prints `{"shown": true, "sid": "..."}`. |
 | `ask TITLE [--opts "Yes\|No"] [--body TEXT] [--agent claude] [--project NAME] [--timeout 120]` | Ask a question with up to 4 options and wait for a button, Back, or the timeout. Prints the answer as JSON. Exit 0 when a button was pressed, exit 3 otherwise. |
 | `remove [--agent claude] [--project NAME] [--sid KEY]` | Take one row off the Flipper. `--sid` is the exact row key and overrides `--agent` and `--project`. |
+| `test` | Check the whole path: show "Hello" on the Flipper for 6 seconds, then take the row off again. Exits 3 and says why when nothing showed. |
 | `hook [EVENT] [--agent claude] [--timeout 240]` | The Claude Code hook entry point. It reads the hook JSON on stdin. `--timeout` is the wait for a permission question; `flipper-bridge hooks install` writes `permission_wait_s` there. |
 | `statusline [--agent claude] [--wrap CMD]` | With no action, this is the command Claude Code runs. It reads the status JSON on stdin. `--wrap` runs another status line command and prints its output. |
 | `settings [set key=value …]` | Print the app's settings file, or change lines and restart the app. |

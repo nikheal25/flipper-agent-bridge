@@ -65,26 +65,20 @@ To install only some parts, use the single installers: `flipper-bridge hooks ins
 ## 3. Send the first message
 
 ```sh
-flipper-bridge notify "Hello" "First message from the computer" --state done --agent claude --project demo
+flipper-bridge test
 ```
 
-The daemon connects, starts the app, and sends one message. The first message of a daemon run takes a few seconds, because the daemon connects first. The command prints:
+The daemon connects, starts the app, and sends one message. The first message of a daemon run takes a few seconds, because the daemon connects first.
 
-```json
-{"shown": true, "sid": "claude:demo"}
+On the Flipper you see a green blink, you feel a short buzz, and you hear the success tones. The screen shows the title "Hello". Only a question turns the backlight on by itself, so press any button if the screen is dark.
+
+After 6 seconds the command takes the row off again and prints:
+
+```
+ok: the Flipper showed "Hello". The test row is gone.
 ```
 
-On the Flipper you see a green blink, you feel a short buzz, and you hear the success tones. When the home list is on the screen, the Flipper opens the session `claude:demo` with the title "Hello". Only a question turns the backlight on by itself, so press any button if the screen is dark.
-
-After about 6 seconds the home list shows one row, `demo`, in the Done state.
-
-Take the demo row off when you are finished:
-
-```sh
-flipper-bridge remove --agent claude --project demo
-```
-
-It prints `{"removed": "claude:demo"}`.
+When nothing showed, it says why and exits with code 3. To send a row of your own that stays, use `flipper-bridge notify` (see [Command line](cli.md)).
 
 ## 4. Check it
 

@@ -127,6 +127,10 @@ If the daemon is already running (step 6 onwards), `flipper-bridge install` goes
 
 ## 6. First message
 
+The quick check is `flipper-bridge test`. It shows "Hello" on the Flipper for 6 seconds, takes the row off again and prints `ok: the Flipper showed "Hello". The test row is gone.`. When nothing showed, it says why and exits with code 3.
+
+To send a row of your own, which stays on the Flipper until you remove it:
+
 ```sh
 flipper-bridge notify "Hello" "First message from the computer" --state done --agent claude --project demo
 ```

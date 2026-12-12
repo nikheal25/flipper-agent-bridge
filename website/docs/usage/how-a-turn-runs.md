@@ -223,7 +223,7 @@ Cursor's is `summary`.
 
 Entries older than an hour drop on the next request that touches the list. `remove` forgets both maps. A session in `ask` is updated in the daemon only, so the open question keeps its options.
 
-A hook event with `agent_id` set is ignored unless it is in `SUBAGENT_EVENTS`: `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUseFailure`, `PermissionRequest`, `Notification`. A subagent's permission still asks you. Its `PostToolUseFailure` still joins the main feed.
+A hook event with `agent_id` set is ignored unless it is in `SUBAGENT_EVENTS`: `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUseFailure`, `Notification`. A subagent's permission request is not asked on the Flipper. Its `PostToolUseFailure` still joins the main feed.
 
 Its `PreToolUse` refreshes the Subs list and does not add a feed line.
 

@@ -52,10 +52,10 @@ flipper-bridge setup
 
 **That is all. You are done.** Open a new agent session. The app opens on the Flipper by itself and the row appears.
 
-Want to test it first? This makes the Flipper buzz and show "Hello":
+Want to test it first? This makes the Flipper buzz and show "Hello" for a few seconds, and leaves nothing on the screen:
 
 ```sh
-flipper-bridge notify "Hello" --state done
+flipper-bridge test
 ```
 
 `setup` connects your agents, starts the daemon and puts the Agent Bridge app on the Flipper. The daemon is the background program that holds the Bluetooth link to the Flipper. The first time, allow Bluetooth when macOS asks, and press <kbd>OK</kbd> on the Flipper when it shows a pairing code.
@@ -263,6 +263,7 @@ For anything else, run `flipper-bridge log` and `flipper-bridge device-log`, the
 | `flipper-bridge notify TITLE [BODY] [--state idle\|running\|done\|failed]` | Show a message on a row. |
 | `flipper-bridge ask TITLE [--opts "Yes\|No"] [--body TEXT]` | Ask a question and print the answer as JSON. |
 | `flipper-bridge remove [--agent NAME] [--project NAME] [--sid KEY]` | Remove a row from the Flipper. |
+| `flipper-bridge test` | Show "Hello" on the Flipper, then remove the row again. |
 | `flipper-bridge settings [set key=value ...]` | Print the app's settings, or change them. |
 | `flipper-bridge messages [set "text" ...]` | Print the Queue tab's messages, or replace them. |
 | `flipper-bridge device-log [--all]` | Print the app's log from the SD card. |

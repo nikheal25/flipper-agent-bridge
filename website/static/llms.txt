@@ -8,9 +8,8 @@ To set it up, run these commands in order. Each one has its expected output on t
 
 1. `git clone https://github.com/nikheal25/flipper-agent-bridge.git`, then `uv tool install .` in that folder: installs the `flipper-bridge` command. The Flipper app is inside the package. You can delete the clone afterwards.
 2. `flipper-bridge setup`: installs the Claude Code hooks and status line, the Cursor hooks (when `~/.cursor` exists), the pi extension (when pi is installed), the daemon login service, the app on the Flipper, and the MCP registration with Claude Code. Safe to run again; run it again after every update.
-3. `flipper-bridge notify "Hello" --state done --agent claude --project demo`: prints `{"shown": true, "sid": "claude:demo"}` and the Flipper shows a Done row.
-4. `flipper-bridge remove --agent claude --project demo`: takes the demo row off.
-5. `flipper-bridge status`: says whether the daemon runs and whether the link is up.
+3. `flipper-bridge test`: the Flipper buzzes and shows "Hello" for a few seconds, then the row goes away. It exits 3 and says why when nothing showed.
+4. `flipper-bridge status`: says whether the daemon runs and whether the link is up.
 
 Other commands an owner asks for: `flipper-bridge disconnect` closes the app on the Flipper and turns the Bluetooth link off, and keeps it off, `flipper-bridge connect` turns it on again, `git pull` and `uv tool install --reinstall .` in the cloned folder, then `flipper-bridge setup`, updates, and `flipper-bridge uninstall [--purge] [--keep-app]` then `uv tool uninstall flipper-agent-bridge` removes everything (open agent sessions then cannot start the daemon again until `flipper-bridge setup`).
 

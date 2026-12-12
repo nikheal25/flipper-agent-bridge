@@ -258,6 +258,16 @@ def test_permission_request_allow(monkeypatch, capsys):
     assert json.loads(out) == ALLOW and err == ""
 
 
+@pytest.mark.parametrize("timeout", [240.0, 0.0])
+def test_a_subagents_permission_request_never_asks_on_the_flipper(monkeypatch, capsys, timeout):
+    """Claude Code shows no terminal prompt for a background subagent: a question on the Flipper
+    would be the only place that asks. The hook stays out of it and prints no decision."""
+    payload = {**PERM, "agent_id": "agent-abc123", "agent_type": "general-purpose"}
+    args = _hook_args(timeout=timeout)
+    calls, out, err = run_hook(monkeypatch, capsys, payload, result={"index": 0, "label": "Allow"}, args=args)
+    assert calls == [] and out == "" and err == ""
+
+
 def test_permission_request_deny(monkeypatch, capsys):
     _, out, _ = run_hook(monkeypatch, capsys, PERM, result={"index": 1, "label": "Deny", "timed_out": False})
     assert json.loads(out) == DENY
@@ -753,6 +763,42 @@ def test_remove_command_calls_the_daemon(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["flipper-bridge", "remove", "--sid", "cursor:1a2b3c4d"])
     main()
     assert calls[-1][1]["sid"] == "cursor:1a2b3c4d"
+
+
+def test_test_command_shows_hello_and_leaves_no_row(monkeypatch, capsys):
+    from bridge import cli, client
+
+    calls, naps = [], []
+    monkeypatch.setattr(
+        client, "call", lambda op, **kw: calls.append((op, kw)) or {"shown": True, "sid": "test:hello"}
+    )
+    monkeypatch.setattr(cli.time, "sleep", naps.append)
+    monkeypatch.setattr(sys, "argv", ["flipper-bridge", "test"])
+    cli.main()
+    assert [op for op, _ in calls] == ["notify", "remove"]
+    assert calls[0][1]["title"] == "Hello" and calls[0][1]["state"] == "done"
+    assert calls[1][1] == {"sid": "test:hello", "agent": "test", "project": "hello"}
+    assert naps == [cli.TEST_SHOW_S] and "Hello" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("answer", "hint"),
+    [
+        ({"shown": False, "sid": "test:hello", "paused": True}, "flipper-bridge connect"),
+        ({"shown": False, "sid": "test:hello", "deferred": True}, "flipper-bridge status"),
+    ],
+)
+def test_test_command_says_why_nothing_showed_and_still_removes_the_row(monkeypatch, capsys, answer, hint):
+    from bridge import cli, client
+
+    calls = []
+    monkeypatch.setattr(client, "call", lambda op, **kw: calls.append(op) or answer)
+    monkeypatch.setattr(cli.time, "sleep", lambda s: pytest.fail("no wait when nothing showed"))
+    monkeypatch.setattr(sys, "argv", ["flipper-bridge", "test"])
+    with pytest.raises(SystemExit) as e:
+        cli.main()
+    assert e.value.code == 3 and calls == ["notify", "remove"]
+    assert hint in capsys.readouterr().err
 
 
 # ---- flipper-bridge settings: the device settings file from the computer --------------------

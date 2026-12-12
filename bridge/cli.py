@@ -576,6 +576,29 @@ def cmd_remove(args) -> None:
     print(json.dumps(client.call("remove", agent=args.agent, project=args.project, sid=args.sid)))
 
 
+TEST_SHOW_S = 6.0  # seconds the row of `flipper-bridge test` stays on the Flipper
+TEST_ROW = {"agent": "test", "project": "hello"}
+
+
+def cmd_test(args) -> None:
+    """Check the whole path once: show "Hello" on the Flipper, then take the row off again, so the
+    check leaves nothing on the screen."""
+    from bridge import client
+
+    r = client.call("notify", title="Hello", body="flipper-agent-bridge works.", state="done", **TEST_ROW)
+    shown = bool(r.get("shown"))
+    if shown:
+        time.sleep(TEST_SHOW_S)
+    client.call("remove", sid=r.get("sid", ""), **TEST_ROW)
+    if shown:
+        print('ok: the Flipper showed "Hello". The test row is gone.')
+    elif r.get("paused"):
+        _die("not shown: the link is off. Run `flipper-bridge connect`, then try again.", 3)
+    else:
+        why = r.get("error") or "the Flipper is busy or away"
+        _die(f"not shown: {why}. Check `flipper-bridge status`.", 3)
+
+
 def cmd_ask(args) -> None:
     from bridge import client
 
@@ -1222,14 +1245,15 @@ def hook_sid(agent: str, session_id: object, project: str) -> str:
 
 
 # Hook events that matter even when fired inside a subagent (`agent_id` set): the subagent list,
-# its tool calls and failures, and anything that needs the owner (a permission prompt is the
-# main session's prompt, whichever agent raised it). Everything else is the main conversation's.
+# its tool calls and failures, and the notification that the terminal waits for the owner.
+# Everything else is the main conversation's. A subagent's PermissionRequest is not here on
+# purpose: Claude Code shows no terminal prompt for a background subagent, so a question on the
+# Flipper would be the only place that asks. The Flipper asks only where the terminal asks too.
 SUBAGENT_EVENTS = (
     "SubagentStart",
     "SubagentStop",
     "PreToolUse",
     "PostToolUseFailure",
-    "PermissionRequest",
     "Notification",
 )
 
@@ -2216,6 +2240,8 @@ def _add_daemon_commands(sub) -> None:
     sp.add_argument("--project", default="")
     sp.add_argument("--sid", default="", help="exact row key, e.g. claude:1a2b3c4d; overrides agent/project")
     sp.set_defaults(fn=cmd_remove, sync=True)
+    sp = sub.add_parser("test", help='show "Hello" on the Flipper, then take the row off again')
+    sp.set_defaults(fn=cmd_test, sync=True)
     sp = sub.add_parser("ask", help="ask a question via the daemon; prints the answer JSON")
     sp.add_argument("title")
     sp.add_argument("--opts", default="Yes|No", help="pipe-separated, up to 4")

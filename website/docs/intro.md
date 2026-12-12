@@ -49,11 +49,11 @@ uv tool install .
 # Install everything
 flipper-bridge setup
 
-# Send a test row
-flipper-bridge notify "Hello" --state done --agent claude --project demo
+# Test it
+flipper-bridge test
 ```
 
-The last command prints `{"shown": true, "sid": "claude:demo"}`. The Flipper shows a row named `demo` in the Done state.
+The last command makes the Flipper buzz and show "Hello" for a few seconds, then takes the row off again.
 
 After the install you can delete the cloned folder. To update, run `git pull`, `uv tool install --reinstall .` and `flipper-bridge setup` in the cloned folder. To remove everything, run `flipper-bridge uninstall` and then `uv tool uninstall flipper-agent-bridge`.
 
