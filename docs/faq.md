@@ -25,7 +25,7 @@ Whatever the hooks or tools put in a title or body:
 - Tool arguments such as a shell command or a file name (`PreToolUse`, `PermissionRequest`).
 - The agent's answer, cut to 600 characters (`Stop`).
 
-It travels over the Bluetooth link to the Flipper screen and is kept in the daemon's memory as the session list (`flipper-bridge status --json`) until the session is removed or the daemon exits. It is not written to the daemon log unless a request fails, and nothing leaves your machine except over that Bluetooth link. If that is too much, add a `matcher` to the `PreToolUse` hook, or remove the `UserPromptSubmit` entry; see [hooks.md](hooks.md).
+It travels over the Bluetooth link to the Flipper screen and is kept in the daemon's memory and in `sessions.json` as the session list (`flipper-bridge status --json`). `daemon.log` holds the title of each question and the start of a request that fails, not the prompt or the tool arguments, and nothing leaves your machine except over that Bluetooth link. If that is too much, add a `matcher` to the `PreToolUse` hook, or remove the `UserPromptSubmit` entry; see [hooks.md](hooks.md).
 
 **How far can the Flipper be from the Mac?**
 Bluetooth LE range, a few metres indoors. When the link drops the Flipper shows a Disconnected notice and the app closes after the Link lost delay (30 seconds by default). The daemon reconnects and replays the session list on the next message, so you can walk away and come back.
@@ -100,7 +100,7 @@ The settings are saved on the SD card at `/ext/apps_data/agent_bridge/settings.t
 It does not blink by default: the Tool call level is off. If you turned it on, set Settings > Alerts > Tool call to off, or run `flipper-bridge settings set ev_tool=off`. The other events keep their own levels, so a question or Done still signals.
 
 **The LED keeps blinking, why?**
-A question is waiting. While a question is open the LED blinks in hardware in the reminder colour (yellow by default) and the device buzzes again every 2 minutes, at most 3 times. It stops when you answer or dismiss the question, when the link drops, when the session is removed or when the app exits.
+A question is waiting. While a question is open the LED blinks in hardware in the reminder colour (yellow by default) and the device buzzes again every 2 minutes, at most 3 times. It blinks for 5 minutes by default (`remind_light` in Settings). It stops sooner when you answer or dismiss the question, when the link drops, when the session is removed or when the app exits.
 
 Settings > Question reminder changes how often it buzzes (`remind_every`), how many times (`remind_max`), how long the LED keeps blinking (`remind_light`: off, 1, 2 or 5 minutes, or until answered) and its colour (`remind_led`). The LED master toggle off silences the blink too. From the computer: `flipper-bridge settings set remind_light=off`.
 
@@ -141,7 +141,7 @@ Yes, by itself on macOS. `flipper-bridge setup` installed a login service (`com.
 If you ran `flipper-bridge disconnect` before the restart, the link stays off until `flipper-bridge connect`. Because the service restarts the daemon, `flipper-bridge daemon stop` only restarts it: to turn the link off use `disconnect`, to remove the service use `flipper-bridge daemon uninstall`.
 
 **How do I change how long it waits?**
-Two places. On the Flipper, Settings > Link lost sets how long the app stays open after the link drops. On the computer, `~/.config/flipper-agent-bridge/config.json` takes:
+Two places. On the Flipper, Settings > General > Link lost sets how long the app stays open after the link drops. On the computer, `~/.config/flipper-agent-bridge/config.json` takes:
 
 | Key | What it sets | Default | Range |
 |---|---|---|---|
@@ -183,4 +183,4 @@ It cannot sense with a camera, microphone, Wi-Fi or GPS, and Bluetooth scanning 
 `flipper-bridge remove --agent claude --project demo` (or `--sid` with the exact key from `flipper-bridge status --json`). A row with no update for `session_ttl_s` (6 hours by default) goes away by itself.
 
 **Where is the daemon's state?**
-`~/.config/flipper-agent-bridge/`: `config.json` (saved Flipper address and the host settings), `bridge.sock`, `daemon.pid`, `daemon.lock`, `daemon.log`, `launchd.log`, `sessions.json`, `paused` (only while the link is off), `uninstalled` (the marker an uninstall leaves), and when you use them `launch.json` with the `runs/` logs, `ir.json` and `tags.json`. Delete `config.json` to force a new scan.
+`~/.config/flipper-agent-bridge/`: `config.json` (saved Flipper address and the host settings), `bridge.sock`, `daemon.pid`, `daemon.lock`, `daemon.log`, `launchd.log`, `sessions.json`, `paused` (only while the link is off), `uninstalled` (the marker an uninstall leaves), and when you use them `launch.json` with the `runs/` logs, `ir.json` and `tags.json`. To force a new scan, remove the `address` and `name` keys from `config.json` (do not delete the file: it also holds your settings).

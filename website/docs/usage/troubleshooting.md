@@ -32,7 +32,7 @@ description: What to do when scan, the daemon, the hooks, or the Flipper misbeha
 | The link drops after a quiet stretch | By design, after `idle_disconnect_s` (default 15 minutes) without agent traffic. Set it to `0` to stay connected. [The daemon](daemon.md#disconnects). |
 | No plan usage on Stats | `flipper-bridge statusline install`, then a new Claude Code session. Pro, Max, or Ultra only, and only after the first API response. |
 | No token count on a Cursor row | Cursor has no transcript the hooks can read. |
-| The LED blinks and will not stop | A question is waiting. The reminder blinks in hardware until you answer, dismiss, or the link drops. `flipper-bridge settings set remind_light=off`. |
+| The LED blinks and will not stop | A question is waiting. The reminder blinks in hardware for 5 minutes by default (`remind_light` in Settings), or until you answer, dismiss, or the link drops. `flipper-bridge settings set remind_light=off`. |
 
 Files the bridge writes, all under `~/.config/flipper-agent-bridge/` unless overridden: `config.json`, `sessions.json`, `bridge.sock`, `daemon.pid`, `daemon.lock`, `daemon.log`, `launchd.log`, the `paused` marker while the link is off, the `uninstalled` marker after an uninstall, and `launch.json`, `ir.json`, `tags.json` once you use them. [The computer](../architecture/host.md#files) lists them all.
 

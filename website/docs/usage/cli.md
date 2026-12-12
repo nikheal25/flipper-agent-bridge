@@ -38,7 +38,7 @@ After the settings steps it writes the `uninstalled` marker in the bridge's fold
 
 The daemon step comes last: close the link, remove the login service, stop the daemon, kill strays, and check that none is left. The step fails if one is. While the marker exists, or the folder does not, no client starts a daemon and the daemon refuses to start, so the hooks of agent sessions that are still open do nothing. `setup`, `daemon install` and `connect` end that state; `daemon start` does not.
 
-With no Flipper near, the app step fails after 3 tries and the output names `flipper-bridge uninstall --keep-app`. `--purge` also deletes `.tmp` leftovers, and removes the folder with the marker when nothing else is in it. `--purge --keep-app` keeps the app's data on the SD card.
+With no Flipper near, the app step fails after 3 tries and the output names `flipper-bridge uninstall --keep-app`. `--purge` also deletes the `.bak` and `.tmp` copies, and removes the folder with the marker when nothing else is in it. `--purge --keep-app` keeps the app's data on the SD card.
 
 Agent sessions that are open keep their hooks until you restart them. The last line tells you to run `uv tool uninstall flipper-agent-bridge`, or from a clone `delete the clone to finish: <folder>`.
 

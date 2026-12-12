@@ -196,4 +196,4 @@ API-key users do not get plan numbers.
 
 ## Privacy
 
-The prompt excerpt, tool arguments, the answer, and subagent names are on the Flipper and in `flipper-bridge daemon status`. They are not written to `daemon.log` unless a request fails. More in [Security](../architecture/security.md).
+The prompt excerpt, tool arguments, the answer, and subagent names are on the Flipper and in `flipper-bridge daemon status`. They are kept in the daemon's memory and in `sessions.json`. `daemon.log` holds the title of each question and the start of a request that fails, not the prompt or the tool arguments. More in [Security](../architecture/security.md).

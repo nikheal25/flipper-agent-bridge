@@ -35,7 +35,7 @@ You can delete the clone now. If the shell says `flipper-bridge: command not fou
 flipper-bridge --help
 ```
 
-You should see the `flipper-bridge` usage text with the subcommand list (`scan`, `ping`, ..., `hook`).
+You should see the command list in groups, starting with START HERE (`setup`, `test`, `status`, `uninstall`, `help`).
 
 ## 3. Find and ping the Flipper
 
@@ -926,7 +926,7 @@ The marker is the file `uninstalled` in `~/.config/flipper-agent-bridge/`. After
 
 | Flag | Effect |
 |---|---|
-| `--purge` | Also deletes the bridge's own files in `~/.config/flipper-agent-bridge` (the saved address, the host settings, your launch templates, `ir.json`, `tags.json`, the logs, and `.tmp` leftovers) and `/ext/apps_data/agent_bridge` on the SD card (settings, messages and log). The folder and the marker go too when nothing else is in it; other files stay, and the marker stays with them. |
+| `--purge` | Also deletes the bridge's own files in `~/.config/flipper-agent-bridge` (the saved address, the host settings, your launch templates, `ir.json`, `tags.json`, the logs, and their `.bak` and `.tmp` copies) and `/ext/apps_data/agent_bridge` on the SD card (settings, messages and log). The folder and the marker go too when nothing else is in it; other files stay, and the marker stays with them. |
 | `--keep-app` | Leaves the app on the Flipper. With `--purge` it also keeps the app's data on the SD card. |
 
 Without `--purge` the settings and logs stay, so a later install picks them up. If you added the MCP server to Cursor, Codex or another client by hand (step 10), delete the `flipper` entry from its config file. If macOS paired with the Flipper, you can remove it in System Settings > Bluetooth.
