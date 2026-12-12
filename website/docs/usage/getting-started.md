@@ -13,7 +13,7 @@ At the end of this page the Flipper shows a row that says Done. The steps are: i
 | Need | Why | Check |
 |---|---|---|
 | macOS with Bluetooth | The login service (launchd) and CoreBluetooth through Bleak. macOS is tested. Linux and Windows are untested, and without macOS there is no login service. | The Bluetooth icon in the menu bar. |
-| [uv](https://docs.astral.sh/uv/) | Installs the command and Python 3.13 (uv fetches it itself). | `uv --version` |
+| [uv](https://docs.astral.sh/uv/) | Installs the command and Python 3.12 (uv fetches it itself). | `uv --version` |
 | Flipper Zero, stock (official) firmware 1.5.x | The app is built against the official SDK. Other firmware is untested. | Settings → About on the Flipper. |
 | Bluetooth on, phone app disconnected | A Flipper accepts one Bluetooth connection at a time. | Settings → Bluetooth → ON on the Flipper. Quit the Flipper mobile app. |
 | microSD card | The app goes to `/ext/apps/Tools/agent_bridge.fap`. | The SD icon on the Flipper desktop. |

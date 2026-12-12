@@ -43,7 +43,7 @@ Cursor's is the same idea with `-P -m bridge.hooks_cursor <event>`, and the stat
 
 With a `uv tool` install, `<python>` is the interpreter of the tool's environment, which has `bridge` installed. From a clone the command is prefixed with `PYTHONPATH=<clone>`.
 
-The prefix is needed because the hook's working directory is the agent's directory, not the clone. On macOS, Python 3.13 also skips hidden `.pth` files, and the venv's `.pth` files can be hidden. The prefix covers both.
+The prefix is needed because the hook's working directory is the agent's directory, not the clone. On macOS, Python 3.12 also skips hidden `.pth` files, and the venv's `.pth` files can be hidden. The prefix covers both.
 
 `cmd_hook` (`bridge/cli.py`) reads stdin with `json.load`; bad JSON becomes `{}`. It never raises out of the process: the `except` prints one line to stderr and the process exits 0, so a dead Flipper does not fail the agent's turn. Cursor's `main` does the same, and on an exception it prints that event's `FALLBACK` JSON first.
 

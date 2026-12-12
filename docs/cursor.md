@@ -38,7 +38,7 @@ PYTHONPATH="/path/to/flipper-agent-bridge" "/path/to/flipper-agent-bridge/.venv/
 
 `-P` keeps the working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package.
 
-The prefix is there for two reasons, the same as in the Claude Code hooks. User-level hooks run from `~/.cursor/`, not from the clone. And macOS can mark the venv's `.pth` files hidden, which makes Python 3.13 skip them.
+The prefix is there for two reasons, the same as in the Claude Code hooks. User-level hooks run from `~/.cursor/`, not from the clone. And macOS can mark the venv's `.pth` files hidden, which makes Python 3.12 skip them.
 
 What `show` prints from a clone (paths shortened):
 

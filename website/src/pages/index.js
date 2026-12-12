@@ -9,7 +9,7 @@ import styles from './index.module.css';
 const needs = [
   'A Flipper Zero on official firmware 1.5.x, with a microSD card.',
   'A Mac with Bluetooth. macOS is tested. Linux and Windows are untested.',
-  'uv. It installs Python 3.13 for you.',
+  'uv. It installs Python 3.12 for you.',
   'Claude Code, Cursor, pi, or any MCP client.',
 ];
 

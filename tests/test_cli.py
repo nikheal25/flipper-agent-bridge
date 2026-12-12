@@ -750,11 +750,42 @@ def test_hook_entries_permission_wait_sets_timeout_and_argument():
     assert _hook_entries(10**6)["PermissionRequest"][0]["hooks"][0]["command"].endswith("--timeout 600")
 
 
-def test_setup_banner_is_a_clean_box_and_steps_print_indented(capsys):
+def test_help_lists_every_command_in_a_group(monkeypatch, capsys):
+    """The top-level help is grouped by hand: a command in no group must still show, and a group
+    must not name a command that is gone."""
     from bridge import cli
 
-    lines = cli.SETUP_BANNER.strip("\n").splitlines()
-    assert len({len(line) for line in lines}) == 1 and all(line.startswith("  ") for line in lines)
+    for argv in (["flipper-bridge", "--help"], ["flipper-bridge"], ["flipper-bridge", "help"]):
+        monkeypatch.setattr(sys, "argv", argv)
+        try:
+            cli.main()
+        except SystemExit as e:
+            assert e.code == 0
+        out = capsys.readouterr().out
+        assert "START HERE" in out and "flipper-bridge <command> --help" in out and "OTHER" not in out
+        assert f"{cli.REPO_URL}#troubleshooting" in out and "\033[" not in out
+        listed = {line.split()[0] for line in out.splitlines() if line.startswith("  ") and line[2] != " "}
+        for _, names in cli.HELP_GROUPS:
+            assert set(names) <= listed, names
+    assert max(len(n) for _, names in cli.HELP_GROUPS for n in names) < cli.HELP_NAME_WIDTH
+
+
+def test_guides_show_each_command_alone_on_its_line():
+    """A command in the closing guide is a line of its own, so it can be copied as it is."""
+    from bridge import cli
+
+    lines = cli._guide(cli.GUIDE_DONE).splitlines()
+    for command in ("test", "status", "log", "setup", "--help", "uninstall"):
+        assert f"      flipper-bridge {command}" in lines, command
+    for heading in ("HOW IT WORKS", "TEST IT NOW", "USE IT", "IF SOMETHING IS WRONG", "MORE"):
+        assert heading in lines, heading
+    assert not any(line.startswith(("# ", "> ")) or "{" in line for line in lines)
+
+
+def test_setup_steps_print_indented_and_the_spinner_is_quiet_off_a_terminal(capsys):
+    from bridge import cli
+
+    assert all(len(line) < 80 for line in cli.BANNER.splitlines())
     out = cli._Indented(sys.stdout)
     out.write("installed\n   already indented\n")
     out.write("half a line, ")
@@ -978,7 +1009,8 @@ def test_setup_runs_every_step_and_reports_failures(monkeypatch, capsys, tmp_pat
     # the end says it is over, what happened to every step, and what to do next
     assert "Setup complete. You are done." in out and "[███████] 7/7  MCP server (Claude Code)" in out
     assert "✔ Claude Code hooks" in out and "– Cursor hooks  (skipped)" in out
-    assert "1. flipper-bridge test" in out and f"{cli.REPO_URL}#readme" in out
+    assert "\n      flipper-bridge test\n" in out and f"{cli.REPO_URL}#readme" in out
+    assert "IF SOMETHING IS WRONG" in out and "\n      flipper-bridge --help\n" in out
     assert "\033[" not in out  # no colour codes when the output is not a terminal
     assert "skipped: no pi found" in out and not any(o.startswith("pi:") for o in order)
 

@@ -28,7 +28,7 @@ From a clone it also carries a `PYTHONPATH` prefix:
 PYTHONPATH="/path/to/flipper-agent-bridge" "/path/to/flipper-agent-bridge/.venv/bin/python" -P -m bridge.cli hook
 ```
 
-`-P` keeps the agent's working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package. The prefix is there for two reasons. Hooks run from the agent's working directory, not from the clone. And macOS can mark the venv's `.pth` files hidden, which makes Python 3.13 skip them, so the editable install of `bridge` is not found.
+`-P` keeps the agent's working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package. The prefix is there for two reasons. Hooks run from the agent's working directory, not from the clone. And macOS can mark the venv's `.pth` files hidden, which makes Python 3.12 skip them, so the editable install of `bridge` is not found.
 
 - Entries of other tools are kept. Entries from this project are replaced (the command recognises them by `bridge.cli hook` or `flipper-agent-bridge` in the command).
 - With a clone, run `install` (or `flipper-bridge setup`) again after you move the clone or recreate `.venv`. A `uv tool` install does not point at a clone, so there is nothing to redo.

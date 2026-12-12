@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/nikheal25/flipper-agent-bridge/actions/workflows/ci.yml"><img src="https://github.com/nikheal25/flipper-agent-bridge/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/python-3.13+-blue.svg" alt="Python 3.13 or newer">
+  <img src="https://img.shields.io/badge/python-3.12-blue.svg" alt="Python 3.12">
   <img src="https://img.shields.io/badge/platform-macOS-lightgrey.svg" alt="Platform: macOS">
   <a href="https://nikheal25.github.io/flipper-agent-bridge/"><img src="https://img.shields.io/badge/docs-site-orange.svg" alt="Documentation site"></a>
 </p>
@@ -63,7 +63,7 @@ flipper-bridge test
 | You need | Notes |
 |---|---|
 | A Mac with Bluetooth | Linux and Windows are untested. |
-| [uv](https://docs.astral.sh/uv/) | It installs the command, and Python for you. |
+| [uv](https://docs.astral.sh/uv/) | It installs the command, and Python 3.12 for you. |
 | Claude Code, Cursor or pi | At least one, already installed. |
 | A Flipper Zero | Official firmware 1.5.x, an SD card, Bluetooth on, in range. |
 | The Flipper Mobile App closed | The Flipper accepts one Bluetooth link at a time. |
@@ -269,6 +269,7 @@ For anything else, run `flipper-bridge log` and `flipper-bridge device-log`, the
 | `flipper-bridge messages [set "text" ...]` | Print the Queue tab's messages, or replace them. |
 | `flipper-bridge device-log [--all]` | Print the app's log from the SD card. |
 | `flipper-bridge --version` | Print the installed version. |
+| `flipper-bridge --help` | List every command, in groups. The bare `flipper-bridge` prints the same. |
 
 <details>
 <summary>Single parts of the setup</summary>

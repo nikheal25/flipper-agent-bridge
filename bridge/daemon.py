@@ -957,7 +957,7 @@ class Daemon:
             reaper.cancel()
             server.close()
             if hasattr(server, "close_clients"):
-                server.close_clients()  # a lingering client must not hold the shutdown (Python 3.13 waits for them)
+                server.close_clients()  # Python 3.13 and later: a lingering client must not hold the shutdown
             try:
                 await asyncio.wait_for(server.wait_closed(), 3)
             except TimeoutError:

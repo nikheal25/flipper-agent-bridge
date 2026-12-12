@@ -91,7 +91,7 @@ A JSON config:
 }
 ```
 
-From a clone, run the module with the clone's interpreter instead. `PYTHONPATH` matters because the client spawns the command from its own directory, and macOS can hide the venv's `.pth` files so Python 3.13 does not find `bridge` on its own.
+From a clone, run the module with the clone's interpreter instead. `PYTHONPATH` matters because the client spawns the command from its own directory, and macOS can hide the venv's `.pth` files so Python 3.12 does not find `bridge` on its own.
 
 ```json
 {

@@ -34,7 +34,7 @@ Each hook runs the Python interpreter directly, not the `flipper-bridge` launche
 "<python>" -P -m bridge.cli hook
 ```
 
-`-P` keeps the working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package. With a `uv tool` install, `<python>` is the interpreter of the tool's environment and the entry does not point at a clone. From a clone the entry is prefixed with `PYTHONPATH=<clone>`, because hooks run from the agent's directory and macOS can mark the venv's `.pth` files hidden. Python 3.13 then skips them and cannot find `bridge`.
+`-P` keeps the working directory off Python's import path, so a project with its own `bridge` folder cannot shadow the package. With a `uv tool` install, `<python>` is the interpreter of the tool's environment and the entry does not point at a clone. From a clone the entry is prefixed with `PYTHONPATH=<clone>`, because hooks run from the agent's directory and macOS can mark the venv's `.pth` files hidden. Python 3.12 then skips them and cannot find `bridge`.
 
 For a clone, run `install` again after moving it or recreating `.venv`.
 

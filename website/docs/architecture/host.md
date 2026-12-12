@@ -6,7 +6,7 @@ description: The daemon, the socket, MCP, and the files under ~/.config.
 
 # The computer
 
-The computer side is a Python 3.13 package. `uv tool install` puts `flipper-bridge` on your PATH, with the built Flipper app inside the package. In a clone, `uv sync` creates `.venv` and `./flipper-bridge` runs `python -m bridge.cli` inside it. The long-lived process is the daemon: MCP HTTP, the Unix socket, and the Bluetooth link.
+The computer side is a Python 3.12 package. `uv tool install` puts `flipper-bridge` on your PATH, with the built Flipper app inside the package. In a clone, `uv sync` creates `.venv` and `./flipper-bridge` runs `python -m bridge.cli` inside it. The long-lived process is the daemon: MCP HTTP, the Unix socket, and the Bluetooth link.
 
 ```mermaid
 sequenceDiagram

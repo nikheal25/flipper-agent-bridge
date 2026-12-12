@@ -6,7 +6,7 @@ description: Every flipper-bridge subcommand, and which ones go through the daem
 
 # Command line
 
-`uv tool install` puts `flipper-bridge` on your PATH, so you run it from any folder. `flipper-bridge --help` lists the subcommands. `flipper-bridge <command> --help` shows the flags of one command.
+`uv tool install` puts `flipper-bridge` on your PATH, so you run it from any folder. `flipper-bridge --help` lists the commands in groups, and so do `flipper-bridge help` and the bare `flipper-bridge`. `flipper-bridge <command> --help` shows the flags of one command.
 
 In a clone of the repository (contributors only), the launcher script `./flipper-bridge` takes the same commands.
 

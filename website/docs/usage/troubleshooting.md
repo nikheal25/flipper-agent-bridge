@@ -26,7 +26,7 @@ description: What to do when scan, the daemon, the hooks, or the Flipper misbeha
 | Port 8420 in use | Set `FZ_MCP_PORT` for the daemon and use that port in the MCP client. |
 | Hooks do nothing | `flipper-bridge hooks show` against `~/.claude/settings.json`. The command must point at an interpreter that has `bridge`. Run `flipper-bridge setup` again (after moving a clone, too). Start a new Claude Code session. Also check `flipper-bridge status`: with `link: off` the hooks run but send nothing. |
 | No row for a pi session | `flipper-bridge pi show` against `~/.pi/agent/settings.json`. Run `flipper-bridge pi install`, then start a new pi session or `/reload`. pi's footer shows `flipper` while the daemon answers. |
-| `ModuleNotFoundError: No module named 'bridge'` | Clones only: macOS hid the venv `.pth` files. Run `chflags nohidden .venv/lib/python3.13/site-packages/*.pth` in the clone, or keep the `PYTHONPATH` prefix. `flipper-bridge hooks install` writes that prefix. |
+| `ModuleNotFoundError: No module named 'bridge'` | Clones only: macOS hid the venv `.pth` files. Run `chflags nohidden .venv/lib/python3.12/site-packages/*.pth` in the clone, or keep the `PYTHONPATH` prefix. `flipper-bridge hooks install` writes that prefix. |
 | qFlipper is connected over USB | Leave it. USB and Bluetooth RPC run together. |
 | An old demo row is still on the list | `flipper-bridge remove --agent claude --project demo`, or `--sid` from `flipper-bridge daemon status`. Otherwise it expires after `session_ttl_s` (6 hours). |
 | The link drops after a quiet stretch | By design, after `idle_disconnect_s` (default 15 minutes) without agent traffic. Set it to `0` to stay connected. [The daemon](daemon.md#disconnects). |

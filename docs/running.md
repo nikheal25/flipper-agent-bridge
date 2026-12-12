@@ -11,7 +11,7 @@ You install the bridge from a clone with `uv tool install .`. After the install 
 | A Mac with Bluetooth | The daemon uses CoreBluetooth through Bleak. macOS is the only tested system; Linux and Windows are untested (see [faq.md](faq.md)). | Bluetooth icon in the menu bar. |
 | Bluetooth permission for your terminal app | macOS asks once, the first time a program in that app uses Bluetooth. Without it no Flipper is found. | System Settings > Privacy & Security > Bluetooth: your terminal app (Terminal, iTerm, VS Code...) is on. |
 | [uv](https://docs.astral.sh/uv/) | Installs the command and its own Python environment. | `uv --version` |
-| Python 3.13 | Installed by uv on its own; the package requires `>=3.13`. | nothing to do |
+| Python 3.12 | Installed by uv on its own; the package requires exactly Python 3.12. | nothing to do |
 | Flipper Zero, official firmware 1.5.x | The app is built against the official SDK (API 88.x). Other firmwares are untested. | Settings > About on the Flipper. |
 | Bluetooth ON on the Flipper, phone app closed | A Flipper accepts one Bluetooth central at a time. | Settings > Bluetooth > ON. Quit or disconnect the Flipper mobile app. |
 | microSD card in the Flipper | The app lives at `/ext/apps/Tools/agent_bridge.fap`. | SD icon on the Flipper desktop. |
@@ -80,7 +80,7 @@ Add `--no-mcp` to skip registering the MCP server with Claude Code and pi. It ru
 
 Setup also ends a `flipper-bridge disconnect` (see [Turn the link off and on](#turn-the-link-off-and-on)). The end lists every step under "What happened" as done, skipped or failed. If any step failed, it prints `Setup is done with failures: <steps>` and exits 1; fix what the step says and run it again, it is safe to repeat.
 
-On success it prints `Setup complete. You are done.`, then how the bridge works, the next commands (`flipper-bridge test`, `flipper-bridge status`) and the documentation link. Open new Claude Code, Cursor and pi sessions to pick the hooks up. Colours and the spinner show only in a terminal, and not when `NO_COLOR` is set.
+On success it prints `Setup complete. You are done.`, then how the bridge works, the test command, what to check when something is wrong (`flipper-bridge status`, `flipper-bridge log`), and the documentation links. Each command stands alone on its line, so you can copy it. Open new Claude Code, Cursor and pi sessions to pick the hooks up. Colours and the spinner show only in a terminal, and not when `NO_COLOR` is set.
 
 `flipper-bridge setup` is also how you update: see [Update to a new version](#14-update-to-a-new-version). The sections below are the same steps one at a time, for when you want only some of them or a step failed.
 
@@ -676,7 +676,7 @@ For a JSON-configured client:
 {"mcpServers": {"flipper": {"command": "flipper-bridge-mcp"}}}
 ```
 
-In a clone, run the module from the clone's venv instead, with a `PYTHONPATH` prefix: MCP clients spawn the command from their own working directory, and macOS can hide the venv's `.pth` files so Python 3.13 does not find `bridge` on its own.
+In a clone, run the module from the clone's venv instead, with a `PYTHONPATH` prefix: MCP clients spawn the command from their own working directory, and macOS can hide the venv's `.pth` files so Python 3.12 does not find `bridge` on its own.
 
 ```sh
 claude mcp add --scope user --env PYTHONPATH=/path/to/flipper-agent-bridge flipper -- /path/to/flipper-agent-bridge/.venv/bin/python3 -m bridge.mcp_server
@@ -979,7 +979,7 @@ The Cursor hooks, from a clone: `uv run python -m bridge.hooks_cursor uninstall`
 | `daemon: not running`, or `daemon closed the connection`, right after `flipper-bridge daemon install` | An old daemon is still holding the lock and the Bluetooth link, so the new one is waiting. Run `pkill -9 -f bridge.daemon`, then `flipper-bridge daemon install` again. |
 | Port 8420 in use | Set `FZ_MCP_PORT` in the daemon's environment and use that port in your MCP client config. |
 | Hooks do nothing | `flipper-bridge hooks show` and compare with `~/.claude/settings.json`. Start a new Claude Code session; running sessions do not reload hooks. In a clone the hook command points at the clone's `.venv/bin/python`: rerun `flipper-bridge hooks install` (or `setup`) after moving the clone or recreating `.venv`. |
-| `ModuleNotFoundError: No module named 'bridge'` from a hook or the stdio MCP command (a clone) | macOS marked the venv's `.pth` files hidden and Python 3.13 skips hidden `.pth` files. Run `chflags nohidden .venv/lib/python3.13/site-packages/*.pth` in the clone, or keep the `PYTHONPATH="/path/to/flipper-agent-bridge"` prefix on the command (`flipper-bridge hooks install` writes it for you from a clone). |
+| `ModuleNotFoundError: No module named 'bridge'` from a hook or the stdio MCP command (a clone) | macOS marked the venv's `.pth` files hidden and Python 3.12 skips hidden `.pth` files. Run `chflags nohidden .venv/lib/python3.12/site-packages/*.pth` in the clone, or keep the `PYTHONPATH="/path/to/flipper-agent-bridge"` prefix on the command (`flipper-bridge hooks install` writes it for you from a clone). |
 | `the Flipper is in use: an agent has another app open` | An agent opened a Flipper app with `flipper_open_app`. Ask it to call `flipper_close_app`, or wait until its minutes run out. An `ask` in that time returns `"busy": true` at once. |
 | `bridge daemon did not answer in N s` | The daemon is stuck or waits on the Flipper. Read `flipper-bridge log`, then `flipper-bridge daemon stop` and retry. |
 | `flipper-bridge: timed out: ...` or `flipper-bridge: disconnected: ...` | The Bluetooth link dropped in the middle of a direct command. Bring the Flipper closer and retry. |

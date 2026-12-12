@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import shutil
 import tempfile
 import time
@@ -83,8 +84,10 @@ async def test_silent_daemon_is_a_clear_timeout(sock, monkeypatch):
             await client.request("status", wait=0.2)
     finally:
         server.close()
-        server.close_clients()
-        await server.wait_closed()
+        if hasattr(server, "close_clients"):  # Python 3.13 and later
+            server.close_clients()
+        with contextlib.suppress(TimeoutError):  # the silent handler still holds its connection
+            await asyncio.wait_for(server.wait_closed(), 1)
 
 
 async def test_daemon_error_text_is_kept(sock, monkeypatch):

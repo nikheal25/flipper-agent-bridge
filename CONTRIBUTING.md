@@ -51,7 +51,7 @@ Users clone the repository, run `uv tool install .` and use `flipper-bridge`. Co
 | `.github/workflows/docs.yml` | Publishes the documentation site to GitHub Pages from `main`. |
 | `.github/dependabot.yml` | One grouped update per week (Python) or month (docs site, actions). |
 | `flipper-bridge` | The launcher for a clone: `uv run python -m bridge.cli`. |
-| `pyproject.toml`, `uv.lock` | Python 3.13, bleak, protobuf, mcp; dev group: pytest, pytest-asyncio. |
+| `pyproject.toml`, `uv.lock` | Python 3.12 (exactly), bleak, protobuf, mcp; dev group: pytest, pytest-asyncio. |
 | `CHANGELOG.md` | Release notes; add a line for every user-visible change. |
 | `SECURITY.md` | How to report a vulnerability. |
 | `CODE_OF_CONDUCT.md` | Expected behaviour. |

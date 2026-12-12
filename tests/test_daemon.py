@@ -245,7 +245,8 @@ async def serve(d: daemon.Daemon, path: Path):
         yield server
     finally:
         server.close()
-        server.close_clients()  # never wait on a connection a failed assertion left open
+        if hasattr(server, "close_clients"):  # Python 3.13 and later
+            server.close_clients()  # never wait on a connection a failed assertion left open
         await asyncio.wait_for(server.wait_closed(), 2)
 
 

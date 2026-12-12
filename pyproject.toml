@@ -4,7 +4,9 @@ version = "1.0.0"
 description = "Let AI agents talk to a Flipper Zero over Bluetooth: MCP server + Claude Code hooks"
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.13"
+# One fixed Python: `uv tool install .` takes the newest Python this range allows, and the
+# bridge is tested on 3.12 only. uv fetches 3.12 itself when the machine has none.
+requires-python = ">=3.12,<3.13"
 keywords = ["flipper-zero", "bluetooth", "ble", "mcp", "model-context-protocol", "claude-code", "ai-agents", "hooks"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -13,7 +15,7 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: MacOS",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Communications",
     "Topic :: System :: Hardware",
     "Topic :: Software Development :: Embedded Systems",
@@ -67,7 +69,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 110
-target-version = "py313"
+target-version = "py312"
 extend-exclude = ["bridge/proto"]
 
 [tool.ruff.lint]

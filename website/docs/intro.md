@@ -22,7 +22,7 @@ The detail tabs of a session are Feed, Stats, Subs, Queue, Files, Diff and Info.
 |---|---|
 | A Flipper Zero on official firmware 1.5.x | Other firmware is untested. You need a microSD card in it. |
 | A computer with Bluetooth | macOS is tested. Linux and Windows are untested. The login service (`flipper-bridge daemon install`) and the Terminal launch mode work on macOS only. |
-| [uv](https://docs.astral.sh/uv/) | It installs Python 3.13 and the `flipper-bridge` command. You need no ufbt: the Flipper app is inside the package. |
+| [uv](https://docs.astral.sh/uv/) | It installs Python 3.12 and the `flipper-bridge` command. You need no ufbt: the Flipper app is inside the package. |
 | An agent | Claude Code, Cursor, pi, or any MCP client. |
 
 ## What you can do with it

@@ -15,11 +15,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PYTHON_VERSION: "3.13"
+  PYTHON_VERSION: "3.12"
   RUFF_VERSION: "0.14.0"
   # Ruff settings are also in [tool.ruff] in pyproject.toml; passing them here
   # keeps the job correct even if that section is missing or changes.
-  RUFF_ARGS: --line-length 110 --target-version py313 --exclude bridge/proto
+  RUFF_ARGS: --line-length 110 --target-version py312 --exclude bridge/proto
 
 jobs:
   python:

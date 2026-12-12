@@ -185,6 +185,84 @@ async def cmd_exit(args) -> None:
         print("app exit requested")
 
 
+# `flipper-bridge --help` lists the commands in these groups, in this order; a command that is in
+# no group shows under "Other", so a new one can never be missing from the help
+HELP_GROUPS = (
+    ("Start here", ("setup", "test", "status", "uninstall", "help")),
+    ("The link and the daemon", ("connect", "disconnect", "log", "daemon")),
+    ("Rows on the Flipper", ("notify", "ask", "remove")),
+    ("Your agents", ("hooks", "statusline", "pi", "hook")),
+    ("Launch, infrared and NFC", ("launch", "ir", "nfc")),
+    (
+        "The Flipper itself",
+        (
+            "scan",
+            "ping",
+            "info",
+            "alert",
+            "install",
+            "send",
+            "press",
+            "screen",
+            "settings",
+            "messages",
+            "device-log",
+            "ls",
+            "read",
+            "write",
+            "start",
+            "exit",
+        ),
+    ),
+)
+HELP_OPTIONS = (
+    ("-h, --help", "show this help"),
+    ("--version", "print the version"),
+    ("-a, --address ADDRESS", "Bluetooth address of the Flipper (saved after the first success)"),
+    ("--force", "connect directly even if the daemon is running"),
+)
+HELP_NAME_WIDTH = 13  # the widest command name plus the gap before its description
+
+
+def _help_text(sub) -> str:
+    """The top-level help: what the tool is, the commands in groups, and where to read more."""
+    import shutil
+    import textwrap
+
+    described = {action.dest: action.help or "" for action in sub._choices_actions}
+    grouped = {name for _, names in HELP_GROUPS for name in names}
+    groups = [*HELP_GROUPS, ("Other", tuple(name for name in described if name not in grouped))]
+    width = max(60, min(shutil.get_terminal_size((100, 24)).columns, 100))
+    indent = " " * (2 + HELP_NAME_WIDTH)
+
+    def row(name: str, text: str) -> str:
+        body = textwrap.fill(text, width, initial_indent=indent, subsequent_indent=indent).lstrip()
+        return f"  {_paint(name.ljust(HELP_NAME_WIDTH), COMMAND)}{body}"
+
+    out = [
+        f"{_paint(f'{PROG} {_version()}', BOLD)}  ·  see your AI coding agents on a Flipper Zero",
+        "",
+        _paint("USAGE", BOLD),
+        f"  {PROG} <command> [options]",
+        f"  {PROG} <command> --help      the options of one command",
+    ]
+    for title, names in groups:
+        rows = [row(name, described[name]) for name in names if name in described]
+        if rows:
+            out += ["", _paint(title.upper(), BOLD), *rows]
+    out += ["", _paint("OPTIONS", BOLD)]
+    out += [f"  {_paint(flag.ljust(24), COMMAND)}{text}" for flag, text in HELP_OPTIONS]
+    out += [
+        "",
+        _paint("READ MORE", BOLD),
+        f"  Docs       {REPO_URL}#readme",
+        f"  Problems   {REPO_URL}#troubleshooting",
+        f"  Report     {REPO_URL}/issues",
+        "",
+    ]
+    return "\n".join(out)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(
         prog=PROG, description="See your AI coding agents on a Flipper Zero, over Bluetooth"
@@ -226,6 +304,12 @@ def main() -> None:
 
     ir_cli.add_commands(sub)  # flipper-bridge ir ...
     tags_cli.add_commands(sub)  # flipper-bridge nfc ...
+    sp = sub.add_parser("help", help="show this help")
+    sp.set_defaults(fn=lambda a: p.print_help(), sync=True)
+    p.format_help = lambda: _help_text(sub)  # the commands in groups, not argparse's one long list
+    if len(sys.argv) == 1:  # the bare command: show what it can do
+        p.print_help()
+        sys.exit(0)
     a = p.parse_args()
     try:
         if getattr(a, "sync", False):
@@ -1731,32 +1815,77 @@ def cmd_pi(args) -> None:
 SETUP_INSTALL_TRIES = 3  # the app upload over Bluetooth can drop mid-write; it is retried
 SETUP_CLAUDE_TIMEOUT_S = 60  # `claude mcp get` checks the server; it must not hang the setup
 REPO_URL = "https://github.com/nikheal25/flipper-agent-bridge"
-BOLD, DIM, RED, GREEN, CYAN = "1", "2", "31", "32", "36"  # ANSI codes for _paint
+BOLD, DIM, RED, GREEN, CYAN, COMMAND = "1", "2", "1;31", "1;32", "36", "1;36"  # ANSI codes for _paint
 SPINNER_FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 SPINNER_TICK_S = 0.1
-# a Flipper with two session rows; every line has the same width
-SETUP_BANNER = """
-  ╭───────────────────────────╮
-  │ ┌───────────────┐    ▲    │
-  │ │ ● claude Done │  ◀ ● ▶  │
-  │ │ ○ cursor Idle │    ▼    │
-  │ └───────────────┘      ↩  │
-  ╰───────────────────────────╯"""
-SETUP_NEXT = """
-{how}
+# the command's name as a text logo (figlet, font "standard")
+BANNER = r"""
+   __ _ _                         _          _     _
+  / _| (_)_ __  _ __   ___ _ __  | |__  _ __(_) __| | __ _  ___
+ | |_| | | '_ \| '_ \ / _ \ '__| | '_ \| '__| |/ _` |/ _` |/ _ \
+ |  _| | | |_) | |_) |  __/ |    | |_) | |  | | (_| | (_| |  __/
+ |_| |_|_| .__/| .__/ \___|_|    |_.__/|_|  |_|\__,_|\__, |\___|
+         |_|   |_|                                   |___/"""
+# The guides below are plain text with two marks, turned into bold by _guide: a line that starts
+# with "# " is a heading, a line that starts with "> " is a command the user can copy as it is.
+GUIDE_TROUBLE = """
+# If something is wrong
+  Is the daemon running, and is the Flipper linked?
+
+> {prog} status
+
+  What did the daemon do?
+
+> {prog} log
+
+  Nothing on the Flipper? Turn Bluetooth on in the Flipper's settings, close the
+  Flipper app on your phone, keep the Flipper near, then run setup again:
+
+> {prog} setup
+
+# More
+  Every command, with a line about each:
+
+> {prog} --help
+
+  Remove everything that setup installed:
+
+> {prog} uninstall
+
+  Docs       {repo}#readme
+  Problems   {repo}#troubleshooting
+  Report     {repo}/issues"""
+GUIDE_DONE = (
+    """
+# How it works
   Each agent session reports to a small daemon on this computer. The daemon shows
   it on the Flipper over Bluetooth, one row per session. The bridge only shows:
   your agents run exactly as before.
 
-{next}
-  1. {prog} test       the Flipper buzzes and shows "Hello" for 6 seconds
-  2. Open a NEW Claude Code, Cursor or pi session: its row appears on the Flipper.
-     Sessions that were open before this setup do not report.
-  3. {prog} status     is the daemon running, is the Flipper linked
+# Test it now
+  The Flipper buzzes and shows "Hello" for 6 seconds:
 
-  Docs       https://github.com/nikheal25/flipper-agent-bridge#readme
-  Problems   {prog} log   ·   https://github.com/nikheal25/flipper-agent-bridge#troubleshooting
-  Remove     {prog} uninstall"""
+> {prog} test
+
+# Use it
+  Open a NEW Claude Code, Cursor or pi session. Its row appears on the Flipper.
+  A session that was open before this setup does not report.
+"""
+    + GUIDE_TROUBLE
+)
+
+
+def _guide(text: str) -> str:
+    """Render a guide: headings in bold capitals, commands alone on a line in bold."""
+    lines = []
+    for line in text.format(prog=PROG, repo=REPO_URL).splitlines():
+        if line.startswith("# "):
+            lines.append(_paint(line[2:].upper(), BOLD))
+        elif line.startswith("> "):
+            lines.append("      " + _paint(line[2:], COMMAND))
+        else:
+            lines.append(line)
+    return "\n".join(lines)
 
 
 def _styled() -> bool:
@@ -1854,9 +1983,9 @@ def cmd_setup(args) -> None:
             results.append((name, "failed"))
             print(f"   {_paint('failed', RED)}: {type(e).__name__}: {e}")
 
-    print(_paint(SETUP_BANNER, CYAN))
-    print(f"  {_paint(f'{PROG} {_version()}', BOLD)}  ·  see your AI coding agents on a Flipper Zero")
-    print(f"  This connects your agents, starts the daemon and puts the app on the Flipper: {total} steps.")
+    print(_paint(BANNER, CYAN))
+    print(f"\n {_paint(f'{PROG} {_version()}', BOLD)}  ·  see your AI coding agents on a Flipper Zero")
+    print(f" Setup connects your agents, starts the daemon and puts the app on the Flipper: {total} steps.")
     client.allow_spawn()  # an uninstall from before is over
     PAUSE_FILE.unlink(missing_ok=True)  # a setup connects: a `disconnect` from before is over
     step("Claude Code hooks", lambda: cmd_hooks(SimpleNamespace(action="install", permission_wait=None)))
@@ -1924,19 +2053,19 @@ def cmd_setup(args) -> None:
 
         step("MCP server (Claude Code)", mcp_server)
     marks = {"ok": _paint("✔", GREEN), "skipped": _paint("–", DIM), "failed": _paint("✖", RED)}
-    print(f"\n{_paint('What happened', BOLD)}")
+    print(f"\n{_paint('WHAT HAPPENED', BOLD)}")
     for name, state in results:
         print(f"  {marks[state]} {name}" + ("" if state == "ok" else f"  ({state})"))
     failed = [name for name, state in results if state == "failed"]
     if failed:
-        print(f"\n{_paint('Setup is done with failures: ' + ', '.join(failed), RED)}")
+        print(f"\n{_paint('✖ Setup is done with failures: ' + ', '.join(failed), RED)}")
         if "App on the Flipper" in failed:
             print(f"  {rpc.NOT_ADVERTISING_HINT}")
-        print(f"  Fix what the step says, then run `{PROG} setup` again: it is safe to repeat.")
-        print(f"  More detail: `{PROG} log`  ·  {REPO_URL}#troubleshooting")
+        print("  Fix what the failed step says, then run setup again. It is safe to repeat.")
+        print(_guide(GUIDE_TROUBLE))
         sys.exit(1)
     print(f"\n{_paint('✔ Setup complete. You are done.', GREEN)}")
-    print(SETUP_NEXT.format(prog=PROG, how=_paint("How it works", BOLD), next=_paint("Next", BOLD)))
+    print(_guide(GUIDE_DONE))
 
 
 UNINSTALL_FLIPPER_TRIES = 3  # the Flipper advertises again a few seconds after the daemon lets go
@@ -2274,7 +2403,7 @@ def cmd_connect(args) -> None:
 def _add_daemon_commands(sub) -> None:
     sp = sub.add_parser(
         "uninstall",
-        help="remove everything setup installed: hooks, status line, MCP entries, login service, the app",
+        help="remove everything that setup installed",
     )
     sp.add_argument(
         "--purge",
@@ -2296,8 +2425,7 @@ def _add_daemon_commands(sub) -> None:
     sp.set_defaults(fn=cmd_connect, sync=True)
     sp = sub.add_parser(
         "setup",
-        help="install or update everything: Claude hooks + status line, Cursor hooks, pi extension, "
-        "daemon service, the app, MCP",
+        help="install or update everything; safe to repeat",
     )
     sp.add_argument(
         "--no-mcp", action="store_true", help="do not register the MCP server with Claude Code and pi"
