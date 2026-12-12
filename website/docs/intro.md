@@ -8,7 +8,7 @@ description: What Flipper Agent Bridge is, what you need, and how this documenta
 
 Flipper Agent Bridge shows your AI coding agent sessions on a Flipper Zero. You answer their questions with the Flipper buttons.
 
-The coding agent stays on your computer. A daemon on the computer holds one Bluetooth LE link to the Flipper. Each agent session is one row on the 128×64 screen. You see the tool the agent runs, you see each permission request, and you queue a line for the agent to take when its turn ends.
+The coding agent stays on your computer. A daemon on the computer holds one Bluetooth LE link to the Flipper. Each agent session is one row on the 128×64 screen. You see the tool the agent runs, you allow or deny a request, and you queue a line for the agent to take when its turn ends.
 
 ![Home list: one row per agent session](/img/home-list.png)
 
@@ -29,7 +29,7 @@ The detail tabs of a session are Feed, Stats, Subs, Queue, Files, Diff and Info.
 
 1. See every open coding session on the Flipper, with a state badge and the agent's mark.
 2. Watch the last four tool calls on a session's Feed tab while the agent works.
-3. See a permission request on the device, while Claude Code asks in the terminal as usual. Optional: turn on `permission_wait_s` to also answer it on the Flipper. The terminal prompt can still answer the same request.
+3. Answer a permission request on the device. The terminal prompt can still answer the same request.
 4. Queue a short saved line ("Run the tests", "Stop here") for the agent to take at the end of a turn.
 5. Read the session folder and its git diff on the device. Both tabs are read-only.
 6. Start a saved agent session from the Flipper's Launch screen, from the command line, or on a schedule.

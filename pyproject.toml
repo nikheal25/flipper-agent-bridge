@@ -1,6 +1,6 @@
 [project]
 name = "flipper-agent-bridge"
-version = "1.0.0"
+version = "1.0.1"
 description = "Let AI agents talk to a Flipper Zero over Bluetooth: MCP server + Claude Code hooks"
 readme = "README.md"
 license = {text = "MIT"}

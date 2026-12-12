@@ -40,7 +40,7 @@ For a clone, run `install` again after moving it or recreating `.venv`.
 
 `install` writes 11 events: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `Stop`, `SessionEnd`, `Notification`, `PostToolUseFailure`, `StopFailure`, `PermissionRequest`, `SubagentStart`, and `SubagentStop`. Each has a hook timeout of 20 seconds, except `PermissionRequest`.
 
-`PermissionRequest` is installed with `--timeout <permission_wait_s>` (default 0, so `--timeout 0`) and a hook timeout of that many seconds plus 30 (30 by default), so Claude Code does not kill the hook before the Flipper wait ends. `flipper-bridge hooks install --permission-wait N` overrides the config value for that install. A value outside 0 to 600 is pulled into that range.
+`PermissionRequest` is installed with `--timeout <permission_wait_s>` (default 30) and a hook timeout of that many seconds plus 30, so Claude Code does not kill the hook before the Flipper wait ends. `flipper-bridge hooks install --permission-wait N` overrides the config value for that install. A value outside 0 to 600 is pulled into that range.
 
 Run `flipper-bridge hooks install` again on an older settings file to add `PostToolUseFailure` and `StopFailure`. `PostToolUse` is not installed: the next `PreToolUse` or `Stop` says what happened next.
 
@@ -62,7 +62,7 @@ Every call passes `agent` `claude` (`--agent` to change), `project` as the last 
 | `SubagentStop` | It leaves the running list. Its final text joins Finished (last 3). | yes |
 | `SessionEnd` | Row removed. Outbox dropped. | |
 | `Notification` | Idle. Title from the type: "Needs you" for `permission_prompt`, "Has a question" for `elicitation_dialog`, "Note" for the rest. Body = the message, or "Check the terminal". `idle_prompt` (about a minute after the turn) sends nothing, so Done and the answer stay. | no |
-| `PermissionRequest` | By default the row reads "Allow \<tool\>?" with the command or path, as a Needs you alert, and the terminal asks. With `permission_wait_s` above 0 it is also a question with Allow / Deny. | |
+| `PermissionRequest` | Question "Allow \<tool\>?" with Allow / Deny. | |
 | `PostToolUseFailure` | A feed line `x <tool>: <error>`, cut to 80 characters. `ev=tool`. | yes |
 | `StopFailure` | Failed. Title = the error name (`rate_limit`, …), at most 40 characters. Body = the last assistant message. | no |
 | anything else | Idle, title = the event name. No buzz. | yes |
@@ -103,15 +103,11 @@ If the payload has `cursor_version`, or `CURSOR_VERSION` is set, `cmd_hook` exit
 
 ### Permissions
 
-The bridge shows what Claude Code does and does not change how it runs. Allow / Deny on the Flipper is an extra you turn on, and even then the terminal prompt stays.
+The installed command is `bridge.cli hook --timeout <permission_wait_s>` (default 30, range 0 to 600). The hook blocks in `client.call("ask")` and does not use `fire`.
 
-The installed command is `bridge.cli hook --timeout <permission_wait_s>` (default 0, range 0 to 600).
+`permission_wait_s` of `0` does not ask. The hook sends a Needs you notify (title `Allow <tool>?`, the command or path as the body) and prints nothing, so the terminal prompt is the answer. A request whose detail is over 48 KiB takes the same path.
 
-`permission_wait_s` of `0`, the default, does not ask. The hook sends a Needs you notify (title `Allow <tool>?`, the command or path as the body), prints nothing and returns at once, so Claude Code asks in the terminal as it does without the bridge. A request whose detail is over 48 KiB takes the same path.
-
-To turn the Flipper question on, set `"permission_wait_s": 30` in `config.json`, then run `flipper-bridge setup` again. The value is read when the hooks are installed.
-
-The rest of this section is what happens when `permission_wait_s` is above 0. The hook blocks in `client.call("ask")` and does not use `fire`.
+The value is read when the hooks are installed: run `flipper-bridge setup` again after changing it.
 
 The Flipper question stays up until a button, that wait, or the hook process exiting. If the process is killed first, `Daemon._dispatch_until_gone` sees the socket close and cancels the ask (`asker gone`). Back and timeout print nothing, so Claude uses its own prompt.
 
@@ -140,13 +136,13 @@ Daemon log: `ask req_xxx open for <sid>: 'title'`, then `answered 'Allow'`, `dis
 echo '{"hook_event_name":"SessionStart","cwd":"/path/to/my-app"}' | flipper-bridge hook
 # a tool call
 echo '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"npm test"},"cwd":"/path/to/my-app"}' | flipper-bridge hook
-# a permission question: with --timeout 30 you can press a button on the Flipper; with --timeout 0 it only shows
+# a permission question: press a button on the Flipper
 echo '{"hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":"npm test"},"cwd":"/path/to/my-app"}' | flipper-bridge hook --timeout 30
 # the row goes
 echo '{"hook_event_name":"SessionEnd","cwd":"/path/to/my-app"}' | flipper-bridge hook
 ```
 
-Each command prints nothing and exits 0, except the permission one with `--timeout 30`: it prints a decision JSON after you press a button on the Flipper, and nothing on Back or timeout. A row `my-app` appears after the first and goes after the last.
+Each command prints nothing and exits 0, except the permission one: it prints a decision JSON after you press a button on the Flipper, and nothing on Back or timeout. A row `my-app` appears after the first and goes after the last.
 
 ## Stats from the transcript
 

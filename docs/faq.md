@@ -65,14 +65,14 @@ Plan usage (the `Plan 5h` and `Plan week` bars, the `5h resets in` and `Week res
 The daemon must be running, and the session must already have a row (a hook makes it). The plan numbers are for the whole account, the cost is Claude Code's estimate for this session and starts over on `/clear`. `flipper-bridge statusline uninstall` brings back your previous status line.
 
 **Can I answer a permission in the terminal while the Flipper shows it?**
-Yes. By default the Flipper only shows the prompt and the terminal answers it. With `permission_wait_s` above 0, Claude Code shows its own prompt in the terminal while the question is on the Flipper, and either place can answer. Answer in the terminal and Claude Code stops the hook; the daemon notices, takes the question off the Flipper and puts the row back as it was.
+Yes. Claude Code shows its own prompt in the terminal while the question is on the Flipper, and either place can answer. Answer in the terminal and Claude Code stops the hook; the daemon notices, takes the question off the Flipper and puts the row back as it was.
 
 Messages that arrive for that row meanwhile (the terminal's "Needs you", a tool call) are held and shown only if the question ends without an answer from the device. A question nobody answers leaves the screen after `permission_wait_s` with no "No answer" row.
 
-**Can I answer the permission prompt on the Flipper?**
-Yes, if you turn it on. By default (`permission_wait_s` is `0`) Claude Code asks in the terminal, and the Flipper only shows the prompt as a Needs you row update (yellow blink, buzz and sound by default). The bridge does not take part in the decision.
+**Can the permission prompt be on the computer instead of the Flipper?**
+Yes. Set `permission_wait_s` to `0` in `~/.config/flipper-agent-bridge/config.json` and run `flipper-bridge setup` again (the value is read when the hooks are installed). Then Claude Code asks on the computer, and the Flipper only shows the question as a Needs you row update (yellow blink, buzz and sound by default).
 
-To also ask on the Flipper, set `"permission_wait_s": 30` in `~/.config/flipper-agent-bridge/config.json` and run `flipper-bridge setup` again (the value is read when the hooks are installed). The question is then on the Flipper for that many seconds (up to 600), with Claude Code's own prompt showing in the terminal at the same time; an answer in either place ends it.
+With a number of seconds (default 30, up to 600) the question is on the Flipper for that long, with Claude Code's own prompt showing in the terminal at the same time; an answer in either place ends it.
 
 Cursor always asks on the computer; its hooks put no permission question on the Flipper.
 
@@ -147,7 +147,7 @@ Two places. On the Flipper, Settings > Link lost sets how long the app stays ope
 |---|---|---|---|
 | `idle_disconnect_s` | How long without agent traffic before the daemon drops the link; 0 = always connected. | 900 | 0 to 86400 |
 | `session_ttl_s` | How long a row with no update stays on the Flipper. | 21600 | 300 to 604800 |
-| `permission_wait_s` | How long a permission question stays on the Flipper as Allow / Deny (Claude Code's terminal prompt is showing meanwhile); 0 means the computer asks and the Flipper only shows Needs you. Rerun `flipper-bridge setup` after changing it. | 0 | 0 to 600 |
+| `permission_wait_s` | How long a permission question stays on the Flipper (Claude Code's terminal prompt is showing meanwhile); 0 means the computer asks and the Flipper only shows Needs you. Rerun `flipper-bridge setup` after changing it. | 30 | 0 to 600 |
 
 Restart the daemon after editing (`flipper-bridge daemon stop`); `flipper-bridge status --json` shows the values in effect. Details: [running.md](running.md#host-settings).
 

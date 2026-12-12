@@ -42,7 +42,7 @@ const screens = [
 
 const features = [
   ['A row per session', 'Claude Code, Cursor, pi, and MCP clients share one screen. The Flipper keeps up to eight rows.'],
-  ['Answer on the device', 'An agent question shows on the Flipper and you press a button. Permission prompts show there too, and Allow / Deny on the Flipper is an option you turn on. The terminal prompt always stays.'],
+  ['Answer on the device', 'Permission questions show on the Flipper. You press a button. The terminal prompt stays as a fallback.'],
   ['Send a line back', 'The Queue tab sends one of your saved lines. The agent gets it when its turn ends.'],
   ['Files and Diff', 'Read the session folder and its git changes on the device. Both tabs are read-only.'],
   ['Launch and schedule', 'Start a saved agent session from the Flipper, from the command line, or on a schedule.'],
@@ -76,7 +76,7 @@ export default function Home() {
             <p className={styles.tagline}>See your coding agents on a Flipper Zero. Answer them with its buttons.</p>
             <p className={styles.lead}>
               A small program on your computer holds one Bluetooth LE link to the Flipper. Each agent
-              session is a row on the Flipper screen. You see what the agent does, you see its permission
+              session is a row on the Flipper screen. You see what the agent does, you allow or deny its
               requests, and you send it a line when its turn ends. The Flipper runs its official firmware
               and one app from the SD card.
             </p>

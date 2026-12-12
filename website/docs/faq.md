@@ -71,7 +71,7 @@ Then start a new session. Claude Code reports plan usage for Pro, Max, and Ultra
 
 **Can I answer a permission in the terminal while the Flipper shows it?**
 
-Yes for Claude Code. By default the Flipper only shows the prompt and the terminal answers it. With `permission_wait_s` above 0, either place answers, and the terminal answer kills the hook. The daemon takes the question off the Flipper and restores the row. Messages that arrived meanwhile are held, and shown only if the question ends without a button. [Claude Code](usage/claude-code.md).
+Yes for Claude Code. Either place answers. The terminal answer kills the hook. The daemon takes the question off the Flipper and restores the row. Messages that arrived meanwhile are held, and shown only if the question ends without a button. [Claude Code](usage/claude-code.md).
 
 **Can I talk back to the agent?**
 
@@ -145,15 +145,15 @@ flipper-bridge setup
 
 It connects at start, does not drop the link for being idle, and brings the link and the app back within about 30 seconds when either is down. A standing link uses more battery than the 15-minute default.
 
-**Can I answer the permission prompt on the Flipper?**
+**Can the permission prompt stay on the computer?**
 
-Yes, if you turn it on. By default (`permission_wait_s` is `0`) Claude Code asks on the computer, and the Flipper only shows the question as a Needs you row (yellow blink, buzz, and sound by default). To also ask on the Flipper, set `"permission_wait_s": 30` in `config.json`. Then install the hooks again:
+Set `permission_wait_s` to `0` in `config.json`. Then install the hooks again:
 
 ```sh
 flipper-bridge setup
 ```
 
-With a number of seconds (1 to 600) the question is on the Flipper for that long, with Claude Code's own prompt showing in the terminal at the same time. An answer in either place ends it. Cursor and pi always ask on the computer.
+Claude Code then asks on the computer. The Flipper only shows the question as a Needs you row (yellow blink, buzz, and sound by default). With a number of seconds (default 30, up to 600) the Flipper asks first. Cursor and pi always ask on the computer.
 
 **There is an old demo row.**
 

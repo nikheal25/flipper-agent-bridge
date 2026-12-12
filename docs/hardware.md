@@ -231,7 +231,7 @@ flipper-bridge nfc rules list
 flipper-bridge nfc rules remove "git push --force"
 ```
 
-Badge approval is an extra you turn on: set `"permission_wait_s": 30` in `config.json` and run `flipper-bridge setup` again, because with the default `0` no permission question is asked on the Flipper. When a permission question matches a rule, the question on the Flipper has no option rows. It shows the body and a frame that reads `Tap badge to approve`, and Back dismisses it (the hint at the bottom left reads `Back: skip`). OK does nothing.
+When a permission question matches a rule, the question on the Flipper has no option rows. It shows the body and a frame that reads `Tap badge to approve`, and Back dismisses it (the hint at the bottom left reads `Back: skip`). OK does nothing.
 
 - A tap of a tag registered as `badge` answers allow and the Flipper shows `Approved`.
 - Any other tag gives `Wrong badge` and the question stays.
@@ -247,7 +247,7 @@ Badge approval is an extra you turn on: set `"permission_wait_s": 30` in `config
 
 A rule is a substring, compared without case. A rule that starts with `re:` is a regular expression (Python syntax, also without case), for example `re:^Allow Bash\? .*\bsudo\b`. A rule is at most 200 characters; at most 32 rules are read.
 
-Badge questions need `permission_wait_s` above 0: with 0 (the default) no permission question goes to the Flipper. A remote key never answers a badge question. An older app that does not know badge questions shows a normal question with the one button `Tap badge`; the daemon does not accept that button as approval, and the computer asks.
+Badge questions need `permission_wait_s` above 0: with 0 no permission question goes to the Flipper. A remote key never answers a badge question. An older app that does not know badge questions shows a normal question with the one button `Tap badge`; the daemon does not accept that button as approval, and the computer asks.
 
 To try a rule without an agent:
 

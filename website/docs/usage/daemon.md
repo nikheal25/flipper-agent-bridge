@@ -64,7 +64,7 @@ flipper-bridge daemon start
   ],
   "mcp_url": "http://127.0.0.1:8420/mcp",
   "pid": 12345,
-  "settings": {"idle_disconnect_s": 900, "session_ttl_s": 21600, "permission_wait_s": 0, "night_mode": 0, "night_start_h": 22, "night_end_h": 6},
+  "settings": {"idle_disconnect_s": 900, "session_ttl_s": 21600, "permission_wait_s": 30, "night_mode": 0, "night_start_h": 22, "night_end_h": 6},
   "inputs": {"tags": 0, "badges": 0, "badge_rules": 0, "ir_events": 0, "ir_keys": 0}
 }
 ```
@@ -116,7 +116,7 @@ A value that is not a whole number, or is out of range, is logged and the defaul
 |---|---|---|---|
 | `idle_disconnect_s` | 900 (15 min) | 0 to 86400 | Seconds without agent traffic before the daemon drops Bluetooth. `0` keeps the link up. |
 | `session_ttl_s` | 21600 (6 h) | 300 to 604800 | A row with no update for this long is removed. |
-| `permission_wait_s` | 0 | 0 to 600 | `0` (the default) means the terminal asks and the row shows Needs you. With seconds from 1 to 600 (opt-in, for example `30`), a Claude Code permission question also stays on the Flipper as Allow / Deny for that long, and the terminal prompt shows at the same time. It is written into the hook command, so run `flipper-bridge setup` again after a change. |
+| `permission_wait_s` | 30 | 0 to 600 | Seconds a Claude Code permission question stays on the Flipper. The terminal prompt shows at the same time. `0` means the terminal asks and the row shows Needs you. It is written into the hook command, so run `flipper-bridge setup` again after a change. |
 | `night_mode` | 0 | 0 or 1 | `1` turns off sound on the Flipper between `night_start_h` and `night_end_h`. |
 | `night_start_h` | 22 | 0 to 23 | The hour night mode starts, on the computer's clock. |
 | `night_end_h` | 6 | 0 to 23 | The hour night mode ends. Equal to `night_start_h` means never. |

@@ -74,8 +74,7 @@ flipper-bridge test
 ## Highlights
 
 - 📟 **One dashboard for all your agents.** One row per session with a live state badge. Open a row for the tool feed, stats (context, cost, plan usage), subagents, files, git diff and your saved replies.
-- ✅ **Never in the way.** The bridge only shows what your agents do. It changes nothing in how they run, and you answer in the terminal as always.
-- 🛋️ **Approve from the couch, if you want.** One setting adds Allow / Deny buttons on the Flipper for Claude Code permission prompts. The terminal prompt stays open too.
+- ✅ **Approve in both places.** A Claude Code permission prompt shows Allow / Deny in the terminal and on the Flipper at the same time. Answer in either one. The bridge never hides or delays the terminal prompt.
 - 🔌 **20 MCP tools.** Any MCP client can notify, ask, take a screenshot, press buttons, browse the SD card, or drive the Flipper's own apps (Sub-GHz, RFID, Infrared, iButton, GPIO).
 - 🚀 **Hardware extras.** Start an agent from a Flipper button or on a cron schedule, show the agent state on an infrared lamp, or tap an NFC tag to start or approve a task.
 - 🔔 **Alerts your way.** 11 events, each set to off, light, buzz, light and buzz, or all. 4 profiles, a Silence switch and a night mode.
@@ -92,7 +91,7 @@ There is nothing to start. An agent session sends a message to the Flipper each 
 3. **Answer.** When a question arrives, the Flipper buzzes and shows it. Move with <kbd>Up</kbd> / <kbd>Down</kbd>, pick with <kbd>OK</kbd>, skip with <kbd>Back</kbd>.
 4. **Reply.** On the Queue tab, queue one of your saved messages for the agent.
 
-A Claude Code permission prompt buzzes the Flipper and shows on the row as "Allow Bash?". You answer it in the terminal, as always. To also get Allow / Deny buttons on the Flipper, set `permission_wait_s` (see [Configuration](#configuration)).
+A Claude Code permission prompt shows in both places at the same time: Allow / Deny in the terminal, and Allow / Deny on the Flipper. An answer in either place ends it. The Flipper never asks where the terminal does not ask.
 
 #### Buttons
 
@@ -178,7 +177,7 @@ Only Claude Code, Cursor and pi are tested. They differ in three ways:
 
 | Behaviour | Claude Code | Cursor | pi |
 |---|---|---|---|
-| Permission prompt | On the computer. Allow / Deny on the Flipper too when you turn it on | On the computer | None of its own |
+| Permission prompt | In the terminal and on the Flipper, at the same time | On the computer | None of its own |
 | A queued message arrives | At the end of a turn | At the end of a turn | Within 2 seconds |
 | Stats tab | Plan usage, cost, context | Model, and context only after a compaction | Cost, context |
 
@@ -348,7 +347,7 @@ The keys of `config.json`:
 |---|---|---|
 | `idle_disconnect_s` | 900 | Seconds without an agent message before the daemon drops the link. With 0, it never drops the link. |
 | `session_ttl_s` | 21600 | Seconds a row stays without an update. |
-| `permission_wait_s` | 0 | With 0, the Flipper only shows a Claude Code permission prompt: it plays the Needs you alert and the terminal asks. With 1 to 600, the Flipper also shows Allow / Deny for that many seconds, next to the terminal prompt. After you change it, run `flipper-bridge setup`. |
+| `permission_wait_s` | 30 | Seconds a Claude Code permission prompt stays on the Flipper as Allow / Deny. The terminal prompt shows at the same time. With 0, the Flipper does not ask: it plays the Needs you alert and only the terminal asks. After you change it, run `flipper-bridge setup`. |
 | `night_mode` | 0 | 1 turns the sound off between the two hours below. |
 | `night_start_h`, `night_end_h` | 22, 6 | The night hours, by the computer clock. |
 

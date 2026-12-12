@@ -77,7 +77,7 @@ Host settings and the Flipper's Bluetooth address are durable computer state. Th
 |---|---|---|---|
 | `idle_disconnect_s` | 900 | 0 to 86400 | Seconds without agent traffic before the daemon drops Bluetooth. `0` keeps the link up. |
 | `session_ttl_s` | 21600 | 300 to 604800 | Seconds a row stays without an update. |
-| `permission_wait_s` | 0 | 0 to 600 | Seconds a Claude Code permission question also stays on the Flipper as Allow / Deny. `0` means it is only shown. Read by `flipper-bridge hooks install`, not by the daemon. |
+| `permission_wait_s` | 30 | 0 to 600 | Seconds a Claude Code permission question stays on the Flipper. Read by `flipper-bridge hooks install`, not by the daemon. |
 | `night_mode` | 0 | 0 to 1 | `1` sends `night=1` to the app between the two hours below, so it plays no sound. |
 | `night_start_h` | 22 | 0 to 23 | Hour night mode starts, on the computer's clock. |
 | `night_end_h` | 6 | 0 to 23 | Hour night mode ends. Equal to `night_start_h` means never. |

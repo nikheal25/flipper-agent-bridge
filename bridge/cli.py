@@ -2448,7 +2448,7 @@ def _add_daemon_commands(sub) -> None:
         help="seconds a permission question stays open on the Flipper; Claude Code shows its terminal "
         "prompt at the same time and an answer on either ends it "
         "(0-600, 0 = the terminal asks and the Flipper only shows Needs you; "
-        "default: permission_wait_s in config.json, else 0)",
+        "default: permission_wait_s in config.json, else 30)",
     )
     sp.set_defaults(fn=cmd_hooks, sync=True)
     sp = sub.add_parser(

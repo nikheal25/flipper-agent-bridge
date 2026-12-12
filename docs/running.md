@@ -495,7 +495,7 @@ When no daemon is running the command prints `daemon: not running (started on de
   "sessions": [{"sid": "claude:demo", "agent": "claude", "project": "demo", "state": "running", "title": "Answered", "body": "Ship it"}],
   "mcp_url": "http://127.0.0.1:8420/mcp",
   "pid": 12345,
-  "settings": {"idle_disconnect_s": 900, "session_ttl_s": 21600, "permission_wait_s": 0, "night_mode": 0, "night_start_h": 22, "night_end_h": 6},
+  "settings": {"idle_disconnect_s": 900, "session_ttl_s": 21600, "permission_wait_s": 30, "night_mode": 0, "night_start_h": 22, "night_end_h": 6},
   "inputs": {"tags": 0, "badges": 0, "badge_rules": 0, "ir_events": 0, "ir_keys": 0}
 }
 ```
@@ -585,7 +585,7 @@ The host reads optional settings from `~/.config/flipper-agent-bridge/config.jso
 |---|---|---|---|
 | `idle_disconnect_s` | 900 (15 min) | 0 to 86400 | Seconds without agent traffic before the daemon drops the Bluetooth link; it reconnects on the next message. For a longer link, for example one hour, set `3600`. `0` keeps the link up: the daemon connects at start and reconnects within about 30 seconds whenever the link is down. Restart the daemon (or run `flipper-bridge setup`) to apply it. |
 | `session_ttl_s` | 21600 (6 h) | 300 to 604800 | A row with no update for this long is removed. This catches sessions whose `SessionEnd` never came, such as a killed terminal or a demo row. The row is removed over the link when it is up, from the daemon's memory otherwise. |
-| `permission_wait_s` | 0 | 0 to 600 | Where a Claude Code permission question is asked. 0 (the default): the computer asks, and the Flipper only shows the question as a Needs you row update (yellow blink, buzz and sound by default). N seconds (1 to 600, opt-in, for example `30`): the question also shows on the Flipper as Allow / Deny for that long. Claude Code shows its terminal prompt at the same time, and an answer in either place ends the question. `flipper-bridge hooks install --permission-wait N` overrides it. The value is baked into the hook commands, so run `flipper-bridge setup` again after changing it. Cursor always asks on the computer. |
+| `permission_wait_s` | 30 | 0 to 600 | Where a Claude Code permission question is asked. N seconds: the question stays on the Flipper for that long. Claude Code shows its terminal prompt at the same time, and an answer in either place ends the question. 0: the computer asks, and the Flipper only shows the question as a Needs you row update (yellow blink, buzz and sound by default). `flipper-bridge hooks install --permission-wait N` overrides it. The value is baked into the hook commands, so run `flipper-bridge setup` again after changing it. Cursor always asks on the computer. |
 | `night_mode` | 0 (off) | 0 or 1 | `1` turns night mode on: between `night_start_h` and `night_end_h` the Flipper plays no sound. The light and the buzz still work, so a question can still wake you. The computer's clock decides. Restart the daemon to apply it. |
 | `night_start_h` | 22 (10 pm) | 0 to 23 | The hour night mode starts. |
 | `night_end_h` | 6 (6 am) | 0 to 23 | The hour night mode ends. The window may cross midnight. Equal to `night_start_h` means never. |
@@ -771,9 +771,7 @@ Once the session has a transcript, press Right for the Stats tab: a bar for the 
 
 While Claude delegates, the Subs tab lists the running subagents by name (`SubagentStart` / `SubagentStop`), and keeps the finished subagents' last text under them.
 
-When Claude needs a permission, the row reads "Allow <tool>?" with the command or path, as a Needs you alert (yellow blink, buzz and sound by default). Claude Code asks in the terminal as it does without the bridge; the bridge only shows it.
-
-To also answer on the Flipper, set `"permission_wait_s": 30` in `config.json` and run `flipper-bridge setup` again. The Flipper then double-buzzes and shows "Allow <tool>?" with Allow / Deny (see the screenshot in step 7). Press OK to answer from the device, or answer in the terminal, where Claude Code shows its own prompt at the same time. An answer in the terminal takes the question off the Flipper; Back on the Flipper leaves the terminal prompt to you.
+When Claude needs a permission, the Flipper double-buzzes and shows "Allow <tool>?" with Allow / Deny (see the screenshot in step 7). Press OK to answer from the device, or answer in the terminal, where Claude Code shows its own prompt at the same time. An answer in the terminal takes the question off the Flipper; Back on the Flipper leaves the terminal prompt to you.
 
 When the turn ends the Flipper buzzes once and the row reads "Done"; the body is the agent's answer (tidied: code blocks dropped, markdown marks removed, line breaks kept, 600 characters; "Turn finished. Waiting for you." when there is none).
 

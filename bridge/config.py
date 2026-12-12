@@ -39,11 +39,12 @@ SETTINGS: dict[str, Setting] = {
         6 * 3600, 5 * 60, 7 * 24 * 3600, "seconds a session row stays on the Flipper without an update"
     ),
     "permission_wait_s": Setting(
-        0,  # the bridge shows what Claude Code does and takes no part in its decisions, unless asked to
+        30,
         0,
         600,
-        "0 = a permission question is only shown (the row says Needs you, the computer asks); "
-        "1..600 = it is also asked on the Flipper for that many seconds, next to the computer's own prompt",
+        "seconds a permission question shows on the Flipper as Allow / Deny, while the computer shows "
+        "its own prompt at the same time (either place answers); "
+        "0 = never on the Flipper (the row shows the question as Needs you, the computer asks)",
     ),
     "night_mode": Setting(
         0,

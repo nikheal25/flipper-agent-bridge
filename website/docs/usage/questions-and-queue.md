@@ -34,9 +34,7 @@ MCP clients use `flipper_ask` with the same result shape. [MCP tools](../referen
 
 ### Answering in the terminal as well
 
-By default (`permission_wait_s` is `0`) the Flipper only shows a Claude Code permission prompt, and the terminal answers it. The bridge does not take part in the decision. Allow / Deny on the Flipper is an extra you turn on with `"permission_wait_s": 30` in `config.json`, then `flipper-bridge setup` again.
-
-With it on, Claude Code shows its own permission prompt while the hook is still running. Either place can answer.
+Claude Code shows its own permission prompt while the hook is still running. Either place can answer.
 
 - Answer on the Flipper: the hook prints allow or deny, and Claude Code takes that decision.
 - Answer in the terminal: Claude Code kills the hook. The daemon cancels the question and restores the row.

@@ -58,7 +58,7 @@ The daemon transmits only signals that `ir.json` maps to an event or lists in `a
 
 ## NFC: a tag is a UID, not a secret
 
-The NFC reader is off until you turn it on in Settings. The app reads a tag's UID and sends it to the daemon, which looks it up in `tags.json`. A UID can be cloned, so a tag that starts a launch template is a convenience, not a lock. When `permission_wait_s` is above 0, a permission question that matches a `badge_rules` entry cannot be approved by a button. Only a tap of a tag registered as `badge` approves it. Any other tag leaves the question open. A rule is matched against the whole command, not only the part the screen shows. The rules are a file on the computer (`tags.json`): an agent that you let edit files or run `flipper-bridge nfc rules remove` can change them. UIDs are kept out of the log: a tag appears by name or a short hash. `flipper-bridge nfc learn` is the one command that prints a UID.
+The NFC reader is off until you turn it on in Settings. The app reads a tag's UID and sends it to the daemon, which looks it up in `tags.json`. A UID can be cloned, so a tag that starts a launch template is a convenience, not a lock. A permission question that matches a `badge_rules` entry cannot be approved by a button. Only a tap of a tag registered as `badge` approves it. Any other tag leaves the question open. A rule is matched against the whole command, not only the part the screen shows. The rules are a file on the computer (`tags.json`): an agent that you let edit files or run `flipper-bridge nfc rules remove` can change them. UIDs are kept out of the log: a tag appears by name or a short hash. `flipper-bridge nfc learn` is the one command that prints a UID.
 
 ## Text from the agent reaches the Flipper
 
