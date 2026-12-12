@@ -91,7 +91,7 @@ There is nothing to start. An agent session sends a message to the Flipper each 
 3. **Answer.** When a question arrives, the Flipper buzzes and shows it. Move with <kbd>Up</kbd> / <kbd>Down</kbd>, pick with <kbd>OK</kbd>, skip with <kbd>Back</kbd>.
 4. **Reply.** On the Queue tab, queue one of your saved messages for the agent.
 
-A Claude Code permission prompt shows in both places at the same time: Allow / Deny in the terminal, and Allow / Deny on the Flipper. An answer in either place ends it. The Flipper never asks where the terminal does not ask.
+A Claude Code permission prompt shows in both places at the same time: Allow / Deny in the terminal, and Allow / Deny on the Flipper. An answer in either place ends it. A background subagent has no terminal prompt in Claude Code, so its request shows on the Flipper only.
 
 #### Buttons
 

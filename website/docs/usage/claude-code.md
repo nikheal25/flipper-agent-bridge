@@ -93,9 +93,9 @@ The result is cut to 600 characters.
 
 ### Events inside a subagent
 
-A hook with `agent_id` set is ignored, except `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUseFailure`, and `Notification`.
+A hook with `agent_id` set is ignored, except `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUseFailure`, `PermissionRequest`, and `Notification`.
 
-- A subagent's permission request is not asked on the Flipper. Claude Code shows no terminal prompt for a background subagent, and the Flipper asks only where the terminal asks too.
+- A subagent's permission request shows as a question on the Flipper. Claude Code shows no terminal prompt for a background subagent, so the Flipper is the place to answer it.
 - `PostToolUseFailure` still joins the Feed.
 - `PreToolUse` sends a `subagent` start so the Subs list stays current, and leaves the main row's feed alone.
 

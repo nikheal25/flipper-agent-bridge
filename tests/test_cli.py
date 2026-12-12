@@ -258,14 +258,15 @@ def test_permission_request_allow(monkeypatch, capsys):
     assert json.loads(out) == ALLOW and err == ""
 
 
-@pytest.mark.parametrize("timeout", [240.0, 0.0])
-def test_a_subagents_permission_request_never_asks_on_the_flipper(monkeypatch, capsys, timeout):
-    """Claude Code shows no terminal prompt for a background subagent: a question on the Flipper
-    would be the only place that asks. The hook stays out of it and prints no decision."""
+def test_a_subagents_permission_request_asks_on_the_flipper(monkeypatch, capsys):
+    """Claude Code shows no terminal prompt for a background subagent, so the Flipper is the only
+    place the owner can answer. Skipping it let a subagent's commit through with nobody asked."""
     payload = {**PERM, "agent_id": "agent-abc123", "agent_type": "general-purpose"}
-    args = _hook_args(timeout=timeout)
-    calls, out, err = run_hook(monkeypatch, capsys, payload, result={"index": 0, "label": "Allow"}, args=args)
-    assert calls == [] and out == "" and err == ""
+    answer = {"id": "req_1", "index": 1, "label": "Deny", "timed_out": False}
+    calls, out, err = run_hook(monkeypatch, capsys, payload, result=answer)
+    ((op, _, params),) = calls
+    assert op == "ask" and params["title"] == "Allow Bash?" and params["options"] == ["Allow", "Deny"]
+    assert json.loads(out)["hookSpecificOutput"]["decision"]["behavior"] == "deny" and err == ""
 
 
 def test_permission_request_deny(monkeypatch, capsys):

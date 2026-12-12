@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `flipper-bridge --help`, `flipper-bridge help` and the bare `flipper-bridge` list every command in groups, with the documentation links.
 - `flipper-bridge setup` shows a numbered header with a progress bar for each step, and ends with what happened, the test command, what to check when something is wrong, and the documentation links.
 - `flipper-bridge test` shows "Hello" on the Flipper for 6 seconds and takes the row off again.
-- A permission request raised inside a subagent is not asked on the Flipper, so the Flipper never asks where the terminal does not.
+- A permission request raised inside a subagent shows on the Flipper as Allow / Deny. Claude Code has no terminal prompt for a background subagent, so the Flipper is the place to answer it.
 
 ## [1.0.0] - 2026-12-12
 
@@ -27,8 +27,7 @@ First public release.
 ### Questions
 
 - An agent can ask a question with one to four options. You answer with the Flipper's buttons, and the answer goes back to the agent that asked.
-- A Claude Code permission prompt shows as Allow / Deny on the Flipper for `permission_wait_s` seconds. Claude Code shows its own prompt in the terminal at the same time, and an answer in either place ends the question. The Flipper never asks where the terminal does not: a subagent's permission request stays with Claude Code.
-- A question reminder: the LED blinks and the Flipper buzzes again while a question waits.
+- A Claude Code permission prompt shows as Allow / Deny on the Flipper for `permission_wait_s` seconds. Claude Code shows its own prompt in the terminal at the same time, and an answer in either place ends the question.- A question reminder: the LED blinks and the Flipper buzzes again while a question waits.
 
 ### Agents
 

@@ -1330,15 +1330,16 @@ def hook_sid(agent: str, session_id: object, project: str) -> str:
 
 
 # Hook events that matter even when fired inside a subagent (`agent_id` set): the subagent list,
-# its tool calls and failures, and the notification that the terminal waits for the owner.
-# Everything else is the main conversation's. A subagent's PermissionRequest is not here on
-# purpose: Claude Code shows no terminal prompt for a background subagent, so a question on the
-# Flipper would be the only place that asks. The Flipper asks only where the terminal asks too.
+# its tool calls and failures, and anything that needs the owner. Everything else is the main
+# conversation's. A subagent's PermissionRequest must be here: Claude Code shows no terminal
+# prompt for a background subagent, so the question on the Flipper is the only place the owner
+# can answer it. Without it Claude Code decides alone (in auto mode it lets the call through).
 SUBAGENT_EVENTS = (
     "SubagentStart",
     "SubagentStop",
     "PreToolUse",
     "PostToolUseFailure",
+    "PermissionRequest",
     "Notification",
 )
 
