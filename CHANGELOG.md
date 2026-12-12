@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-12
+
+- Python is fixed at 3.12: `uv tool install .` no longer takes the newest Python on the machine, and uv fetches 3.12 by itself.
+- `flipper-bridge --help`, `flipper-bridge help` and the bare `flipper-bridge` list every command in groups, with the documentation links.
+- `flipper-bridge setup` shows a numbered header with a progress bar for each step, and ends with what happened, the test command, what to check when something is wrong, and the documentation links.
+- `flipper-bridge test` shows "Hello" on the Flipper for 6 seconds and takes the row off again.
+- A permission request raised inside a subagent is not asked on the Flipper, so the Flipper never asks where the terminal does not.
+
 ## [1.0.0] - 2026-12-12
 
 First public release.
@@ -96,5 +104,6 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.0
