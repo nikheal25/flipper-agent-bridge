@@ -258,6 +258,19 @@ def test_permission_request_allow(monkeypatch, capsys):
     assert json.loads(out) == ALLOW and err == ""
 
 
+@pytest.mark.parametrize("tool", ["AskUserQuestion", "ExitPlanMode"])
+@pytest.mark.parametrize("timeout", [240.0, 0.0], ids=["wait on", "wait off"])
+def test_a_question_or_a_plan_never_gets_allow_deny(monkeypatch, capsys, tool, timeout):
+    """Their permission request is a question or a plan, not a yes or no: the hook stays silent,
+    the computer asks, and the Notification hook shows Needs you. It was "Allow AskUserQuestion?"
+    with Allow / Deny, which could not answer the question."""
+    payload = {**PERM, "tool_name": tool, "tool_input": {"questions": [], "plan": "1. Refactor"}}
+    calls, out, err = run_hook(
+        monkeypatch, capsys, payload, result={"index": 0}, args=_hook_args(timeout=timeout)
+    )
+    assert calls == [] and out == "" and err == ""
+
+
 def test_a_subagents_permission_request_asks_on_the_flipper(monkeypatch, capsys):
     """Claude Code shows no terminal prompt for a background subagent, so the Flipper is the only
     place the owner can answer. Skipping it let a subagent's commit through with nobody asked."""

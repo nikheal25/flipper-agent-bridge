@@ -1382,6 +1382,12 @@ def permission_detail(ti: object) -> str:
     return str(ti.get("command") or ti.get("file_path") or ti.get("description") or json.dumps(ti))
 
 
+# The tools Claude Code documents as "require user interaction": their permission request is a
+# question or a plan, not a yes or no, and a bare "allow" does not answer it. The Flipper puts no
+# Allow / Deny for them. The computer asks, and the Notification hook shows the Needs you alert.
+INTERACTIVE_TOOLS = ("AskUserQuestion", "ExitPlanMode")
+
+
 def cmd_hook(args) -> None:
     """Claude Code hook entry point: reads the hook JSON on stdin, never fails the hook."""
     from bridge import client
@@ -1567,6 +1573,8 @@ def cmd_hook(args) -> None:
                 **common,
                 **stats,
             )
+        elif event == "PermissionRequest" and data.get("tool_name") in INTERACTIVE_TOOLS:
+            pass  # not a yes or no: the computer asks, the Notification hook shows Needs you
         elif event == "PermissionRequest" and (
             args.timeout <= 0
             or len(json.dumps(permission_detail(data.get("tool_input")))) > PERMISSION_TEXT_MAX
