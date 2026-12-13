@@ -25,7 +25,7 @@ When NFC is off, the chip is never powered. When it is on, the Flipper reads tag
 Anyone who can read your tag can copy it. A badge proves that the object is near, **not who you are**. It stops a stray button press, not a prepared attacker.
 :::
 
-## Tap to launch
+## Start a template with a tag
 
 Teach the bridge a tag. The command waits 30 seconds for the tap:
 
@@ -47,9 +47,9 @@ To forget one:
 flipper-bridge nfc remove desk
 ```
 
-## Approve with a badge
+## Approve commands with a badge
 
-### 1. Teach the bridge your badge
+### 1. Register your badge
 
 ```sh
 flipper-bridge nfc learn badge --badge
@@ -98,7 +98,7 @@ Rules apply to **Claude Code permission questions only**. Cursor and pi ask on t
 
 | The Flipper shows | Fix |
 |---|---|
-| **Unknown tag** | Teach the tag first. See [Tap to launch](#tap-to-launch) and [Approve with a badge](#approve-with-a-badge). |
+| **Unknown tag** | Teach the tag first. See [Tap to launch](#start-a-template-with-a-tag) and [Approve with a badge](#approve-commands-with-a-badge). |
 | **Wrong badge** | Use the tag you taught as badge. |
 | **Nothing to approve** | No badge question is open. |
 | **Turn NFC on in Settings** | A badge question waits, and NFC is off. |

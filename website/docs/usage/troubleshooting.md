@@ -29,7 +29,7 @@ This shows what the daemon did last:
 flipper-bridge log
 ```
 
-## The link
+## Bluetooth connection
 
 | Problem | Fix |
 |---|---|
@@ -70,8 +70,8 @@ flipper-bridge setup
 | **Disconnected** | You turned the link off. |
 | **No agents yet** | The link is up, and no agent has sent anything yet. |
 | **No stats yet** | The agent has not reported any numbers yet. |
-| **No messages: edit messages.txt** | The Queue has no lines. See [Send the agent a line](the-screen.md#send-the-agent-a-line). |
-| **Not linked**, **No computer link** | The link is down, so nothing was sent. See [The link](#the-link). |
+| **No messages: edit messages.txt** | The Queue has no lines. See [Send the agent a line](the-screen.md#send-a-message-to-the-agent). |
+| **Not linked**, **No computer link** | The link is down, so nothing was sent. See [The link](#bluetooth-connection). |
 | **(empty folder)**, **... more not shown** | The folder is empty, or has more entries than the screen lists. |
 | **IR not available** | The infrared port is busy. Go back to the home list. |
 
@@ -82,7 +82,7 @@ flipper-bridge setup
 | **(clean: nothing changed)** | git sees no changes. |
 | **No answer from the computer** | The daemon did not answer. Press **OK** to retry. |
 
-## The agents
+## Agents
 
 | Problem | Fix |
 |---|---|
@@ -105,7 +105,7 @@ To clear every row:
 flipper-bridge reset
 ```
 
-## The Flipper
+## Flipper
 
 | Problem | Fix |
 |---|---|
@@ -118,7 +118,7 @@ To print the Flipper's own log:
 flipper-bridge device-log
 ```
 
-## Questions
+## FAQ
 
 **Does it work over USB?**
 No, only over Bluetooth.
@@ -139,7 +139,7 @@ Yes, if you prefer. Set **permission_wait_s** to **0**. See [Settings](settings.
 Yes. Set **idle_disconnect_s** to **0** in [config.json](settings.md#daemon-settings-configjson). It uses more battery.
 
 **Does it send my code anywhere?**
-No. Only what the Flipper screen shows goes over Bluetooth to the Flipper. See [What leaves your computer](how-it-works.md#what-leaves-your-computer).
+No. Only what the Flipper screen shows goes over Bluetooth to the Flipper. See [What leaves your computer](how-it-works.md#privacy).
 
 **Other firmware, Linux or Windows?**
 Untested. The bridge is built and tested on macOS with the official Flipper firmware.

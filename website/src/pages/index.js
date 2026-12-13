@@ -8,12 +8,12 @@ import Mermaid from '@theme/Mermaid';
 import styles from './index.module.css';
 
 const features = [
-  ['Watch every session', 'One row per agent session, with its state and the tool it runs.'],
-  ['Allow or deny', 'Claude Code permission questions show on the Flipper and in the terminal. Answer in either place.'],
-  ['Send a saved line', '"Run the tests" goes to the agent when its turn ends.'],
-  ['Read the session', 'Browse its folder and its git changes, read-only.'],
-  ['Start a session', 'From the Flipper, the command line or a schedule.'],
-  ['Any MCP agent', 'Claude Code, Cursor and pi out of the box. Any other agent through MCP.'],
+  ['Session status', 'One row per agent session, with its state and the tool it runs.'],
+  ['Permission questions', 'Claude Code permission questions show on the Flipper and in the terminal. Answer in either place.'],
+  ['Saved messages', '"Run the tests" goes to the agent when its turn ends.'],
+  ['Files and git changes', 'Browse the session folder and its git changes, read-only.'],
+  ['Start sessions', 'From the Flipper, the command line or a schedule.'],
+  ['Supported agents', 'Claude Code, Cursor and pi out of the box. Any other agent through MCP.'],
 ];
 
 const screens = [

@@ -13,7 +13,7 @@ The Flipper can send and receive infrared. The bridge uses that two ways:
 
 Both are **optional** and stay **off until you set them up**; agent rows work without them. The bridge only sends signals you mapped.
 
-## Make a lamp a status light
+## Status light
 
 ### 1. Save the lamp's remote on the Flipper
 
@@ -90,7 +90,7 @@ flipper-bridge ir off done
 The Flipper sends **at most one signal per second**, and the same signal not twice within 10 seconds. No signal is sent while the link is down or another Flipper app is open.
 :::
 
-## Use a remote as a clicker
+## Answer with a TV remote
 
 ### 1. Turn the receiver on
 
@@ -100,7 +100,7 @@ On the Flipper: **Settings, General, IR remote: on**. Or from the computer:
 flipper-bridge settings set ir_remote=on
 ```
 
-### 2. Teach the bridge your keys
+### 2. Learn the remote's buttons
 
 Each command waits 30 seconds for you to press a key on the remote:
 
@@ -135,7 +135,7 @@ flipper-bridge ir learn two --action option:2
 | **option:N** | Picks option N, 1 to 4. |
 | **launch:NAME** | Starts that launch template. |
 
-A key answers like a button. Keys you did not teach are ignored. A key never answers a [badge question](nfc.md#approve-with-a-badge).
+A key answers like a button. Keys you did not teach are ignored. A key never answers a [badge question](nfc.md#approve-commands-with-a-badge).
 
 To forget a key:
 

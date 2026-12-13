@@ -82,7 +82,7 @@ A headless run gets a row named after its template. When it ends, the row shows 
 | **Folder missing** | The template's folder does not exist. |
 | **No templates** | None saved yet. See [Create a template](#create-a-template). |
 | **The computer did not answer** | The run may still have started. Check the run list (below). |
-| **Not started** | The link is down. See [Help](troubleshooting.md#the-link). |
+| **Not started** | The link is down. See [Help](troubleshooting.md#bluetooth-connection). |
 | **... not found** | The agent program is not installed where the bridge looks. |
 | **Terminal mode needs macOS** | Use headless mode on this computer. |
 | **Start failed** | The agent program could not start. Run it once by hand to see why. |

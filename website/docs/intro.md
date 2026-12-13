@@ -14,45 +14,45 @@ You start Claude Code, Cursor or pi as usual. Each session becomes **a row on th
 
 ## Features
 
-### Watch every session
+### Session status
 
 Every agent session is **one row**: its state (**Idle**, **Working**, **Needs you**, **Done**, **Failed**), the project, and the tool it runs now. Open a row to see the last tool calls, the final answer, context and plan usage, and running subagents. 
 
-[The home list and the tabs →](usage/the-screen.md#see-your-sessions)
+[The home list and the tabs →](usage/the-screen.md#home-screen)
 
-### Allow or deny on the Flipper
+### Permission questions
 
 When Claude Code asks to run a tool, the question shows **on the Flipper and in the terminal at the same time**. Press **OK** on Allow or Deny, or answer in the terminal. **The first answer wins**, and the other one closes.
 
 <Screen src="/img/permission.png" alt="The question on the Flipper: Allow Bash? with the command, and the options Allow and Deny" caption="A Claude Code permission question." />
 
-[Answer a question →](usage/the-screen.md#answer-a-question)
+[Answer a question →](usage/the-screen.md#question-screen)
 
-### Send the agent a saved line
+### Saved messages
 
 Keep short lines in the **Queue** tab, such as "Run the tests" or "Commit it". Pick one, and the agent gets it when its turn ends.
 
-[Send the agent a line →](usage/the-screen.md#send-the-agent-a-line)
+[Send the agent a line →](usage/the-screen.md#send-a-message-to-the-agent)
 
-### Read the session's files and changes
+### Files and git changes
 
 The **Files** tab browses the project folder. The **Diff** tab lists what git sees as changed and shows each file's diff. Both are **read-only**: the bridge never edits, stages or commits.
 
-[Files and Diff →](usage/the-screen.md#look-inside-a-session)
+[Files and Diff →](usage/the-screen.md#session-screen)
 
-### Start a session from the Flipper
+### Start sessions from the Flipper
 
 Save an agent, a folder and a prompt as a **template**, such as "Morning review". Start one from the Flipper, the command line or a schedule, when you want.
 
 [Launch and schedule →](usage/launch-and-schedule.md)
 
-### Alerts your way
+### Alerts
 
 Pick a **profile** (Loud, Normal, Quiet, Silent), or set each event to nothing, light, buzz, light and buzz, or all (light, buzz and sound). **Silence** stops all sound and buzzing for a meeting. An unanswered question reminds you again.
 
 [Settings →](usage/settings.md)
 
-### Any agent
+### Supported agents
 
 Setup connects **Claude Code, Cursor and pi**. Any other agent that speaks MCP can show a row, ask you a question or buzz the Flipper.
 

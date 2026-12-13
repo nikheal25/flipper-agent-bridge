@@ -69,9 +69,9 @@ Three similar things differ:
 | **Open alerts** | from home | When an alert opens its session: only from the home list, always, or never. A question always takes the screen. |
 | **Alert banner** | buzz | A band at the top for 3 seconds with the event and the project. OK jumps to that session. Off, buzz (the events that buzz), or all. |
 | **NFC** | off | Read NFC tags. See [NFC](nfc.md). |
-| **IR remote** | off | Receive a TV remote's keys. See [Infrared](infrared.md#use-a-remote-as-a-clicker). |
+| **IR remote** | off | Receive a TV remote's keys. See [Infrared](infrared.md#answer-with-a-tv-remote). |
 | **Night mode** | off | No sound between two hours you set. Light and buzz still work. |
-| **Disconnect** | | Turns the computer link off. See [Turn the link off and on](the-screen.md#pause-it). |
+| **Disconnect** | | Turns the computer link off. See [Turn the link off and on](the-screen.md#turn-off-the-connection). |
 
 ### Alerts
 

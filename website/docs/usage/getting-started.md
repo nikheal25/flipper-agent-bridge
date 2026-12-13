@@ -31,7 +31,7 @@ flipper-bridge test
 
 Nothing on the Flipper? See [Help](troubleshooting.md).
 
-## What setup did
+## What setup installs
 
 Setup connected your agents, put the Agent Bridge app on the Flipper, and started the **daemon**: a small background program that holds the Bluetooth link. It starts again at every login. You never run it yourself.
 

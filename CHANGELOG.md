@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.16] - 2026-12-13
+
+- Use it is a full reference: every screen, tab and field in tables.
+- Headings in plain English on every page and on the homepage.
+
 ## [1.0.15] - 2026-12-13
 
 - Docs read from the user's view: install is one block and done, Use it says there is nothing to set up, optional features say so.
@@ -143,8 +148,9 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/2def607...HEAD
-[1.0.15]: https://github.com/nikheal25/flipper-agent-bridge/compare/2def607...HEAD
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/ed9cb5a...HEAD
+[1.0.16]: https://github.com/nikheal25/flipper-agent-bridge/compare/ed9cb5a...HEAD
+[1.0.15]: https://github.com/nikheal25/flipper-agent-bridge/commit/ed9cb5a
 [1.0.14]: https://github.com/nikheal25/flipper-agent-bridge/commit/2def607
 [1.0.13]: https://github.com/nikheal25/flipper-agent-bridge/commit/1f3174c
 [1.0.12]: https://github.com/nikheal25/flipper-agent-bridge/commit/a34077d

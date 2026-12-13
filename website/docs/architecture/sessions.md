@@ -88,4 +88,4 @@ After an answer the Feed reads "Answered" with the label, or "Dismissed" with "B
 
 The outbox is delivered by the agent's adapter. Claude Code `Stop` returns `{"decision": "block", "reason": <message>}`. Cursor `stop` returns `{"followup_message": <message>}`. The pi extension polls every 2 seconds, starts a turn in an idle session and steers a running one. Hooks cannot wake an idle session: a message waits for the next turn end. Ending a session drops its outbox.
 
-See [Use it](../usage/the-screen.md#send-the-agent-a-line).
+See [Use it](../usage/the-screen.md#send-a-message-to-the-agent).

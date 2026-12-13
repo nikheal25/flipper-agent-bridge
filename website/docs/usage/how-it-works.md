@@ -8,7 +8,7 @@ description: The parts of Flipper Agent Bridge, how a question reaches you, when
 
 Three pieces work together: your **agents**, a small background program on your Mac called **the daemon**, and the **Agent Bridge app** on the Flipper. You install all three with one setup command, and none of them needs your attention afterwards.
 
-## The parts
+## Components
 
 The diagram reads from left to right. Each agent reports what it does to the daemon. The daemon is the only program that talks to the Flipper, over **one Bluetooth link**. So several agents and many sessions **share one Flipper**.
 
@@ -30,7 +30,7 @@ flowchart LR
 
 Claude Code, Cursor and pi already have a way to tell outside programs what they do: hooks and extensions. The bridge uses them, so **your agents need no change and no plugin**. The agent runs exactly as before; the bridge only listens and, when you allow it, answers.
 
-## A question, end to end
+## How a question is answered
 
 This is what happens when Claude Code wants to run a command that needs your permission. Read the diagram from top to bottom: each arrow is one message, in the order it is sent.
 
@@ -58,7 +58,7 @@ sequenceDiagram
 
 <Screen src="/img/permission.png" alt="The question on the Flipper: Allow Bash?, the command, and the options Allow and Deny" caption="A Claude Code permission question." />
 
-## A turn, end to end
+## How a turn is shown
 
 A turn is one prompt and everything the agent does until it stops. During the turn, the row on the Flipper follows the agent step by step: Working when the prompt arrives, the name of each tool as it runs, Done or Failed at the end.
 
@@ -81,7 +81,7 @@ sequenceDiagram
 
 When the turn ends, the daemon checks whether you sent a line from the Flipper's Queue. If you did, the agent **goes on with that line** instead of stopping. If not, nothing happens.
 
-## When the link is up
+## When Bluetooth is connected
 
 Bluetooth costs battery on the Flipper, so the daemon keeps the link up only while agents are busy. You never connect by hand: the first message after a quiet stretch connects again.
 
@@ -95,7 +95,7 @@ Bluetooth costs battery on the Flipper, so the daemon keeps the link up only whi
 
 The defaults suit most people. To change the times, see [Settings](settings.md#daemon-settings-configjson).
 
-## What leaves your computer
+## Privacy
 
 **Only what the screen shows**: the start of each prompt, the tool lines, the answers and the questions. It goes over Bluetooth to the Flipper and **nowhere else**: no server, no cloud.
 
