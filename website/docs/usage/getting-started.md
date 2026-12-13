@@ -1,147 +1,72 @@
 ---
 title: Install
 sidebar_label: Install
-description: Install Flipper Agent Bridge, see the first row on the Flipper, and update or remove it later.
+description: Install Flipper Agent Bridge in four commands.
 ---
 
 # Install
 
-Four commands install the bridge and connect your agents.
-
-:::note Before you start
-- You need **git** and **[uv](https://docs.astral.sh/uv/)**. You do not need to install Python: uv fetches it.
-- On the Flipper, turn **Bluetooth on** (Settings, Bluetooth) and keep it within a metre.
-- **Close the Flipper Mobile App** on your phone. The Flipper accepts one Bluetooth link at a time.
-:::
-
-## Install the bridge
-
-Download the code:
+You need a **Flipper Zero with Bluetooth on**, a **Mac**, **[uv](https://docs.astral.sh/uv/)**, and **Claude Code, Cursor or pi**.
 
 ```sh
 git clone https://github.com/nikheal25/flipper-agent-bridge.git
-```
-
-Go into its folder:
-
-```sh
 cd flipper-agent-bridge
-```
-
-Install the command:
-
-```sh
 uv tool install .
-```
-
-Connect your agents and put the app on the Flipper:
-
-```sh
 flipper-bridge setup
 ```
 
-When macOS asks for Bluetooth access, allow it. When the Flipper shows a pairing code, press OK on the Flipper.
+The first time, **allow Bluetooth** when macOS asks, and press **OK** on the Flipper when it shows a pairing code.
 
-If the shell cannot find the command, run this and open a new terminal:
+**That is all. You are done.** Start a new agent session as usual. The app opens on the Flipper by itself, and the session's row appears. **There is nothing to configure.**
 
-```sh
-uv tool update-shell
-```
-
-### What setup does
-
-Setup prints one line per step. Copying the app to the Flipper can take **up to a minute**, and it retries by itself.
-
-A failed step does not stop the others. If a step ends with a cross, fix what it says and run setup again. **It is safe to repeat.**
-
-| Step | What it does |
-|---|---|
-| Claude Code hooks | Claude Code sessions show on the Flipper and can ask you there. |
-| Claude Code status line | The Stats tab gets plan usage and cost. A status line you already had keeps showing. |
-| Cursor hooks | Cursor conversations show on the Flipper. Skipped when Cursor is not installed. |
-| pi extension | pi sessions show on the Flipper, and pi can call the Flipper tools. Skipped when pi is not installed. |
-| Login service | The daemon starts at login and keeps running. |
-| App on the Flipper | Copies Agent Bridge to Apps, Tools on the Flipper. |
-| MCP server | Claude Code can call the Flipper tools. Skipped when the claude command is not found. |
-
-Your own entries in the agents' settings files stay. Before each change, the old file is saved with the extension .bak.
+<Screen src="/img/home-list.png" alt="The home list with four agent sessions" caption="What you see after starting a few sessions." />
 
 ## Test it
+
+**Optional.** To check the link first, run this. The Flipper buzzes and shows "Hello" for a few seconds:
 
 ```sh
 flipper-bridge test
 ```
 
-The Flipper buzzes and shows "Hello" for a few seconds. Nothing on the Flipper? See [Help](troubleshooting.md#first-checks).
+Nothing on the Flipper? See [Help](troubleshooting.md).
 
-## Start an agent
+## What setup did
 
-Start a new Claude Code, Cursor or pi session. Its row shows on the Flipper.
+Setup connected your agents, put the Agent Bridge app on the Flipper, and started the **daemon**: a small background program that holds the Bluetooth link. It starts again at every login. You never run it yourself.
+
+It skips agents you do not have, leaves your own agent settings alone, and is **safe to run again** at any time.
 
 :::tip
-Sessions that were open before setup do not show. Start them again.
+A session that was already open before setup does not show. Close it and start a new one.
 :::
-
-**That is all. You are done.**
 
 ## Update
 
-Run these in the folder you cloned. If you deleted it, clone again and follow [Install the bridge](#install-the-bridge).
-
-Get the new code:
+In the folder you cloned. Setup runs again, so the app on the Flipper is updated too:
 
 ```sh
 git pull
-```
-
-Install it:
-
-```sh
 uv tool install --reinstall .
-```
-
-Run setup again:
-
-```sh
 flipper-bridge setup
 ```
 
-Setup restarts the daemon and updates the app on the Flipper. Start new agent sessions afterwards. What changed is in the [changelog](https://github.com/nikheal25/flipper-agent-bridge/blob/main/CHANGELOG.md).
-
 ## Uninstall
 
-Keep the Flipper near, so the app on it can be removed too.
-
-Remove everything setup installed, also the app on the Flipper:
+Keep the Flipper near, so the app on it is removed too:
 
 ```sh
 flipper-bridge uninstall
-```
-
-Remove the command itself:
-
-```sh
 uv tool uninstall flipper-agent-bridge
 ```
 
-Without the purge option below, your templates, IR mappings, tags and config.json stay in ~/.config/flipper-agent-bridge, so a new install picks them up. Agent sessions that are open keep their old hooks until you restart them; those hooks do nothing.
-
-Other options:
-
-Also delete your settings and logs, on the computer and the SD card:
+Your settings stay, so a new install picks them up. To delete them too, run this instead of the first command:
 
 ```sh
 flipper-bridge uninstall --purge
 ```
 
-Leave the app on the Flipper (no Flipper near):
-
-```sh
-flipper-bridge uninstall --keep-app
-```
-
 ## Next
 
-- [Use it](the-screen.md): the screens and buttons.
-- [Settings](settings.md): change how it alerts you.
-- [Help](troubleshooting.md): when something does not work.
+- [Use it](the-screen.md): what the Flipper shows, and how to answer.
+- [How it works](how-it-works.md): the parts, and what happens when an agent asks.

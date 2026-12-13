@@ -6,7 +6,7 @@ description: Report a bug, ask for a feature, report a security problem, or send
 
 # Contributing
 
-Bug reports, feature ideas and pull requests are welcome. Follow the [code of conduct](https://github.com/nikheal25/flipper-agent-bridge/blob/main/CODE_OF_CONDUCT.md).
+Bug reports, feature ideas and pull requests are welcome. **You need none of this to use the bridge.** Follow the [code of conduct](https://github.com/nikheal25/flipper-agent-bridge/blob/main/CODE_OF_CONDUCT.md).
 
 ## Report a bug
 
@@ -68,7 +68,7 @@ Check that the command starts:
 ./flipper-bridge --help
 ```
 
-Install the bridge from your clone, so your agents use your code:
+Install the bridge from your clone, so your own agents run **your code** instead of the released version:
 
 ```sh
 make setup
@@ -82,7 +82,7 @@ Work on a branch:
 git checkout -b fix-short-name
 ```
 
-To build the Flipper app, install ufbt once:
+Only if you change the **Flipper app**, install ufbt once:
 
 ```sh
 uv tool install ufbt
@@ -96,7 +96,7 @@ make fap
 
 ### 3. Test it
 
-Run the tests and the linter before you push. CI runs the same checks on every pull request.
+Run the **tests** and the **linter** before you push. Every pull request runs the same checks automatically.
 
 ```sh
 make test

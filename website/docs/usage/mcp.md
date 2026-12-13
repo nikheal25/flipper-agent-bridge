@@ -8,7 +8,7 @@ description: Let any MCP agent show a row, ask you a question, or use the Flippe
 
 Any agent that speaks **MCP** (Model Context Protocol) can use the Flipper: show its own row, ask you a question with up to four options, buzz, or take a screenshot. Setup already gives **Claude Code and pi** the Flipper tools. For any other agent, add one server address.
 
-## Add the server to an agent
+## Add the server to Cursor, Codex or another agent
 
 The server address is:
 
@@ -39,7 +39,7 @@ url = "http://127.0.0.1:8420/mcp"
 
 ### An agent that can only start a command
 
-Use this command instead of the address:
+Use this entry instead of the address:
 
 ```json
 {"mcpServers": {"flipper": {"command": "flipper-bridge-mcp"}}}
@@ -71,9 +71,6 @@ The question shows on the Flipper. Pick an option with **OK**, and the agent get
 
 Each tool's arguments and results are in [MCP tools](../reference/mcp-tools.md).
 
-:::note
-An agent should pass its own name and the project folder's name on every call, so its row is named right.
-:::
 
 :::warning
 The server has no password. Any program on your computer can call it. It never listens to the network.

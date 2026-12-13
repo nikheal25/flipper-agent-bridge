@@ -71,13 +71,7 @@ flipper-bridge test
 
 `setup` connects your agents, starts the daemon and puts the Agent Bridge app on the Flipper. The daemon is the background program that holds the Bluetooth link to the Flipper. The first time, allow Bluetooth when macOS asks, and press <kbd>OK</kbd> on the Flipper when it shows a pairing code.
 
-| You need | Notes |
-|---|---|
-| A Mac with Bluetooth | Linux and Windows are untested. |
-| [uv](https://docs.astral.sh/uv/) | It installs the command, and Python 3.12 for you. |
-| Claude Code, Cursor or pi | At least one, already installed. |
-| A Flipper Zero | Official firmware 1.5.x, an SD card, Bluetooth on, in range. |
-| The Flipper Mobile App closed | The Flipper accepts one Bluetooth link at a time. |
+You need a Flipper Zero with Bluetooth on, a Mac, [uv](https://docs.astral.sh/uv/), and Claude Code, Cursor or pi.
 
 > [!TIP]
 > `flipper-bridge setup` is safe to run again at any time. A step that fails says `failed`, and the other steps still run. Before each edit of a settings file, it saves the old file as `.bak`.

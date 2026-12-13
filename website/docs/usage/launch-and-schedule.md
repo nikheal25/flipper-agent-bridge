@@ -8,6 +8,8 @@ description: Save an agent, a folder and a prompt as a template, and start it fr
 
 A **launch template** starts a new agent session in a folder, with a prompt you wrote. Start it from the Flipper's Launch screen, the command line, a schedule, an [NFC tag](nfc.md) or a [TV remote](infrared.md). The new session shows on the Flipper like any other.
 
+Templates are **optional**: setup creates none, and agents you start yourself show as usual.
+
 :::warning
 A template runs an agent **with your rights and nobody watching**. Give it a narrow prompt and a folder you would let it work in alone. Anyone holding the Flipper can start your templates. To stop every start at once, see [Turn launching off](#turn-launching-off).
 :::

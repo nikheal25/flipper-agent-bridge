@@ -76,6 +76,10 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      mermaid: {
+        theme: {light: 'neutral', dark: 'dark'},
+        options: {fontFamily: 'inherit', fontSize: 15},
+      },
       image: 'img/home-list.png',
       metadata: [
         {name: 'description', content: description},

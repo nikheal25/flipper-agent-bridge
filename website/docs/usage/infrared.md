@@ -11,13 +11,13 @@ The Flipper can send and receive infrared. The bridge uses that two ways:
 - **A status light.** A lamp with an infrared remote changes colour with your agents: green when a turn is done, red when it fails, blue when a question waits.
 - **A clicker.** Any TV remote answers questions or starts a [launch template](launch-and-schedule.md).
 
-Both stay **off until you set them up**. The bridge only sends signals you mapped.
+Both are **optional** and stay **off until you set them up**; agent rows work without them. The bridge only sends signals you mapped.
 
 ## Make a lamp a status light
 
 ### 1. Save the lamp's remote on the Flipper
 
-On the Flipper, open the **Infrared** app, choose **Learn New Remote**, and save the lamp's buttons. Name the remote Lamp and the buttons Green, Red, Blue and Off.
+On the Flipper, open the **Infrared** app, choose **Learn New Remote**, and save the lamp's buttons. The examples use the remote name **Lamp** and the buttons **Green**, **Red**, **Blue** and **Off**. Use your own names.
 
 To check what the Flipper saved:
 
@@ -87,7 +87,7 @@ flipper-bridge ir off done
 ```
 
 :::note
-The Flipper sends **at most one signal per second**, and the same signal not twice within 10 seconds. With the link down, or another Flipper app open, no signal is sent.
+The Flipper sends **at most one signal per second**, and the same signal not twice within 10 seconds. No signal is sent while the link is down or another Flipper app is open.
 :::
 
 ## Use a remote as a clicker
@@ -151,7 +151,7 @@ flipper-bridge ir remove play
 | **... has no button 'Purple'** | The button name is wrong. Names are case-sensitive. |
 | **... is not in ir.json** | Map the signal first. See [Map events to buttons](#2-map-events-to-buttons). |
 | **too soon after the last signal** | Wait a second: one signal per second. |
-| **No key in 30 s** | Turn IR remote on, keep the app open, and use a common remote (NEC, Samsung, RC5, RC6, Sony, and others). |
+| **No key in 30 s** | Turn IR remote on, keep the app open, and use a common remote. |
 
 ## The mapping file
 

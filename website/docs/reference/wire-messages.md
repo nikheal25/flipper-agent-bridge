@@ -76,7 +76,7 @@ A later message that omits a sticky key leaves the value. A malformed value is d
 | Computer to app | `op=list` | `sid`, `path`, `items`, `more` | `items`: up to 16 names separated by `\|`, 24 characters each. A folder ends with `/`. `more=1` when cut. A diff list has `#Staged` and `#Changes` group lines, then a status letter, a space and the last 22 characters of the name. |
 | Computer to app | `op=file` | `sid`, `path`, `text` | `text` is at most 600 characters, from the first 4096 bytes. Blank lines and runs of spaces are dropped. A diff has headers removed and hunks reduced to `@@ <line>`. |
 
-The answers touch no session. Tabs: [Use it](../usage/the-screen.md#inside-a-session).
+The answers touch no session. Tabs: [Use it](../usage/the-screen.md#look-inside-a-session).
 
 ## Launch
 
