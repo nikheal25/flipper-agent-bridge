@@ -12,7 +12,9 @@ Bug reports, feature ideas and pull requests are welcome. Follow the [code of co
 
 1. Search the [open issues](https://github.com/nikheal25/flipper-agent-bridge/issues). Your bug may be known.
 2. Check [Help](usage/troubleshooting.md) for a fix.
-3. [Open a bug report](https://github.com/nikheal25/flipper-agent-bridge/issues/new?template=bug_report.yml). The form asks what happened, your macOS and Flipper firmware versions, and the output of these commands:
+3. [Open a bug report](https://github.com/nikheal25/flipper-agent-bridge/issues/new?template=bug_report.yml). The form asks what happened, your macOS and Flipper firmware versions, and the output of two commands.
+
+The status:
 
 ```sh
 flipper-bridge status --json
@@ -80,7 +82,7 @@ Work on a branch:
 git checkout -b fix-short-name
 ```
 
-To build the Flipper app, install ufbt once, then build:
+To build the Flipper app, install ufbt once:
 
 ```sh
 uv tool install ufbt

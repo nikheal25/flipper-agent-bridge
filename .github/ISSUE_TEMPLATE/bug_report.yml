@@ -66,6 +66,8 @@ body:
     attributes:
       label: flipper-agent-bridge version or commit
       placeholder: "output of flipper-bridge --version"
+    validations:
+      required: true
   - type: textarea
     id: extra
     attributes:

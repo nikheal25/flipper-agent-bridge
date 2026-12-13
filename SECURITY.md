@@ -41,7 +41,7 @@ This project puts a small daemon on your computer and a small app on your Flippe
 There is no project email. Please use one of these:
 
 1. **GitHub Security Advisories** (preferred): on the repository page, open the Security tab and choose "Report a vulnerability". This creates a private report.
-2. If advisories are not available to you, open an issue with the title prefixed `[security]` and leave out the exploit details.
+2. If advisories are not available to you, open an issue titled `[security] private contact needed` with **no details**. A private channel is then set up.
 
 Please include the version (`flipper-bridge --version`), your macOS version, your Flipper firmware version, and the steps to reproduce. Fixes ship as a patch release with a `CHANGELOG.md` entry.
 

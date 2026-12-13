@@ -68,7 +68,6 @@ When the agent starts subagents, this tab lists them. The tab name reads **Subs(
 
 Claude Code and Cursor report subagents. pi does not have them.
 
-
 ### Queue
 
 Your saved lines. See [Send the agent a line](#send-the-agent-a-line).

@@ -147,11 +147,11 @@ flipper-bridge ir remove play
 
 | You see | Fix |
 |---|---|
-| Lamp.ir is not on the Flipper | Save the remote in the Infrared app first. |
-| ... has no button 'Purple' | The button name is wrong. Names are case-sensitive. |
-| ... is not in ir.json | Map the signal first with ir on. |
-| too soon after the last signal | Wait a second: one signal per second. |
-| No key in 30 s | Turn IR remote on, keep the app open, and use a common remote (NEC, Samsung, RC5, RC6, Sony, and others). |
+| **Lamp.ir is not on the Flipper** | Save the remote in the Infrared app first. |
+| **... has no button 'Purple'** | The button name is wrong. Names are case-sensitive. |
+| **... is not in ir.json** | Map the signal first. See [Map events to buttons](#2-map-events-to-buttons). |
+| **too soon after the last signal** | Wait a second: one signal per second. |
+| **No key in 30 s** | Turn IR remote on, keep the app open, and use a common remote (NEC, Samsung, RC5, RC6, Sony, and others). |
 
 ## The mapping file
 

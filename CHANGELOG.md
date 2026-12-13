@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.14] - 2026-12-13
+
+- Docs: last review fixes (settings wording, bold keys, problem tables, Contributing steps).
+- Security fallback asks for a private channel with no details; the bug form requires the version.
+
 ## [1.0.13] - 2026-12-13
 
 - Docs: one command per code block, every Flipper and command-line message explained, status lines, headless launch limits, and fixes from review.
@@ -132,8 +137,9 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/a34077d...HEAD
-[1.0.13]: https://github.com/nikheal25/flipper-agent-bridge/compare/a34077d...HEAD
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/1f3174c...HEAD
+[1.0.14]: https://github.com/nikheal25/flipper-agent-bridge/compare/1f3174c...HEAD
+[1.0.13]: https://github.com/nikheal25/flipper-agent-bridge/commit/1f3174c
 [1.0.12]: https://github.com/nikheal25/flipper-agent-bridge/commit/a34077d
 [1.0.11]: https://github.com/nikheal25/flipper-agent-bridge/commit/325d39e
 [1.0.10]: https://github.com/nikheal25/flipper-agent-bridge/commit/06b9c48

@@ -4,7 +4,7 @@
 
 Source: https://github.com/nikheal25/flipper-agent-bridge. The documentation source is in the repository under `website/docs/`. The command is `flipper-bridge`.
 
-To set it up, run these commands in order. Each one has its expected output on the Install page. Do not change any code.
+To set it up, run these commands in order. Do not change any code.
 
 1. `git clone https://github.com/nikheal25/flipper-agent-bridge.git`, then `uv tool install .` in that folder: installs the `flipper-bridge` command. The Flipper app is inside the package. You can delete the clone afterwards.
 2. `flipper-bridge setup`: installs the Claude Code hooks and status line, the Cursor hooks (when `~/.cursor` exists), the pi extension (when pi is installed), the daemon login service, the app on the Flipper, and the MCP registration with Claude Code. Safe to run again; run it again after every update.

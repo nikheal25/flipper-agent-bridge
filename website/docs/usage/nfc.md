@@ -98,12 +98,12 @@ Rules apply to **Claude Code permission questions only**. Cursor and pi ask on t
 
 | The Flipper shows | Fix |
 |---|---|
-| Unknown tag | Teach the tag first. See [Tap to launch](#tap-to-launch) and [Approve with a badge](#approve-with-a-badge). |
-| Wrong badge | Use the tag you taught as badge. |
-| Nothing to approve | No badge question is open. |
-| Turn NFC on in Settings | A badge question waits, and NFC is off. |
-| NFC not available | The chip is busy. It tries again when you return to the home list. |
-| Not linked | The computer link is off. Nothing was sent. |
+| **Unknown tag** | Teach the tag first. See [Tap to launch](#tap-to-launch) and [Approve with a badge](#approve-with-a-badge). |
+| **Wrong badge** | Use the tag you taught as badge. |
+| **Nothing to approve** | No badge question is open. |
+| **Turn NFC on in Settings** | A badge question waits, and NFC is off. |
+| **NFC not available** | The chip is busy. It tries again when you return to the home list. |
+| **Not linked** | The computer link is off. Nothing was sent. |
 
 ## The tag file
 

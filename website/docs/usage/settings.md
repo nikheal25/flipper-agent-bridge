@@ -41,7 +41,7 @@ A profile sets every alert in one step. Change one alert after that, and the row
 |---|---|
 | **Loud** | Every event, with light, buzz and sound. Tool calls light and buzz. |
 | **Normal** | The default. Questions, Done, Failed, Needs you and subagent starts signal fully. Link lost blinks. |
-| **Quiet** | No sound. Questions signal fully. Done, Failed and Needs you light and buzz. |
+| **Quiet** | No sound. Questions light and buzz. Done, Failed and Needs you light and buzz. |
 | **Silent** | No sound, no buzz, no screen wake. Questions and results only light. |
 
 ### Silence
@@ -67,7 +67,7 @@ Three similar things differ:
 | **List order** | Newest first | Or Active first: Needs you, working, idle, failed, done. |
 | **Link lost** | close 30 s | How long the app stays open after the link is lost: 10 s, 30 s, 2 min, or stay. |
 | **Open alerts** | from home | When an alert opens its session: only from the home list, always, or never. A question always takes the screen. |
-| **Alert banner** | buzz | A band at the top for 3 seconds with the event and the project. OK jumps to that session. Off, buzz (events that buzz or sound; the Flipper shows buzz+sound), or all. |
+| **Alert banner** | buzz | A band at the top for 3 seconds with the event and the project. OK jumps to that session. Off, buzz (the events that buzz), or all. |
 | **NFC** | off | Read NFC tags. See [NFC](nfc.md). |
 | **IR remote** | off | Receive a TV remote's keys. See [Infrared](infrared.md#use-a-remote-as-a-clicker). |
 | **Night mode** | off | No sound for any event. Light and buzz still work. |
@@ -109,7 +109,7 @@ While a question waits, the LED blinks and the Flipper buzzes again on a timer, 
 |---|---|---|
 | **Buzz again** | every 2 min | off, 1 min, 2 min, 5 min |
 | **Buzz at most** | 3 times | 1, 2, 3, 5 |
-| **Keep blinking** | 5 min | off, 1 min, 2 min, 5 min, until answered (the key value always) |
+| **Keep blinking** | 5 min | off, 1 min, 2 min, 5 min, until answered |
 | **Blink colour** | yellow | magenta, green, red, yellow, blue, cyan, white |
 
 ### About
@@ -139,18 +139,18 @@ A wrong key or value is **ignored without an error**. Show the settings again to
 
 | Key | Values | Default |
 |---|---|---|
-| silent | on, off | off |
+| **silent** | on, off | off |
 | sound, vibro, led, wake | on, off | on |
-| night | on, off | off |
-| sort | newest, active | newest |
-| link_lost | 10s, 30s, 2m, stay | 30s |
-| open_on | home, always, never | home |
-| banner | off, buzz, all | buzz |
+| **night** | on, off | off |
+| **sort** | newest, active | newest |
+| **link_lost** | 10s, 30s, 2m, stay | 30s |
+| **open_on** | home, always, never | home |
+| **banner** | off, buzz, all | buzz |
 | nfc, ir_remote | on, off | off |
-| remind_every | off, 1m, 2m, 5m | 2m |
-| remind_max | 1, 2, 3, 5 | 3 |
-| remind_light | off, 1m, 2m, 5m, always | 5m |
-| remind_led | magenta, green, red, yellow, blue, cyan, white | yellow |
+| **remind_every** | off, 1m, 2m, 5m | 2m |
+| **remind_max** | 1, 2, 3, 5 | 3 |
+| **remind_light** | off, 1m, 2m, 5m, always | 5m |
+| **remind_led** | magenta, green, red, yellow, blue, cyan, white | yellow |
 | ev_question, ev_done, ev_failed, ev_attention, ev_subagent, ev_subagent_done, ev_update, ev_tool, ev_task, ev_session, ev_link_lost | off, light, buzz, light+buzz, all | see Alerts |
 
 The settings are stored on the Flipper's SD card in apps_data/agent_bridge/settings.txt.

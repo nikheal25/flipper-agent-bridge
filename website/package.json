@@ -8,8 +8,7 @@
     "build": "docusaurus build",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
-    "swizzle": "docusaurus swizzle",
-    "typecheck": "tsc"
+    "swizzle": "docusaurus swizzle"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
