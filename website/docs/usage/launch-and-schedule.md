@@ -78,7 +78,18 @@ A headless run gets a row named after its template. When it ends, the row shows 
 | **Disabled** | The template is turned off. |
 | **Launching is off** | All launching is turned off. |
 | **Folder missing** | The template's folder does not exist. |
+| **No templates** | None saved yet. See [Create a template](#create-a-template). |
+| **The computer did not answer** | The run may still have started. Check the run list (below). |
+| **Not started** | The link is down. See [Help](troubleshooting.md#the-link). |
 | **... not found** | The agent program is not installed where the bridge looks. |
+| **Terminal mode needs macOS** | Use headless mode on this computer. |
+| **Start failed** | The agent program could not start. Run it once by hand to see why. |
+
+A **Failed** row shows only the exit code. The whole output is in the run's log file, which this command lists:
+
+```sh
+flipper-bridge launch runs
+```
 
 ## Modes
 
@@ -86,6 +97,10 @@ A headless run gets a row named after its template. When it ends, the row shows 
 |---|---|
 | **headless** | The agent runs in the background with no window. Its output goes to a log file in ~/.config/flipper-agent-bridge/runs. The newest 20 logs stay. |
 | **terminal** | macOS opens Terminal in the folder with the agent, so you can watch and type. |
+
+:::caution A headless run cannot ask you
+Nobody is there to allow a tool, so a tool the agent is not already allowed to use is refused, and the run may fail. Allow the tools in the agent's own settings first. **The bridge never adds a flag that skips permission checks.**
+:::
 
 ## Schedule
 
@@ -106,13 +121,27 @@ The daemon must run for a schedule to fire. Setup installs it as a login service
 
 ## Manage templates
 
+Show one template:
+
 ```sh
-# show one template
 flipper-bridge launch show "Morning review"
-# delete it
+```
+
+Delete it:
+
+```sh
 flipper-bridge launch remove "Morning review"
-# turn one template off, and on again
+```
+
+Turn one template off:
+
+```sh
 flipper-bridge launch disable "Morning review"
+```
+
+Turn it on again:
+
+```sh
 flipper-bridge launch enable "Morning review"
 ```
 

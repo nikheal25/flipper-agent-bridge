@@ -27,11 +27,34 @@ flipper-bridge ir remotes
 
 ### 2. Map events to buttons
 
+Each command ties one event to one button of the remote, written as remote:button. Green when a turn is done:
+
 ```sh
 flipper-bridge ir on done Lamp:Green
+```
+
+Red when it fails:
+
+```sh
 flipper-bridge ir on failed Lamp:Red
+```
+
+Blue when a question waits:
+
+```sh
 flipper-bridge ir on question Lamp:Blue
+```
+
+Off when every session is idle:
+
+```sh
 flipper-bridge ir on idle Lamp:Off
+```
+
+If you save a new remote on the Flipper later, tell the bridge to read the list again:
+
+```sh
+flipper-bridge ir reload
 ```
 
 ### 3. Test it
@@ -51,10 +74,15 @@ The lamp turns green.
 | **working** | An agent starts to run, or a question was answered. |
 | **idle** | No agent runs or asks any more. |
 
-To see your mappings, and to remove one:
+To see your mappings:
 
 ```sh
 flipper-bridge ir list
+```
+
+To remove one:
+
+```sh
 flipper-bridge ir off done
 ```
 
@@ -76,21 +104,34 @@ flipper-bridge settings set ir_remote=on
 
 Each command waits 30 seconds for you to press a key on the remote:
 
+A key that picks the first option, such as Allow:
+
 ```sh
-# a key that picks the first option, such as Allow
 flipper-bridge ir learn approve
-# a key that skips the question, like Back
+```
+
+A key that skips the question, like Back:
+
+```sh
 flipper-bridge ir learn deny
-# a key that starts a launch template
+```
+
+A key that starts a launch template:
+
+```sh
 flipper-bridge ir learn play --action launch:"Morning review"
-# a key that picks option 2
+```
+
+A key that picks option 2:
+
+```sh
 flipper-bridge ir learn two --action option:2
 ```
 
 | Action | What the key does |
 |---|---|
 | **approve** | Picks the first option of the open question. |
-| **deny** | Skips the question, like **Back**. The terminal then asks. To pick Deny instead, use option:2. |
+| **deny** | Skips the question, like **Back**. The terminal then asks. To pick Deny instead, use **option:2**. |
 | **option:N** | Picks option N, 1 to 4. |
 | **launch:NAME** | Starts that launch template. |
 

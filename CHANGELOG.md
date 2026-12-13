@@ -2,6 +2,41 @@
 
 ## [Unreleased]
 
+## [1.0.13] - 2026-12-13
+
+- Docs: one command per code block, every Flipper and command-line message explained, status lines, headless launch limits, and fixes from review.
+- Changelog entries for 1.0.6 to 1.0.12.
+
+## [1.0.12] - 2026-12-13
+
+- Every user page explains each feature in its own section, with commands in code blocks and framed screenshots.
+- New Contributing page: bug reports, feature requests, security reports and pull requests.
+
+## [1.0.11] - 2026-12-13
+
+- The docs are rebuilt around using the bridge: Install, Use it, How it works, Settings, Extras and Help. Internals move under For developers.
+- The docs site reads its version from pyproject.toml.
+
+## [1.0.10] - 2026-12-13
+
+- The version is written in one place, pyproject.toml. The command, the Flipper app and the tests read it from there.
+
+## [1.0.9] - 2026-12-13
+
+- The permission hook never holds a subagent's request.
+
+## [1.0.8] - 2026-12-12
+
+- New command: flipper-bridge reset clears every row.
+
+## [1.0.7] - 2026-12-12
+
+- A question or a plan never gets Allow / Deny on the Flipper.
+
+## [1.0.6] - 2026-12-12
+
+- A Cursor subagent shows under its parent, not as its own row.
+
 ## [1.0.5] - 2026-12-12
 
 First public release.
@@ -97,5 +132,13 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.5...HEAD
-[1.0.5]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.5
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/a34077d...HEAD
+[1.0.13]: https://github.com/nikheal25/flipper-agent-bridge/compare/a34077d...HEAD
+[1.0.12]: https://github.com/nikheal25/flipper-agent-bridge/commit/a34077d
+[1.0.11]: https://github.com/nikheal25/flipper-agent-bridge/commit/325d39e
+[1.0.10]: https://github.com/nikheal25/flipper-agent-bridge/commit/06b9c48
+[1.0.9]: https://github.com/nikheal25/flipper-agent-bridge/commit/c01b755
+[1.0.8]: https://github.com/nikheal25/flipper-agent-bridge/commit/87e55bf
+[1.0.7]: https://github.com/nikheal25/flipper-agent-bridge/commit/d189cb2
+[1.0.6]: https://github.com/nikheal25/flipper-agent-bridge/commit/9666229
+[1.0.5]: https://github.com/nikheal25/flipper-agent-bridge/commit/44a6705

@@ -16,7 +16,7 @@ You start Claude Code, Cursor or pi as usual. Each session becomes **a row on th
 
 ### Watch every session
 
-Every agent session is **one row**: its state (idle, working, needs you, done, failed), the project, and the tool it runs now. Open a row to see the last tool calls, the final answer, context and plan usage, and running subagents. **Up to eight sessions** show at once.
+Every agent session is **one row**: its state (**Idle**, **Working**, **Needs you**, **Done**, **Failed**), the project, and the tool it runs now. Open a row to see the last tool calls, the final answer, context and plan usage, and running subagents. **Up to eight sessions** show at once.
 
 [The home list and the tabs →](usage/the-screen.md#the-home-list)
 
@@ -36,7 +36,7 @@ The **Queue** tab holds up to eight lines you wrote, such as "Run the tests" or 
 
 ### Read the session's files and changes
 
-The Files tab browses the session folder. The Diff tab lists what git sees as changed and shows each file's diff. Both are **read-only**: the bridge never edits, stages or commits.
+The **Files** tab browses the session folder. The **Diff** tab lists what git sees as changed and shows each file's diff. Both are **read-only**: the bridge never edits, stages or commits.
 
 [Files and Diff →](usage/the-screen.md#files-and-diff)
 
@@ -48,7 +48,7 @@ Save an agent, a folder and a prompt as a **template**, such as "Morning review"
 
 ### Alerts your way
 
-Pick a **profile** (Loud, Normal, Quiet, Silent), or set each event to light, buzz, sound or nothing. **Silence** stops all sound and buzzing for a meeting. An unanswered question reminds you again.
+Pick a **profile** (Loud, Normal, Quiet, Silent), or set each event to nothing, light, buzz, light and buzz, or all (light, buzz and sound). **Silence** stops all sound and buzzing for a meeting. An unanswered question reminds you again.
 
 [Settings →](usage/settings.md)
 
@@ -64,7 +64,7 @@ Setup connects **Claude Code, Cursor and pi**. Any other agent that speaks MCP c
 |---|---|
 | **A Flipper Zero** | Official firmware 1.5.x, with a microSD card. |
 | **A Mac with Bluetooth** | macOS is tested. Linux and Windows are untested. |
-| **[uv](https://docs.astral.sh/uv/)** | It installs Python and the flipper-bridge command. |
+| **[uv](https://docs.astral.sh/uv/)** | It installs Python and the bridge. |
 | **An agent** | Claude Code, Cursor, pi, or any MCP agent. |
 
 ## Next

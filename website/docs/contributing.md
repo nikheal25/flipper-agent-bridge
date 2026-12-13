@@ -6,7 +6,7 @@ description: Report a bug, ask for a feature, report a security problem, or send
 
 # Contributing
 
-Bug reports, feature ideas and pull requests are welcome. Everyone who takes part follows the [code of conduct](https://github.com/nikheal25/flipper-agent-bridge/blob/main/CODE_OF_CONDUCT.md).
+Bug reports, feature ideas and pull requests are welcome. Follow the [code of conduct](https://github.com/nikheal25/flipper-agent-bridge/blob/main/CODE_OF_CONDUCT.md).
 
 ## Report a bug
 
@@ -16,6 +16,11 @@ Bug reports, feature ideas and pull requests are welcome. Everyone who takes par
 
 ```sh
 flipper-bridge status --json
+```
+
+And the end of the log:
+
+```sh
 flipper-bridge log -n 50
 ```
 
@@ -41,13 +46,23 @@ Fork the repository on GitHub, then clone your fork:
 
 ```sh
 git clone https://github.com/YOUR-NAME/flipper-agent-bridge.git
+```
+
+Go into its folder:
+
+```sh
 cd flipper-agent-bridge
 ```
 
-Create the environment and check that the command starts:
+Create the environment:
 
 ```sh
 make sync
+```
+
+Check that the command starts:
+
+```sh
 ./flipper-bridge --help
 ```
 
@@ -69,6 +84,11 @@ To build the Flipper app, install ufbt once, then build:
 
 ```sh
 uv tool install ufbt
+```
+
+Then build:
+
+```sh
 make fap
 ```
 
@@ -78,6 +98,11 @@ Run the tests and the linter before you push. CI runs the same checks on every p
 
 ```sh
 make test
+```
+
+Run the linter:
+
+```sh
 make lint
 ```
 
@@ -100,7 +125,7 @@ Push your branch and open a pull request on GitHub. The template asks:
 | **Tested on a real Flipper** | For changes to the Bluetooth code or the app. |
 | **No personal data** | No names, device names, Bluetooth addresses, emails or home paths in code, docs or screenshots. |
 | **A changelog entry** | Under Unreleased in CHANGELOG.md. |
-| **Docs updated** | When a command, setting, tool or limit changes. |
+| **Docs updated** | When a command, setting, limit, tool or hook event changes: README.md and the matching page in website/docs. |
 
 ## Improve the docs
 
@@ -108,11 +133,25 @@ The docs are in website/docs in the repository. Every page has an **Edit this pa
 
 ```sh
 cd website
+```
+
+Install the site's dependencies:
+
+```sh
 pnpm install
+```
+
+Start the preview:
+
+```sh
 pnpm start
 ```
 
-It opens at http://localhost:3000/flipper-agent-bridge/ and reloads when you save a page.
+It opens this address and reloads when you save a page:
+
+```text
+http://localhost:3000/flipper-agent-bridge/
+```
 
 ## Licence
 

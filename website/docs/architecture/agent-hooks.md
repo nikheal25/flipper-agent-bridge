@@ -64,7 +64,7 @@ Tool call, New task and Session open do not signal by default. Set Tool call to 
 | Back, or the wait ends | The hook prints nothing; the terminal prompt stays. |
 | Answer in the terminal | Claude Code kills the hook; the daemon removes the question. |
 
-The wait is `permission_wait_s` (default 600, 0 to 600). `0` never asks on the Flipper: the row shows `Allow <tool>?` as Needs you. Change it with `flipper-bridge hooks install --permission-wait N` or in [config.json](../usage/settings.md#on-the-computer), then run `flipper-bridge setup`. The hook timeout is that wait plus 30 seconds. A request whose detail is over 48 KiB takes the `0` path.
+The wait is `permission_wait_s` (default 600, 0 to 600). `0` never asks on the Flipper: the row shows `Allow <tool>?` as Needs you. Change it with `flipper-bridge hooks install --permission-wait N` or in [config.json](../usage/settings.md#daemon-settings-configjson), then run `flipper-bridge setup`. The hook timeout is that wait plus 30 seconds. A request whose detail is over 48 KiB takes the `0` path.
 
 Only one question is on screen at a time. Messages for that row wait until you answer.
 

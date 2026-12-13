@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the Roadmap section of the README first; some ideas are already planned. Keep it short.
+        Search the open issues first; the idea may be there already. Keep it short.
   - type: textarea
     id: problem
     attributes:

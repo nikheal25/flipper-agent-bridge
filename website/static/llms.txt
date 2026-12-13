@@ -20,7 +20,8 @@ Other commands an owner asks for: `flipper-bridge disconnect` closes the app on 
 - [Use it](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/the-screen): the home list, the session tabs, answering questions, sending a saved line, and where Claude Code, Cursor and pi differ.
 - [How it works](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/how-it-works): the parts, how a question reaches the Flipper, and when the link is up.
 - [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings): alerts on the Flipper, and host settings in config.json.
-- [Help](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/troubleshooting): common problems, short answers, and uninstall.
+- [Help](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/troubleshooting): common problems, short answers, and how to report a bug.
+- [Contributing](https://nikheal25.github.io/flipper-agent-bridge/docs/contributing): report a bug, ask for a feature, report a security problem, send a pull request.
 
 ## Extras
 

@@ -27,7 +27,7 @@ The first page has seven rows:
 |---|---|
 | **Profile** | Every alert at once: Loud, Normal, Quiet or Silent. |
 | **Silence** | No sound and no buzz, for a meeting. |
-| **General** | Sound, vibration, LED, screen, list order, banners, readers, Disconnect. |
+| **General** | Sound, Vibration, LED, Wake screen, List order, Link lost, Open alerts, Alert banner, NFC, IR remote, Night mode, Disconnect. |
 | **Alerts** | How each event signals. OK plays it as set now. |
 | **Question reminder** | How an unanswered question reminds you. |
 | **About** | Version, link, sessions and readers. |
@@ -46,7 +46,15 @@ A profile sets every alert in one step. Change one alert after that, and the row
 
 ### Silence
 
-One switch for a meeting or the night. On: **no sound and no buzz** for any event, the reminder included. The LED and the screen still work, and the home list shows "silent". A profile never changes it.
+One switch for a meeting. On: **no sound and no buzz** for any event, the reminder included. The LED and the screen still work, and the home list shows "silent". A profile never changes it.
+
+Three similar things differ:
+
+| | Sound | Buzz | When |
+|---|---|---|---|
+| **Silence** | off | off | Until you turn it off. |
+| **Night mode** (General) | off | on | Only between two hours you set. |
+| **Silent** profile | off | off | Always, and it also dims questions to light only. Silence can still be switched on top. |
 
 ### General
 
@@ -59,7 +67,7 @@ One switch for a meeting or the night. On: **no sound and no buzz** for any even
 | **List order** | Newest first | Or Active first: Needs you, working, idle, failed, done. |
 | **Link lost** | close 30 s | How long the app stays open after the link is lost: 10 s, 30 s, 2 min, or stay. |
 | **Open alerts** | from home | When an alert opens its session: only from the home list, always, or never. A question always takes the screen. |
-| **Alert banner** | buzz | A band at the top for 3 seconds with the event and the project. OK jumps to that session. Off, buzz (events that buzz or sound), or all. |
+| **Alert banner** | buzz | A band at the top for 3 seconds with the event and the project. OK jumps to that session. Off, buzz (events that buzz or sound; the Flipper shows buzz+sound), or all. |
 | **NFC** | off | Read NFC tags. See [NFC](nfc.md). |
 | **IR remote** | off | Receive a TV remote's keys. See [Infrared](infrared.md#use-a-remote-as-a-clicker). |
 | **Night mode** | off | No sound for any event. Light and buzz still work. |
@@ -101,7 +109,7 @@ While a question waits, the LED blinks and the Flipper buzzes again on a timer, 
 |---|---|---|
 | **Buzz again** | every 2 min | off, 1 min, 2 min, 5 min |
 | **Buzz at most** | 3 times | 1, 2, 3, 5 |
-| **Keep blinking** | 5 min | off, 1 min, 2 min, 5 min, always |
+| **Keep blinking** | 5 min | off, 1 min, 2 min, 5 min, until answered (the key value always) |
 | **Blink colour** | yellow | magenta, green, red, yellow, blue, cyan, white |
 
 ### About
@@ -113,7 +121,7 @@ While a question waits, the LED blinks and the Flipper buzzes again on a timer, 
 | **Sessions** | Rows in use of the eight the list holds, such as "3 of 8". |
 | **Readers** | Whether NFC and the IR receiver are on, or "err" when one did not start. |
 
-## From the computer
+## Set Flipper settings from the terminal
 
 Every Flipper setting has a key you can set from the computer. To show the current settings:
 
@@ -126,6 +134,8 @@ To change one or more (the app restarts, and the next message opens it again):
 ```sh
 flipper-bridge settings set silent=on ev_tool=light remind_every=5m
 ```
+
+A wrong key or value is **ignored without an error**. Show the settings again to check what was kept.
 
 | Key | Values | Default |
 |---|---|---|
@@ -145,15 +155,15 @@ flipper-bridge settings set silent=on ev_tool=light remind_every=5m
 
 The settings are stored on the Flipper's SD card in apps_data/agent_bridge/settings.txt.
 
-## On the computer
+## Daemon settings (config.json)
 
-The computer keeps these settings in **~/.config/flipper-agent-bridge/config.json**, next to the Flipper's address. Add the key you want and **keep the keys already in the file**, for example:
+The computer keeps these settings in **~/.config/flipper-agent-bridge/config.json**, next to the Flipper's address. Open the file and add your keys inside the braces, after a comma. **Keep the keys already in the file**, and never type the address yourself. The file must stay valid JSON, for example:
 
 ```json
 {"address": "...", "idle_disconnect_s": 0, "permission_wait_s": 300}
 ```
 
-Then run setup, so the bridge reads it:
+A wrong value is skipped and the default is used; the daemon log says which one. Then run setup, so the daemon reads the file:
 
 ```sh
 flipper-bridge setup

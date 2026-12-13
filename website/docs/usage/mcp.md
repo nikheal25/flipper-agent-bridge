@@ -6,7 +6,7 @@ description: Let any MCP agent show a row, ask you a question, or use the Flippe
 
 # Other agents (MCP)
 
-Any agent that speaks **MCP** (Model Context Protocol) can use the Flipper: show its own row, ask you a question with up to four options, buzz, or take a screenshot. Setup already adds the Flipper to **Claude Code and pi**. For any other agent, add one server address.
+Any agent that speaks **MCP** (Model Context Protocol) can use the Flipper: show its own row, ask you a question with up to four options, buzz, or take a screenshot. Setup already gives **Claude Code and pi** the Flipper tools. For any other agent, add one server address.
 
 ## Add the server to an agent
 
@@ -19,6 +19,8 @@ http://127.0.0.1:8420/mcp
 It is on your computer only, and it answers while the daemon runs.
 
 ### Cursor
+
+Setup already shows Cursor sessions as rows. This step only gives Cursor the Flipper tools, such as **flipper_ask**.
 
 Add this to ~/.cursor/mcp.json:
 
@@ -37,7 +39,7 @@ url = "http://127.0.0.1:8420/mcp"
 
 ### An agent that can only start a command
 
-Use the flipper-bridge-mcp command instead of the address:
+Use this command instead of the address:
 
 ```json
 {"mcpServers": {"flipper": {"command": "flipper-bridge-mcp"}}}

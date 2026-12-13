@@ -8,12 +8,12 @@ import Mermaid from '@theme/Mermaid';
 import styles from './index.module.css';
 
 const features = [
-  ['👀', 'Watch every session', 'One row per agent session, with its state and the tool it runs.'],
-  ['✅', 'Allow or deny', 'Claude Code permission questions show on the Flipper and in the terminal. Answer in either place.'],
-  ['💬', 'Send a saved line', '"Run the tests" goes to the agent when its turn ends.'],
-  ['📂', 'Read the session', 'Browse its folder and its git changes, read-only.'],
-  ['🚀', 'Start a session', 'From the Flipper, the command line or a schedule.'],
-  ['🔌', 'Any MCP agent', 'Claude Code, Cursor and pi out of the box. Any other agent through MCP.'],
+  ['Watch every session', 'One row per agent session, with its state and the tool it runs.'],
+  ['Allow or deny', 'Claude Code permission questions show on the Flipper and in the terminal. Answer in either place.'],
+  ['Send a saved line', '"Run the tests" goes to the agent when its turn ends.'],
+  ['Read the session', 'Browse its folder and its git changes, read-only.'],
+  ['Start a session', 'From the Flipper, the command line or a schedule.'],
+  ['Any MCP agent', 'Claude Code, Cursor and pi out of the box. Any other agent through MCP.'],
 ];
 
 const screens = [
@@ -87,9 +87,8 @@ export default function Home() {
           <div className="container">
             <Heading as="h2" className={styles.sectionTitle}>What you can do</Heading>
             <div className={styles.cards}>
-              {features.map(([icon, title, body]) => (
+              {features.map(([title, body]) => (
                 <div key={title} className={styles.card}>
-                  <span className={styles.icon} aria-hidden="true">{icon}</span>
                   <Heading as="h3">{title}</Heading>
                   <p>{body}</p>
                 </div>
@@ -127,7 +126,7 @@ export default function Home() {
         <section className={`${styles.section} ${styles.alt}`}>
           <div className="container">
             <Heading as="h2" className={styles.sectionTitle}>Install</Heading>
-            <p className={styles.lead}>Four commands. <code>setup</code> connects your agents and puts the app on the Flipper.</p>
+            <p className={styles.lead}>Four commands. <b>Setup</b> connects your agents and puts the app on the Flipper.</p>
             <div className={styles.code}>
               <CodeBlock language="sh">{install}</CodeBlock>
             </div>

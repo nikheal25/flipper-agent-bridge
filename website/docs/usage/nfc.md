@@ -35,10 +35,15 @@ flipper-bridge nfc learn desk --launch "Morning review"
 
 Now a tap on that tag starts Morning review. The Flipper shows "Started Morning review", "Unknown tag", or why it did not start.
 
-To list your tags, and to forget one:
+To list your tags:
 
 ```sh
 flipper-bridge nfc list
+```
+
+To forget one:
+
+```sh
 flipper-bridge nfc remove desk
 ```
 
@@ -58,16 +63,21 @@ A rule matches when its text appears in the permission question, ignoring case:
 flipper-bridge nfc rules add "git push --force"
 ```
 
-For a pattern, start the rule with re: and write a regular expression:
+For a pattern, start the rule with **re:** and write a regular expression:
 
 ```sh
 flipper-bridge nfc rules add "re:rm\s+-rf"
 ```
 
-To list and remove rules:
+To list the rules:
 
 ```sh
 flipper-bridge nfc rules list
+```
+
+To remove a rule:
+
+```sh
 flipper-bridge nfc rules remove "git push --force"
 ```
 
@@ -82,13 +92,13 @@ When a Claude Code permission question matches a rule, the Flipper shows **no op
 | **Back** | Skips. The terminal asks. |
 | **Nothing** | After 10 minutes the terminal asks. |
 
-Rules apply to **Claude Code permission questions only**. Cursor and pi ask on the computer. Badge questions need permission_wait_s above 0, and a remote key never answers them.
+Rules apply to **Claude Code permission questions only**. Cursor and pi ask on the computer. Badge questions need **permission_wait_s** above **0**, and a remote key never answers them.
 
 ## Problems
 
 | The Flipper shows | Fix |
 |---|---|
-| Unknown tag | Teach the tag with nfc learn. |
+| Unknown tag | Teach the tag first. See [Tap to launch](#tap-to-launch) and [Approve with a badge](#approve-with-a-badge). |
 | Wrong badge | Use the tag you taught as badge. |
 | Nothing to approve | No badge question is open. |
 | Turn NFC on in Settings | A badge question waits, and NFC is off. |

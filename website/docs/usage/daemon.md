@@ -33,7 +33,7 @@ daemon: running (login service)
 | `down_for_s`, `attempts`, `last_error`, `hint` | Why the link is down and what to check. |
 | `sessions` | The rows the daemon holds. |
 | `mcp_url` | `http://127.0.0.1:8420/mcp` |
-| `settings` | The effective [host settings](settings.md#on-the-computer). |
+| `settings` | The effective [host settings](settings.md#daemon-settings-configjson). |
 | `inputs` | How many tags, badge rules and IR events and keys are mapped. |
 | `managed_by` | `started on demand` or `login service`. Added by the CLI. |
 
@@ -70,7 +70,7 @@ You can also do it on the Flipper: Settings, General, Disconnect. See [Settings]
 
 ## Host settings
 
-The daemon reads `config.json` once at start: `idle_disconnect_s`, `session_ttl_s`, `permission_wait_s`, and the night mode keys. See [Settings](settings.md#on-the-computer).
+The daemon reads `config.json` once at start: `idle_disconnect_s`, `session_ttl_s`, `permission_wait_s`, and the night mode keys. See [Settings](settings.md#daemon-settings-configjson).
 
 ## Login service
 

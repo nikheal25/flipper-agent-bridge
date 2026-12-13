@@ -36,7 +36,7 @@ The list holds **up to eight sessions**. A session that ends leaves the list, an
 
 ## Inside a session
 
-**OK** on a row opens the session. The tab bar runs Feed, Stats, Subs, Queue, Files, Diff, Info. A tab with something in it is underlined.
+**OK** on a row opens the session. The tab bar runs **Feed, Stats, Subs, Queue, Files, Diff, Info**. A tab with something in it is underlined. **Left** on Feed and **Right** on Info do nothing.
 
 | Button | Effect |
 |---|---|
@@ -61,21 +61,29 @@ One line per number, with a bar for each percentage: context, plan usage for fiv
 
 ### Subs
 
-Subagents that run now, up to four names, and the text of the last three that finished. The tab reads "Subs(2)" while two run.
+When the agent starts subagents, this tab lists them. The tab name reads **Subs(2)** while two run.
+
+- **Running**: up to four names of subagents that run now.
+- **Finished**: the final text of the last three that ended, newest first.
+
+Claude Code and Cursor report subagents. pi does not have them.
+
 
 ### Queue
 
 Your saved lines. See [Send the agent a line](#send-the-agent-a-line).
 
-### Files and Diff
-
-See [Files and Diff](#files-and-diff).
-
 ### Info
 
 <Screen src="/img/tab-info.png" alt="Info tab: Keep screen on, agent claude, the session key, the model and the folder" caption="Info: agent, session, model and folder." />
 
-Keep screen on (OK switches it), the agent, the session key, the model, and the folder.
+| Row | Shows |
+|---|---|
+| **Keep screen on** | **OK** switches it. On: this session stays on screen until you press **Back**, even when another alert comes. |
+| **Agent** | claude, cursor or pi. |
+| **Session** | The session's key. |
+| **Model** | The model the agent uses. |
+| **Folder** | The folder the session works in. Files and Diff show this folder. |
 
 ## Answer a question
 
@@ -104,7 +112,7 @@ When Claude Code asks to run a tool, the Flipper shows "Allow Bash?" (or the too
 | **Back on the Flipper** | The question leaves the Flipper. Answer in the terminal. |
 | **Nothing for 10 minutes** | The question leaves the Flipper. The terminal still asks. |
 
-To keep permission questions in the terminal only, set **permission_wait_s** to **0**. See [Settings](settings.md#on-the-computer).
+To keep permission questions in the terminal only, set **permission_wait_s** to **0**. See [Settings](settings.md#daemon-settings-configjson).
 
 ### Badge questions
 
@@ -118,7 +126,7 @@ If you marked a command as risky, its question needs your **NFC badge** instead 
 2. Pick a line with **Up** and **Down**, and press **OK**.
 3. Press **OK** again to confirm.
 
-The Flipper says "Queued". Feed shows the line as queued until the agent takes it.
+The Flipper says **Queued**. Feed shows the line as queued until the agent takes it. **Not queued** means the link is down or the session ended: nothing was sent.
 
 | Agent | When it gets the line |
 |---|---|
@@ -126,7 +134,7 @@ The Flipper says "Queued". Feed shows the line as queued until the agent takes i
 | Claude Code or Cursor, idle | When its next turn ends. |
 | pi | At once. It starts a turn, or steers the one that runs. |
 
-You write the lines yourself: up to eight, 60 characters each. To see them:
+You write the lines yourself: up to **eight lines, 60 characters each**, in plain ASCII (other characters show as ?). The first five are Continue, Review your changes with a subagent, Run the tests and fix what fails, Summarise what you did so far, and Stop here and wait for me. To see your lines:
 
 ```sh
 flipper-bridge messages
@@ -138,6 +146,8 @@ To replace them (the app restarts):
 flipper-bridge messages set "Continue" "Run the tests" "Commit it"
 ```
 
+The lines live on the Flipper's SD card, in apps_data/agent_bridge/messages.txt, one per line. **Reset to defaults** in Settings keeps them.
+
 The bridge **never types into your terminal**. Only these saved lines go to the agent.
 
 ## Files and Diff
@@ -146,16 +156,31 @@ Two **read-only** tabs show the session's folder and its git changes. The bridge
 
 <Screen src="/img/tab-files.png" alt="Files tab: the folders bridge, docs, fap, tests and website" caption="Files: the session folder." />
 
-**Files** lists up to 16 entries: folders first, then files. OK opens a folder, or shows the start of a file. Back goes up one folder.
+**Files** lists up to 16 entries: folders first, then files. **OK** opens a folder, or shows the start of a file. **Back** goes up one folder.
 
-**Diff** lists the changed files under Staged and Changes, with git's status letter: M modified, A added, D deleted, R renamed, ? untracked. OK shows that file's diff. Added lines show inverted, and removed lines start with a minus.
+**Diff** lists the changed files under Staged and Changes, with git's status letter: M modified, A added, D deleted, R renamed, ? untracked. **OK** shows that file's diff. Added lines show inverted, and removed lines start with a minus.
 
 | The tab says | Why |
 |---|---|
 | Folder unknown | The agent has not sent its folder yet. Wait for its next step. |
 | (not a repository) | The folder is not under git. |
 | (clean: nothing changed) | git sees no changes. |
-| No answer from the computer | The bridge did not answer in 8 seconds. Press OK to retry. |
+| No answer from the computer | The daemon did not answer in 8 seconds. Press OK to retry. |
+
+## Messages on the Flipper
+
+| The Flipper says | What it means |
+|---|---|
+| **Computer link lost** | The link dropped. The app waits as long as **Settings, General, Link lost** says, then closes. **Back** closes it now. |
+| **Disconnected** | You turned the link off. |
+| **No agents yet** | The link is up, and no agent has sent anything yet. |
+| **No stats yet** | The agent has not reported any numbers yet. |
+| **No messages: edit messages.txt** | The Queue file is empty. Set your lines from the computer (above). |
+| **Tag accepted**, **Tag refused** | The NFC tag you tapped was or was not taught. See [NFC](nfc.md). |
+| **Not linked** | The computer link is down. See [Help](troubleshooting.md#the-link). |
+| **No computer link** | On Queue, Files, Diff or Launch: nothing was sent. Connect again. |
+| **(empty folder)**, **... more not shown** | Files shows a limited number of entries. The rest is cut. |
+| **IR not available** | The infrared port is busy. Go back to the home list. |
 
 ## Where the agents differ
 
@@ -195,4 +220,4 @@ flipper-bridge connect
   <Screen src="/img/disconnect-confirm.png" alt="The Disconnect? screen with Cancel and OK" caption="The Disconnect confirmation." />
 </ScreenRow>
 
-On the Flipper, Settings, General, Disconnect does the same. While the link is off, Claude Code asks **in the terminal only**.
+On the Flipper, **Settings, General, Disconnect** does the same. While the link is off, Claude Code asks **in the terminal only**.

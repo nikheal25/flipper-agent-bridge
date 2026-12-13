@@ -108,10 +108,10 @@ const config = {
             ],
           },
           {
-            title: 'Use it',
+            title: 'More',
             items: [
               {label: 'Settings', to: '/docs/usage/settings'},
-              {label: 'MCP', to: '/docs/usage/mcp'},
+              {label: 'Other agents (MCP)', to: '/docs/usage/mcp'},
               {label: 'For developers', to: '/docs/architecture/overview'},
             ],
           },

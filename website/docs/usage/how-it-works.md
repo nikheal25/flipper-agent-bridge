@@ -21,7 +21,7 @@ flowchart LR
 
 | Part | What it does |
 |---|---|
-| **Hooks** | Setup adds them to Claude Code, Cursor and pi. On every prompt, tool call and end of turn, the agent runs a hook, and the hook sends one line to the daemon. A hook never blocks the agent. |
+| **Hooks and the pi extension** | Setup adds hooks to Claude Code and Cursor, and an extension to pi. On every prompt, tool call and end of turn, they send one line to the daemon. They never slow the agent, except while a permission question waits for your answer, up to 10 minutes. |
 | **The daemon** | Keeps one row per session and sends each change to the Flipper. It **starts at login** and keeps running. |
 | **The app** | Shows the rows, buzzes, and sends your button presses back. It is a normal Flipper app on the SD card. The Flipper keeps its **official firmware**. |
 | **MCP** | Any other agent can call the daemon's tools to show a row or ask you a question. See [Other agents](mcp.md). |
@@ -79,7 +79,7 @@ When the turn ends, the daemon checks whether you queued a line on the Flipper. 
 | You turn the link off | It **stays off, also after a restart**, until you turn it on. |
 | The Mac restarts | The daemon starts at login. The next agent message connects. |
 
-You can change these times in [Settings](settings.md#on-the-computer).
+You can change these times in [Settings](settings.md#daemon-settings-configjson).
 
 ## What leaves your computer
 
