@@ -172,7 +172,7 @@ wheels = [
 
 [[package]]
 name = "flipper-agent-bridge"
-version = "1.0.16"
+version = "1.0.17"
 source = { editable = "." }
 dependencies = [
     { name = "bleak" },

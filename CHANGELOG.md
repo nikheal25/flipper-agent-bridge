@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.17] - 2026-12-13
+
+- CODEOWNERS: every pull request asks the maintainer for a review.
+- First tagged release on GitHub.
+
 ## [1.0.16] - 2026-12-13
 
 - Use it is a full reference: every screen, tab and field in tables.
@@ -148,8 +153,9 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/ed9cb5a...HEAD
-[1.0.16]: https://github.com/nikheal25/flipper-agent-bridge/compare/ed9cb5a...HEAD
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.17...HEAD
+[1.0.17]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.17
+[1.0.16]: https://github.com/nikheal25/flipper-agent-bridge/commit/f4183ec
 [1.0.15]: https://github.com/nikheal25/flipper-agent-bridge/commit/ed9cb5a
 [1.0.14]: https://github.com/nikheal25/flipper-agent-bridge/commit/2def607
 [1.0.13]: https://github.com/nikheal25/flipper-agent-bridge/commit/1f3174c
