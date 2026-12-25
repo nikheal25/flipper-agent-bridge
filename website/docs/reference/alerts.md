@@ -1,14 +1,16 @@
 ---
 title: Alerts
 sidebar_label: Alerts
-description: Which event lights, buzzes, and plays a sound, and how a level cuts that down.
+description: The light, vibration and sound for each event, and how levels and switches limit them.
 ---
 
 # Alerts
 
-The app signals each message once, by the event it was when it arrived. Effects play in this order: backlight, LED, vibration, sound.
+The app gives at most one signal for each message. The event decides the signal. Effects play in this order: backlight, LED, vibration, sound.
 
 ## Events
+
+This table shows the signal for each event.
 
 | Event | What arrived | LED | Vibration | Sound | Wake | Default level |
 |---|---|---|---|---|---|---|
@@ -23,14 +25,14 @@ The app signals each message once, by the event it was when it arrived. Effects 
 | Subagent done | `ev=subagent_done` | cyan, double | single | blip-down | no | off |
 | Session open | `ev=session` | white, double | single | chirp | no | off |
 | Link lost | The computer link drops | red, double | long | warn | no | light |
-| Quiet | `quiet=1` without a signalling `ev`, replays, stats refreshes | none | none | none | no | fixed |
-| Nothing | `op=remove` and the answers that touch no session | none | none | none | no | fixed |
+| Quiet | `quiet=1` without an `ev` that gives a signal, replayed rows, stats updates | none | none | none | no | fixed |
+| Nothing | `op=remove`, and computer replies that change no session | none | none | none | no | fixed |
 
-Done, Failed, Needs you and Update signal only when the message is not quiet. A message that opens a question is always Question. Otherwise a known `ev` wins over `state` and `quiet`.
+Done, Failed, Needs you and Update give a signal only if the message is not quiet. A message that opens a question is always a Question event. For all other messages, a known `ev` has priority over `state` and `quiet`.
 
 ## Levels
 
-The level cuts down what the event can do. It never adds an effect.
+A level limits the effects of an event. It never adds an effect.
 
 | Level | Effect |
 |---|---|
@@ -42,13 +44,32 @@ The level cuts down what the event can do. It never adds an effect.
 
 ## Switches
 
-| Switch | Effect |
+After the level applies, the switches remove effects. Only Alert banner adds an effect.
+
+| Switch | Default | Effect |
+|---|---|---|
+| Sound, Vibration, LED, Wake screen | on | Each switch controls one effect for all events. When it is off, no event has that effect. |
+| Silence | off | Removes sound and vibration from every event |
+| Night mode | off | Removes sound only |
+| Alert banner | buzz+sound | Shows a 3-second banner for an event that vibrates or plays a sound, but not for the session on the screen. Other choices: `off`, `all`. |
+
+Night mode has two other triggers. The Night mode setting under General on the Flipper turns it on all day. `night=1` from the computer turns it on during the night hours.
+
+Tool calls give at most one signal per second. The Flipper's own volume, vibration, LED brightness and silent mode also apply.
+
+:::note
+`flipper_alert` and `flipper-bridge alert` call the firmware `System.PlayAudiovisualAlert` and **bypass these tables**.
+:::
+
+## Question reminder
+
+While a question waits, the LED blinks and the Flipper vibrates again. The reminder makes no sound.
+
+| Setting | Default |
 |---|---|
-| Sound, Vibration, LED, Wake screen | A master that is off removes that effect from every event |
-| Silence | Removes sound and vibration from every event |
-| Night mode | Removes sound only. The General row applies it all day. `night=1` from the computer applies it during its night hours. |
-| Alert banner | An event that vibrates or makes a sound also shows a banner. The setting changes that: [Settings](../usage/settings.md#on-the-flipper). |
+| Buzz again | every 2 min |
+| Buzz at most | 3 times |
+| Keep blinking | 5 min |
+| Blink colour | yellow |
 
-Tool calls and quiet events signal at most once a second. The Flipper's own volume, vibration, LED brightness and silent mode apply on top.
-
-`flipper_alert` and `flipper-bridge alert` call the firmware `System.PlayAudiovisualAlert` and bypass these tables. Levels and the question reminder: [Settings](../usage/settings.md).
+A [profile](../usage/settings.md#profile) sets Sound, Vibration, LED, Wake screen and all the levels at one time. The levels in the events table are those of the Normal profile. To change a level, a switch or the reminder, see [Settings](../usage/settings.md#on-the-flipper).

@@ -14,7 +14,7 @@ const baseUrl = process.env.DOCUSAURUS_BASE_URL || `/${project}/`;
 const repoUrl = `https://github.com/${org}/${project}`;
 
 const description =
-  'Flipper Agent Bridge shows your AI coding agent sessions (Claude Code, Cursor, pi, any MCP client) ' +
+  'Flipper Agent Bridge shows your AI coding agent sessions (Claude Code, Cursor, pi, any other AI agent) ' +
   'on a Flipper Zero over Bluetooth LE. Answer their questions with the Flipper buttons.';
 
 /** @type {import('@docusaurus/types').Config} */
@@ -93,8 +93,9 @@ const config = {
         title: 'Flipper Agent Bridge',
         items: [
           {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
-          {to: '/docs/usage/getting-started', label: 'Install', position: 'left'},
-          {to: '/docs/architecture/overview', label: 'For developers', position: 'left'},
+          {to: '/docs/usage/install', label: 'Install', position: 'left'},
+          {to: '/docs/usage/troubleshooting', label: 'Troubleshooting', position: 'left'},
+          {to: '/docs/contributing', label: 'Contributing', position: 'left'},
           {href: repoUrl, label: 'GitHub', position: 'right'},
         ],
       },
@@ -102,21 +103,31 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Docs',
+            title: 'Get started',
             items: [
-              {label: 'Introduction', to: '/docs/intro'},
-              {label: 'Install', to: '/docs/usage/getting-started'},
-              {label: 'Use it', to: '/docs/usage/the-screen'},
+              {label: 'Quickstart', to: '/docs/quickstart'},
+              {label: 'Install', to: '/docs/usage/install'},
               {label: 'How it works', to: '/docs/usage/how-it-works'},
-              {label: 'Help', to: '/docs/usage/troubleshooting'},
+              {label: 'Supported agents', to: '/docs/usage/supported-agents'},
             ],
           },
           {
-            title: 'More',
+            title: 'Features',
             items: [
+              {label: 'Agent sessions', to: '/docs/agent-sessions'},
+              {label: 'Flipper tools for agents', to: '/docs/flipper-tools'},
+              {label: 'Launch, infrared and NFC', to: '/docs/launch-infrared-nfc'},
               {label: 'Settings', to: '/docs/usage/settings'},
-              {label: 'Other agents (MCP)', to: '/docs/usage/mcp'},
-              {label: 'For developers', to: '/docs/architecture/overview'},
+            ],
+          },
+          {
+            title: 'Help',
+            items: [
+              {label: 'Troubleshooting', to: '/docs/usage/troubleshooting'},
+              {label: 'FAQ', to: '/docs/usage/faq'},
+              {label: 'Report a bug', to: '/docs/contributing#report-a-bug'},
+              {label: 'Security model', to: '/docs/architecture/security'},
+              {label: 'For developers', to: '/docs/developers'},
             ],
           },
           {
@@ -126,12 +137,12 @@ const config = {
               {label: 'Issues', href: `${repoUrl}/issues`},
               {label: 'Contributing', to: '/docs/contributing'},
               {label: 'Changelog', href: `${repoUrl}/blob/main/CHANGELOG.md`},
-              {label: 'Security model', to: '/docs/architecture/security'},
-              {label: 'llms.txt', href: 'pathname:///llms.txt'},
+              {label: 'MIT license', href: `${repoUrl}/blob/main/LICENSE`},
+              {label: 'Docs for AI agents (llms.txt)', href: 'pathname:///llms.txt'},
             ],
           },
         ],
-        copyright: `Version ${version} · macOS tested · official Flipper firmware 1.5.x · MIT licence`,
+        copyright: `Version ${version} · macOS tested · official Flipper firmware 1.5.x · MIT license`,
       },
       prism: {
         theme: prismThemes.github,

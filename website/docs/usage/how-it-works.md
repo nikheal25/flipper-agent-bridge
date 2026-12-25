@@ -1,38 +1,36 @@
 ---
 title: How it works
 sidebar_label: How it works
-description: The parts of Flipper Agent Bridge, how a question reaches you, when the Bluetooth link is up, and what leaves your computer.
+description: The parts of Flipper Agent Bridge, how permission prompts and questions reach you, when Bluetooth is connected, and what data leaves your computer.
 ---
 
 # How it works
 
-Three pieces work together: your **agents**, a small background program on your Mac called **the daemon**, and the **Agent Bridge app** on the Flipper. You install all three with one setup command, and none of them needs your attention afterwards.
+Flipper Agent Bridge (the bridge) shows your AI agent sessions on a Flipper Zero over Bluetooth. It has three parts: the hooks or the extension in your **agents**, a background program on your computer called **the daemon**, and the **Agent Bridge app** on the Flipper. The setup command in the [Quickstart](getting-started.md) installs all three.
 
 ## Components
 
-The diagram reads from left to right. Each agent reports what it does to the daemon. The daemon is the only program that talks to the Flipper, over **one Bluetooth link**. So several agents and many sessions **share one Flipper**.
+The diagram shows the three parts.
 
-```mermaid
-flowchart LR
-  CC[Claude Code] -- hooks --> D
-  CU[Cursor] -- hooks --> D
-  PI[pi] -- extension --> D
-  MC[Any MCP agent] -- MCP --> D
-  D[Daemon on your Mac] <-- Bluetooth LE --> F[Agent Bridge app on the Flipper]
-```
+<Architecture />
+
+Point at a session in the diagram, or click the Flipper, to see the messages move. Each agent reports its work to the daemon. All sessions share the daemon's **one Bluetooth connection** to the Flipper.
 
 | Part | What it does |
 |---|---|
-| **Hooks and the pi extension** | Setup adds hooks to Claude Code and Cursor, and an extension to pi. They report each prompt, tool call and end of turn to the daemon, and **never slow the agent**. Only a permission question waits, for your answer. |
-| **The daemon** | Keeps one row per session and sends each change to the Flipper. It **starts at login** and keeps running. |
+| **Hooks and the pi extension** | A hook is a command that an agent runs when a certain event happens. Claude Code and Cursor have hooks. pi has an extension instead. They report each prompt, tool call and end of turn to the daemon. If the Flipper is not connected, **your agent continues to work**. |
+| **The daemon** | Keeps one row (one line on the Flipper's home screen) for each session and sends each change to the Flipper. On macOS, it **starts when you log in**. On Linux, it starts with the next agent session. |
 | **The app** | Shows the rows, buzzes, and sends your button presses back. It is a normal Flipper app on the SD card. The Flipper keeps its **official firmware**. |
-| **MCP** | **Optional.** Any other agent can call the daemon's tools to show a row or ask you a question. See [Other agents](mcp.md). |
 
-Claude Code, Cursor and pi already have a way to tell outside programs what they do: hooks and extensions. The bridge uses them, so **your agents need no change and no plugin**. The agent runs exactly as before; the bridge only listens and, when you allow it, answers.
+The daemon also gives agents the **Flipper tools**. They let an agent ask you a question or use the Flipper.
 
-## How a question is answered
+- **Claude Code and pi:** after setup, the sessions show on the Flipper and the agent has the tools.
+- **Cursor:** after setup, the sessions show on the Flipper. To get the tools, you add the [MCP server](mcp.md).
+- **Codex and other agents:** you add the MCP server. A session shows only after the agent uses a tool to send its status or a question.
 
-This is what happens when Claude Code wants to run a command that needs your permission. Read the diagram from top to bottom: each arrow is one message, in the order it is sent.
+## How a permission prompt is answered
+
+This applies to **Claude Code**. Cursor and pi ask for permission only on the computer. In this example, Claude Code wants to run a command. It asks on the Flipper **and in the terminal** at the same time.
 
 ```mermaid
 sequenceDiagram
@@ -40,67 +38,111 @@ sequenceDiagram
   participant D as Daemon
   participant F as Flipper
   actor You
+  Note over A: The terminal also asks
   A->>D: Allow Bash: git push?
-  D->>F: question with Allow and Deny
+  D->>F: prompt with Allow and Deny
   F->>You: buzz
   You->>F: OK on Allow
   F->>D: Allow
   D->>A: allow
-  Note over A: The terminal asks at the same time. The first answer wins.
 ```
 
-1. Claude Code wants to run a command and runs its permission hook.
-2. The daemon puts the question on the Flipper. The Flipper buzzes.
-3. You press **OK** on Allow or Deny. The answer goes back to Claude Code.
-4. If you answer in the terminal first, the question **leaves the Flipper**.
+The first answer wins, and the other prompt closes. If you do not answer for 10 minutes, the prompt closes on the Flipper, and the terminal still asks. If the Flipper is not connected, answer in the terminal.
 
-**The terminal is never blocked.** The question shows in both places, and the first answer wins. If the Flipper is away or the link is off, everything works in the terminal as it did before.
+<Screen src="/img/permission.png" alt="The permission prompt on the Flipper: Allow Bash?, the command, and the options Allow and Deny" caption="A Claude Code permission prompt." />
 
-<Screen src="/img/permission.png" alt="The question on the Flipper: Allow Bash?, the command, and the options Allow and Deny" caption="A Claude Code permission question." />
+For the buttons and the exceptions, see [Answer permission prompts](questions.md).
 
-## How a turn is shown
+## How a question from an agent is answered
 
-A turn is one prompt and everything the agent does until it stops. During the turn, the row on the Flipper follows the agent step by step: Working when the prompt arrives, the name of each tool as it runs, Done or Failed at the end.
+An agent that has the Flipper tools can also ask its own question, such as "Commit the changes?". It does this when you tell it to. The agent calls the tool flipper_ask with up to four options and waits for your answer.
 
 ```mermaid
 sequenceDiagram
-  participant A as Claude Code
+  participant A as Agent
   participant D as Daemon
   participant F as Flipper
-  A->>D: new prompt
-  D->>F: row: Working, your prompt
-  A->>D: tool call: Bash
-  D->>F: row: Bash, the command
-  A->>D: turn ends, with the answer
-  D->>F: row: Done, the answer
-  F->>F: buzz
-  D->>A: a queued line, if you sent one
+  actor You
+  A->>D: flipper_ask: Commit the changes?
+  D->>F: question with the options
+  F->>You: buzz
+  You->>F: OK on Commit only
+  F->>D: Commit only
+  D->>A: Commit only
 ```
 
-<Screen src="/img/home-list.png" alt="The session list on the Flipper, one row per agent session" caption="The rows follow each turn as it runs." />
+If you do not answer in 2 minutes, the tool tells the agent that the time ran out. It never reports an option that you did not select. The agent then decides what to do. See [Let an agent ask you a question](ask-a-question.md).
 
-When the turn ends, the daemon checks whether you sent a line from the Flipper's Queue. If you did, the agent **goes on with that line** instead of stopping. If not, nothing happens.
+## How the Flipper shows progress
+
+A turn is one prompt and all the work that the agent does until it stops. The row on the Flipper changes during the turn.
+
+```mermaid
+sequenceDiagram
+  actor You
+  participant A as Agent
+  participant D as Daemon
+  participant F as Flipper
+  You->>A: prompt
+  A->>D: the turn starts
+  D->>F: row shows Working
+  A->>D: tool call: Bash
+  D->>F: row shows Bash
+  A->>D: the turn ends
+  D->>F: row shows Done, buzz
+```
+
+If the turn fails, the row shows **Failed**.
+
+You can send a [saved message](saved-messages.md), such as "Run the tests", from the Flipper during a turn. Claude Code and Cursor get the message when the turn ends, and then **continue to work**. pi gets the message immediately, during the turn.
 
 ## When Bluetooth is connected
 
-Bluetooth costs battery on the Flipper, so the daemon keeps the link up only while agents are busy. You never connect by hand: the first message after a quiet stretch connects again.
+The daemon connects automatically, and only while your agents are active.
 
 | Moment | What happens |
 |---|---|
-| An agent sends something | The daemon connects, and the app **opens by itself** on the Flipper. |
-| 15 minutes without agent activity | Bluetooth **turns off to save battery**. The next message connects again. |
-| The link drops, for example when you walk away | The app waits 30 seconds, then closes. It opens again with the next message. |
-| You turn the link off | It **stays off, also after a restart**, until you turn it on. |
-| The Mac restarts | The daemon starts at login. The next agent message connects. |
+| **An agent sends an update** | The daemon connects, and the app **opens** on the Flipper automatically. |
+| **15 minutes without agent activity** | The daemon **disconnects to save the battery**. It connects again when an agent sends an update. |
+| **The connection is lost**, for example when you walk away | The app waits 30 seconds and then closes. When the Flipper is nearby again, the next agent update opens it. |
+| **You open another Flipper app** | The next agent update can close that app and open Agent Bridge. To prevent this, turn off the connection first (next row). |
+| **You [turn off the connection](settings.md#turn-off-the-connection)** | The connection **stays off until you turn it on** from the computer, even after a restart. |
 
-The defaults suit most people. To change the times, see [Settings](settings.md#daemon-settings-configjson).
+To change the 15 minutes, see [Daemon settings](settings.md#daemon-settings-configjson). To change the 30 seconds, change **Link lost** in [Settings, General](settings.md#general) on the Flipper.
 
 ## Privacy
 
-**Only what the screen shows**: the start of each prompt, the tool lines, the answers and the questions. It goes over Bluetooth to the Flipper and **nowhere else**: no server, no cloud.
+The bridge sends data from your computer **only to the Flipper, over Bluetooth**. The bridge itself sends nothing to the internet.
+
+### What goes to the Flipper
+
+The table shows each type of data.
+
+| Data | When |
+|---|---|
+| **Session data**: the start of each prompt, the tool calls, the answers and the questions. Also the folder, model, cost and plan usage. | While an agent works. |
+| **File names, file text and diffs** | When you open the Files or Diff tab of a session on the Flipper. |
+| **Names and descriptions of your launch templates** (a saved agent, folder and prompt) | When you open the Launch screen on the Flipper. |
+| **Files, button presses and infrared commands that an agent sends** | When the agent uses the Flipper tools. |
+| **Infrared commands for your lamp** | When the state of an agent changes, if you set up the [infrared status light](infrared.md). |
+| **The Agent Bridge app and your settings** | When you run setup or change a setting on the computer. |
+
+### What an agent can read
+
+Through the hooks and the pi extension, an agent gets only your Allow or Deny and the saved messages that you send. **An agent with the Flipper tools can read more**: the Flipper's screen, which can show your other sessions, and the files on its SD card. What the agent reads becomes part of your conversation with it, so it can go to the agent's AI service.
 
 :::warning
-Anything you type into an agent can show on the Flipper's screen, including a secret. Keep the Flipper where only you can see it.
+Text that you type into an agent, including secrets, can appear on the Flipper's screen. Keep the Flipper where only you can see it.
 :::
 
-The details are in [Security](../architecture/security.md).
+For details, see [Security](../architecture/security.md).
+
+## Next steps
+
+Read one of these pages next.
+
+<Cards>
+  <Card title="View sessions on the Flipper" href="/docs/usage/the-screen" img="tab-now.png">What the Flipper shows, and what each button does.</Card>
+  <Card title="Supported agents" href="/docs/usage/supported-agents" img="home-list.png">What Claude Code, Cursor and pi each show on the Flipper.</Card>
+  <Card title="Troubleshooting" href="/docs/usage/troubleshooting" icon="plug">Fix a missing row, prompt or connection.</Card>
+</Cards>

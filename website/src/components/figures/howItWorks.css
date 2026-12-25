@@ -1,0 +1,260 @@
+/* The "How it works" figure. Colours are tokens, so the light and dark themes share one drawing. */
+.fab-fig {
+  --fab-accent: #ff9a2e;
+  --fab-glass: #0c0c0c;
+  --fab-lcd: #ff9a2e;
+  --fab-lcd-shade: #d9740a;
+  --fab-lcd-edge: #6b3300;
+  --fab-ink: #1d1206;
+  --fab-bezel: #050505;
+  --fab-led: #5fd38d;
+}
+
+html[data-theme='light'] .fab-fig,
+.fab-fig[data-theme='light'] {
+  --fab-accent: #c45c00;
+  --fab-glass: #efefec;
+  --fab-bezel: #1d1611;
+  --fab-led: #2fa866;
+  --anatomy-page: #f2f2ef;
+  --anatomy-card: #fbfbfa;
+  --anatomy-text: #57575a;
+  --anatomy-strong: #18181a;
+  --anatomy-muted: #8c8c90;
+  --anatomy-paper: #fbfbfa;
+  --anatomy-face: #ffffff;
+  --anatomy-top: #ffffff;
+  --anatomy-shade-0: #dcdcd9;
+  --anatomy-shade-1: #e5e5e2;
+  --anatomy-shade-2: #ededea;
+  --anatomy-shade-3: #f4f4f1;
+  --anatomy-lit-top: #ffffff;
+  --anatomy-lit-shade: #eeeeeb;
+  --anatomy-hi: #26262a;
+  --anatomy-mid: #8a8a8f;
+  --anatomy-lo: #b4b4b8;
+  --anatomy-faint: #d4d4d6;
+  --anatomy-lit: #000000;
+  --anatomy-halo: #8a8a80;
+  --anatomy-halo-opacity: 0.32;
+  --anatomy-dot: #3a3a3e;
+}
+
+.fab-fig {
+  max-width: 880px;
+  margin: 0 auto 1.5rem;
+}
+
+.fab-fig .iso-figure {
+  margin: 0;
+}
+
+.fab-fig .iso-legend {
+  font-size: 0.85rem;
+}
+
+.fab-fig .iso-plate {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--anatomy-faint);
+}
+
+.fab-fig .iso-figure,
+.fab-fig .iso-legend {
+  font-family: inherit;
+}
+
+/* the Flipper's orange buttons and dark bezel */
+.fab-fig .fab-orange > .iso-fill,
+.fab-fig .fab-orange > .iso-shade {
+  fill: var(--fab-lcd-shade);
+}
+
+.fab-fig .fab-orange > .iso-top {
+  fill: var(--fab-lcd);
+}
+
+.fab-fig .fab-orange > .iso-edge,
+.fab-fig .fab-orange > .iso-crease,
+.fab-fig .fab-orange > .iso-bevel,
+.fab-fig .fab-glyph {
+  stroke: var(--fab-lcd-edge);
+}
+
+.fab-fig .fab-bezel {
+  fill: var(--fab-bezel);
+  stroke: var(--anatomy-hi);
+  stroke-width: var(--anatomy-weight);
+}
+
+.fab-fig .fab-stage {
+  outline: none;
+  cursor: pointer;
+}
+
+.fab-fig .fab-stage:focus-visible {
+  outline: 2px solid var(--fab-accent);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+/* the monitor */
+.fab-fig .fab-glass {
+  fill: var(--fab-glass);
+  stroke: none;
+}
+
+.fab-fig .fab-pane-box {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+  transition: stroke 240ms var(--anatomy-ease);
+}
+
+.fab-fig .fab-pane-bar {
+  stroke: var(--anatomy-faint);
+}
+
+.fab-fig .fab-rule {
+  stroke: var(--anatomy-lo);
+  stroke-width: 0.9px;
+}
+
+.fab-fig .fab-text {
+  fill: var(--anatomy-mid);
+  font-family: var(--anatomy-mono);
+  letter-spacing: 0.02em;
+  transition: fill 240ms var(--anatomy-ease);
+}
+
+.fab-fig .fab-name {
+  fill: var(--anatomy-hi);
+  font-weight: 600;
+}
+
+.fab-fig .fab-lamp {
+  fill: var(--anatomy-lo);
+  stroke: none;
+  transition: fill 240ms var(--anatomy-ease);
+}
+
+.fab-fig .fab-power {
+  fill: var(--anatomy-mid);
+}
+
+.fab-fig .fab-cell {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+  transition:
+    fill 240ms var(--anatomy-ease),
+    stroke 240ms var(--anatomy-ease);
+}
+
+.fab-fig .fab-pane.is-on .fab-pane-box {
+  stroke: var(--fab-accent);
+}
+
+.fab-fig .fab-pane.is-on .fab-lamp,
+.fab-fig .fab-lamp.is-on,
+.fab-fig .fab-cell.is-on {
+  fill: var(--fab-accent);
+}
+
+.fab-fig .fab-cell.is-on {
+  stroke: var(--fab-accent);
+}
+
+.fab-fig .fab-pane.is-on .fab-tool {
+  fill: var(--anatomy-hi);
+}
+
+.fab-fig .fab-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+/* the Flipper's display */
+.fab-fig .fab-lcd {
+  fill: var(--fab-lcd);
+  stroke: none;
+}
+
+.fab-fig .fab-ink {
+  stroke: var(--fab-ink);
+  stroke-width: 0.9px;
+}
+
+.fab-fig .fab-ink.fab-bold {
+  stroke-width: 1.5px;
+}
+
+.fab-fig .fab-ink-dot,
+.fab-fig .fab-row-dot {
+  fill: var(--fab-ink);
+  stroke: none;
+}
+
+.fab-fig .fab-row-bar {
+  fill: var(--fab-ink);
+  opacity: 0;
+  transition: opacity 220ms var(--anatomy-ease);
+}
+
+.fab-fig .fab-row.is-on .fab-row-bar {
+  opacity: 1;
+}
+
+.fab-fig .fab-row .fab-row-line,
+.fab-fig .fab-row .fab-row-dot {
+  transition:
+    stroke 220ms var(--anatomy-ease),
+    fill 220ms var(--anatomy-ease);
+}
+
+.fab-fig .fab-row.is-on .fab-row-line {
+  stroke: var(--fab-lcd);
+}
+
+.fab-fig .fab-row.is-on .fab-row-dot {
+  fill: var(--fab-lcd);
+}
+
+.fab-fig [data-view] {
+  transition: opacity 260ms var(--anatomy-ease);
+}
+
+.fab-fig .fab-stage[data-view='list'] [data-view='ask'],
+.fab-fig .fab-stage[data-view='ask'] [data-view='list'] {
+  opacity: 0;
+}
+
+.fab-fig .fab-led {
+  fill: var(--anatomy-lo);
+  stroke: none;
+  transition: fill 200ms var(--anatomy-ease);
+}
+
+.fab-fig .fab-led.is-on {
+  fill: var(--fab-led);
+}
+
+/* the link */
+.fab-fig .fab-link {
+  stroke: var(--anatomy-hi);
+  stroke-dasharray: 0.01 4;
+  stroke-width: 1.5px;
+}
+
+.fab-fig .fab-pulse {
+  fill: var(--fab-accent);
+  stroke: var(--anatomy-paper);
+  stroke-width: 1px;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab-fig * {
+    transition: none !important;
+  }
+}

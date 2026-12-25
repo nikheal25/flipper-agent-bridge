@@ -1,112 +1,151 @@
 ---
-title: Launch and schedule
-sidebar_label: Launch and schedule
-description: Save an agent, a folder and a prompt as a template, and start it from the Flipper, the command line, a schedule, an NFC tag or a remote.
+title: Launch and schedule agents
+sidebar_label: Launch and schedule agents
+description: Save an agent, a folder and a prompt as a template, and start it from the Flipper, the command line, a schedule, an NFC tag or a TV remote.
 ---
 
-# Launch and schedule
+# Launch and schedule agents
 
-A **launch template** starts a new agent session in a folder, with a prompt you wrote. Start it from the Flipper's Launch screen, the command line, a schedule, an [NFC tag](nfc.md) or a [TV remote](infrared.md). The new session shows on the Flipper like any other.
-
-Templates are **optional**: setup creates none, and agents you start yourself show as usual.
+You can save a task for an AI agent on your computer and start it later, from the Flipper, from the computer or at a set time. The saved task is a **launch template**: an agent, a folder and a prompt.
 
 :::warning
-A template runs an agent **with your rights and nobody watching**. Give it a narrow prompt and a folder you would let it work in alone. Anyone holding the Flipper can start your templates. To stop every start at once, see [Turn launching off](#turn-launching-off).
+A template runs an agent **with your permissions. It can run while nobody watches**. Give it a narrow prompt. Choose a folder where you can let the agent work alone. Any person who holds the Flipper can start your templates. To block all starts, see [Turn launching off](#turn-launching-off).
 :::
+
+## Before you begin
+
+Check that you have these things.
+
+- The bridge, installed with the [Quickstart](getting-started.md).
+- An agent that works in your terminal: Claude Code, Codex, Gemini or Cursor's cursor-agent. Start it once and sign in.
+- For a start from the Flipper: the Flipper on and near your computer. A start from the command line or a schedule works without the Flipper.
 
 ## Create a template
 
-This template reviews yesterday's commits in my-app every weekday at 9:00:
+This example lists the risks in yesterday's commits, every weekday at 9:00. Do these steps in a terminal on your computer.
 
-```sh
-flipper-bridge launch add "Morning review" --description "Risks in yesterday's commits" --cwd ~/code/my-app --prompt "Review yesterday's commits and list risks" --schedule "0 9 * * 1-5"
-```
+<Steps>
 
-To see your templates, with their schedule and next run:
+1. Create the template. Replace ~/code/my-app with the folder of your project. The run is headless: it has no window, so it cannot ask you for permission. The two **--arg** options let Claude Code use git log and git show.
 
-```sh
-flipper-bridge launch list
-```
+   ```sh
+   flipper-bridge launch add "Morning review" --description "Risks in yesterday's commits" --cwd ~/code/my-app --prompt "Review yesterday's commits and list risks" --schedule "0 9 * * 1-5" --arg=--allowedTools --arg="Bash(git log:*),Bash(git show:*)"
+   ```
+
+2. Start it now, to test it.
+
+   ```sh
+   flipper-bridge launch run "Morning review"
+   ```
+
+3. Open the Agent Bridge app on the Flipper (**Apps, Tools, Agent Bridge**). Its home screen has one row for each agent session. While Claude Code works, its session has a row. When the run ends, a row named Morning review shows **Done** and the end of the output.
+
+4. Check the schedule. The line of the template shows **next** and the date and time of the next run.
+
+   ```sh
+   flipper-bridge launch list
+   ```
+
+</Steps>
+
+### Options
+
+The name, **--cwd** and **--prompt** are required. If a value breaks a limit, the command shows an error.
 
 | Option | What it sets |
 |---|---|
-| **--description** | A short line for the Flipper, up to 40 characters. |
-| **--cwd** | The folder the agent starts in. |
-| **--prompt** | What the agent is asked to do. |
+| **The name** | Up to 24 characters. Use only English letters, digits, spaces and common symbols, but not &#124;. |
+| **--cwd** | The folder the agent starts in. It must exist. |
+| **--prompt** | The task for the agent, up to 8000 characters. It must not start with a hyphen (-). |
+| **--description** | A short line for the Flipper, up to 40 characters, with the same rules as the name. |
 | **--agent** | claude (the default), codex, gemini or cursor-agent. |
-| **--mode** | headless (the default) or terminal. See [Modes](#modes). |
-| **--schedule** | When it starts by itself. See [Schedule](#schedule). |
-| **--arg** | An extra argument for the agent. Repeat it for more. |
-| **--max-running** | How many runs of this template may run at once. |
-| **--replace** | Overwrite a template with the same name. |
+| **--mode** | headless (the default, no window) or terminal (opens a Terminal window). See [Modes](#modes). |
+| **--schedule** | The times when the template starts automatically. See [Schedule](#schedule). |
+| **--arg** | An extra argument for the agent program. To add more arguments, repeat the option. If an argument starts with a hyphen, put an equals sign after **--arg**. |
+| **--max-running** | The maximum number of headless runs of this template at the same time, 1 to 8. The default is 1. |
+| **--replace** | Replaces the template that has the same name. |
 
-The prompt may hold \{date\}, \{time\}, \{project\} and \{cwd\}. They are filled in when the run starts.
+The prompt can contain \{date\}, \{time\}, \{project\} (the name of the folder) and \{cwd\} (the full path of the folder). The bridge fills them in when the run starts.
+
+:::tip Ready-made templates
+The repository has five templates that use the Flipper's radios and readers, such as "Scan the air". See [Identify signals and cards](sense.md#start-a-task-from-the-flipper).
+:::
 
 ## Start a template
 
+You can start a template in the ways below. You can also start it with a [schedule](#schedule), an [NFC tag](nfc.md#start-a-template-with-a-tag) or a [TV remote](infrared.md#answer-with-a-tv-remote). An agent that has the [Flipper tools](mcp.md#available-tools) can start one too.
+
 ### From the Flipper
 
-Press **Right** on the home list, or pick the Launch row. The list shows your first eight templates and when each runs next.
+On the home screen of the Agent Bridge app, press **Right** or select the Launch row. The Launch screen shows your first eight templates and the next run time of each.
+
+<Steps>
 
 1. Pick a template with **Up** and **Down**.
 2. Press **OK**. The Flipper shows the template's description.
 3. Press **OK** again to start it. **Back** cancels.
 
-The Flipper says "Started", or why it did not start.
+</Steps>
+
+A small triangle to the left of a name means that the template runs now. After a start, the Flipper shows **Started**, or **Opened in Terminal** in terminal mode. The table shows the messages that need an action.
+
+| The Flipper says | Why, and what to do |
+|---|---|
+| **Already running** | This template reached its maximum number of runs. Wait until a run ends. |
+| **Too many runs** | All templates together reached the maximum. Wait until a run ends. |
+| **Disabled** | You turned the template off. See [Manage templates](#manage-templates). |
+| **Launching is off** | You turned all launching off. See [Turn launching off](#turn-launching-off). |
+| **Folder missing** | The template's folder does not exist. |
+| **The computer did not answer** | The run can still start. To check, [list the runs](#from-the-command-line). |
+| **No computer link** | The connection is down. See [Troubleshooting](troubleshooting.md#bluetooth-connection). |
+| **... not found** | The bridge cannot find the agent program. Install it, or add its folder to **path** in [the template file](#the-template-file). |
+| **Terminal mode needs macOS** | Use headless mode on this computer. |
+| **Start failed** | The agent program did not start. Start the agent in a terminal to see the cause. |
 
 ### From the command line
 
-```sh
-flipper-bridge launch run "Morning review"
-```
-
-To see what ran, when, and where its output went:
+To start a template, use the run command from [step 2](#create-a-template). To list the recent runs:
 
 ```sh
 flipper-bridge launch runs
+```
+
+Each line shows the start time, the template, the process ID (pid), the state, where the start came from, and the log file. A run that ended shows **exit** and the exit code in place of **running**.
+
+```text title="Output"
+2026-12-26 09:00:00  Morning review            pid 12345   running   cli      /Users/you/.config/flipper-agent-bridge/runs/20261226-090000-morning-review.log
 ```
 
 ### When a run ends
 
-A headless run gets a row named after its template. When it ends, the row shows **Done** with the end of the output, or **Failed** with the exit code. The next run replaces the row.
+When a headless run ends, the Flipper shows a row with the name of the template. The row shows **Done** or **Failed**, with the last part of the output. The next run replaces the row. The full output is in the log file. During the run, Codex and Gemini have no session row, unless they [show their status](agent-status.md).
 
-| The Flipper says | Why |
-|---|---|
-| **Started** | The run is alive. |
-| **Opened in Terminal** | A terminal run opened its window. |
-| **Already running** | This template already runs as often as it may. |
-| **Too many runs** | All templates together run as often as they may. |
-| **Unknown template** | No template has that name. |
-| **Disabled** | The template is turned off. |
-| **Launching is off** | All launching is turned off. |
-| **Folder missing** | The template's folder does not exist. |
-| **No templates** | None saved yet. See [Create a template](#create-a-template). |
-| **The computer did not answer** | The run may still have started. Check the run list (below). |
-| **Not started** | The link is down. See [Help](troubleshooting.md#bluetooth-connection). |
-| **... not found** | The agent program is not installed where the bridge looks. |
-| **Terminal mode needs macOS** | Use headless mode on this computer. |
-| **Start failed** | The agent program could not start. Run it once by hand to see why. |
+### Stop a run
 
-A **Failed** row shows only the exit code. The whole output is in the run's log file, which this command lists:
+The bridge has no command that stops a run. In terminal mode, stop the agent in its window. For a headless run, find its pid with the list of runs, and end that process:
 
 ```sh
-flipper-bridge launch runs
+kill 12345
 ```
+
+This signals only the agent. A program that the agent started can continue.
 
 ## Modes
 
+The mode sets whether you can see the agent while it runs.
+
 | Mode | What happens |
 |---|---|
-| **headless** | The agent runs in the background with no window. Its output goes to a log file in ~/.config/flipper-agent-bridge/runs. The newest 20 logs stay. |
-| **terminal** | macOS opens Terminal in the folder with the agent, so you can watch and type. |
+| **headless** | The agent runs in the background. Its output goes to a log file in ~/.config/flipper-agent-bridge/runs. The bridge keeps the newest 20 logs. |
+| **terminal** | macOS opens a Terminal window and starts the agent there. You can watch and type. The Flipper shows no result row, and the limits on the number of runs do not apply. |
 
-:::caution A headless run cannot ask you
-Nobody is there to allow a tool, so a tool the agent is not already allowed to use is refused, and the run may fail. Allow the tools in the agent's own settings first. **The bridge never adds a flag that skips permission checks.**
+:::warning A headless run cannot ask you
+The run can fail if the agent needs a tool that you did not allow. Allow the tools before the run, in the agent's own settings or with **--arg**. The argument --allowedTools works only with Claude Code. **The bridge never adds a flag that skips permission checks.**
 :::
 
 ## Schedule
 
-A template with a schedule starts by itself at that time on the computer's clock. The schedule uses five fields, as in cron: minute, hour, day of month, month, day of week.
+A template with a schedule starts automatically at the set time on your computer's clock. The schedule has five fields, as in cron: minute, hour, day of month, month, day of week.
 
 | Schedule | Runs |
 |---|---|
@@ -115,41 +154,46 @@ A template with a schedule starts by itself at that time on the computer's clock
 | 0 9,13,17 * * * | 9:00, 13:00 and 17:00. |
 | */15 * * * * | Every 15 minutes. |
 | 0 8 * jan mon | 8:00 on Mondays in January. |
-| @daily, @hourly, @weekly, @weekdays, @monthly | As the name says. |
+| @hourly, @daily, @weekly, @monthly | At the start of each hour, day, week (Sunday) or month. |
+| @weekdays | 9:00, Monday to Friday. |
+
+If you set both a day of month and a day of week, the template runs on every day that matches one of them.
 
 :::note
-The daemon must run for a schedule to fire. Setup installs it as a login service, so it runs whenever you are logged in. A run missed while the Mac slept is not made up later.
+A schedule works only while the daemon, the bridge's background program on your computer, runs. On macOS, it starts when you log in. On other systems, it starts with the next agent session. If your computer sleeps at the scheduled time, that run does not happen later.
 :::
 
 ## Manage templates
 
-Show one template:
+To change a template, run the add command again with the same name, all its options and **--replace**. You can also edit [the template file](#the-template-file).
+
+To show all the values of one template:
 
 ```sh
 flipper-bridge launch show "Morning review"
 ```
 
-Delete it:
-
-```sh
-flipper-bridge launch remove "Morning review"
-```
-
-Turn one template off:
+To turn a template off:
 
 ```sh
 flipper-bridge launch disable "Morning review"
 ```
 
-Turn it on again:
+To turn it on again:
 
 ```sh
 flipper-bridge launch enable "Morning review"
 ```
 
+To delete it:
+
+```sh
+flipper-bridge launch remove "Morning review"
+```
+
 ### Turn launching off
 
-To block every start, from the Flipper, a schedule, a tag, a remote and the command line:
+This command blocks every start, also from a schedule or an agent. It does not stop a current run.
 
 ```sh
 flipper-bridge launch off
@@ -163,52 +207,43 @@ flipper-bridge launch on
 
 ## The template file
 
-Templates live in ~/.config/flipper-agent-bridge/launch.json. The bridge reads it again when it changes, so you can also edit it by hand.
+All templates are in one file, which you can edit yourself. The bridge reads the file again after each change. The Flipper lists the first eight templates, in the order of the file.
 
-```json
+```json title="~/.config/flipper-agent-bridge/launch.json"
 {
   "templates": [
     {
       "name": "Morning review",
       "description": "Risks in yesterday's commits",
       "cwd": "~/code/my-app",
-      "prompt": "Review yesterday's commits and list risks. Today is {date}.",
+      "prompt": "Review yesterday's commits and list risks.",
       "agent": "claude",
       "mode": "headless",
-      "schedule": "0 9 * * 1-5"
+      "schedule": "0 9 * * 1-5",
+      "args": ["--allowedTools", "Bash(git log:*),Bash(git show:*)"]
     }
   ]
 }
 ```
 
+The keys have the same meaning and limits as the [options](#options).
+
 <details>
-<summary>All keys</summary>
+<summary>More keys</summary>
 
 | Template key | Meaning |
 |---|---|
-| **name** | 1 to 24 characters, unique. The Flipper lists the first 8 templates. |
-| **description** | Optional, up to 40 characters. |
-| **cwd** | The start folder. It must exist when the run starts. |
-| **prompt** | Up to 8000 characters. May hold \{date\}, \{time\}, \{project\} and \{cwd\}. |
-| **agent** | claude (default), codex, gemini or cursor-agent. |
-| **mode** | headless (default) or terminal. |
-| **schedule** | Optional, as in [Schedule](#schedule). |
 | **enabled** | false turns the template off. |
-| **args** | Extra arguments for the agent. |
-| **command** | A list that replaces the agent's command. Where \{prompt\} appears, the prompt goes; otherwise it goes last. |
-| **max_running** | Runs of this template at once, 1 to 8. Default 1. |
+| **max_running** | The same as **--max-running**. |
+| **command** | A list that replaces the command of the agent. The bridge puts the prompt in place of \{prompt\}. Without \{prompt\}, the bridge adds the prompt at the end. |
 
 | Top-level key | Meaning |
 |---|---|
 | **enabled** | false stops every start. |
-| **max_running** | Runs of all templates at once, 1 to 16. Default 4. |
-| **keep_runs** | Run logs kept, 1 to 200. Default 20. |
-| **path** | More folders to look in for the agent program. |
+| **max_running** | Maximum headless runs of all templates at the same time, 1 to 16. Default 4. |
+| **keep_runs** | Number of run logs that the bridge keeps, 1 to 200. Default 20. |
+| **path** | More folders where the bridge looks for the agent program. |
 
 </details>
 
-A template with a mistake is skipped, and the others still load. This command shows the problem:
-
-```sh
-flipper-bridge launch list
-```
+The bridge skips a template that has an error. The list command in [step 4](#create-a-template) shows the error. If a template still does not start, see [Troubleshooting](troubleshooting.md#optional-features).
