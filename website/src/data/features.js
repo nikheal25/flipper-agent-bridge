@@ -176,7 +176,7 @@ export const groups = [
       },
       {
         title: 'NFC tags and badge',
-        text: 'Tap a tag to start a launch template. The Flipper can also require your badge, an NFC tag, before a risky command runs.',
+        text: 'Tap a tag to start a launch template. You can also make the Flipper ask for your badge, an NFC tag, before it approves a risky command.',
         img: 'settings-nfc.png',
         alt: 'Settings, General on the Flipper with the NFC row selected: Read tags, home and Launch',
         to: '/docs/usage/nfc',

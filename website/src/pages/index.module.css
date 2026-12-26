@@ -71,87 +71,14 @@
 /* The Flipper */
 
 .device {
-  --fz-face-a: #ffffff;
-  --fz-face-b: #f0ebe4;
-  --fz-lip-a: #ebe5dd;
-  --fz-lip-b: #d8cfc4;
   justify-self: center;
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   height: auto;
-  overflow: visible;
-  transform: rotate(-3deg);
-  filter: drop-shadow(0 28px 34px rgba(80, 40, 0, 0.24)) drop-shadow(0 5px 8px rgba(80, 40, 0, 0.14));
-}
-
-.fzFaceA {
-  stop-color: var(--fz-face-a);
-}
-
-.fzFaceB {
-  stop-color: var(--fz-face-b);
-}
-
-.fzLipA {
-  stop-color: var(--fz-lip-a);
-}
-
-.fzLipB {
-  stop-color: var(--fz-lip-b);
-}
-
-.fzShell {
-  stroke: #cfc6ba;
-  stroke-width: 1;
-}
-
-.fzEdge {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 1.5;
-  opacity: 0.9;
-}
-
-.fzBezel {
-  fill: #17100a;
-  stroke: #000000;
-  stroke-opacity: 0.35;
-}
-
-.fzKeys path,
-.fzKeys circle:not([fill]) {
-  fill: none;
-  stroke: #b85a00;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.fzKeys circle[fill] {
-  stroke: #c96400;
-  stroke-width: 1;
-}
-
-.fzLed {
-  fill: #49c87c;
-  stroke: #ffffff;
-  stroke-width: 1.5;
-}
-
-.fzName {
-  fill: #ee7800;
-  font-family: var(--ifm-font-family-base);
-  font-size: 21px;
-  font-style: italic;
-  font-weight: 800;
-  letter-spacing: 0.22em;
+  filter: drop-shadow(0 22px 30px rgba(80, 40, 0, 0.2));
 }
 
 [data-theme='dark'] .device {
-  --fz-face-a: #f6f1eb;
-  --fz-face-b: #ddd6cd;
-  --fz-lip-a: #d3cbc0;
-  --fz-lip-b: #b9b0a5;
   filter: drop-shadow(0 28px 36px rgba(0, 0, 0, 0.6));
 }
 
@@ -277,7 +204,6 @@
   }
 
   .device {
-    transform: none;
     justify-self: start;
   }
 

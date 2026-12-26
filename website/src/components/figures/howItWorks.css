@@ -14,7 +14,7 @@ html[data-theme='light'] .fab-fig,
 .fab-fig[data-theme='light'] {
   --fab-accent: #c45c00;
   --fab-glass: #efefec;
-  --fab-bezel: #1d1611;
+  --fab-bezel: #d9d5cf;
   --fab-led: #2fa866;
   --anatomy-page: #f2f2ef;
   --anatomy-card: #fbfbfa;
@@ -63,7 +63,7 @@ html[data-theme='light'] .fab-fig,
   font-family: inherit;
 }
 
-/* the Flipper's orange buttons and dark bezel */
+/* the Flipper's orange buttons and the frame of its screen */
 .fab-fig .fab-orange > .iso-fill,
 .fab-fig .fab-orange > .iso-shade {
   fill: var(--fab-lcd-shade);

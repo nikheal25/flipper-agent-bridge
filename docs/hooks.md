@@ -227,7 +227,7 @@ A hook fired inside a subagent carries `agent_id`. The main row is about the mai
 - `SubagentStart` and `SubagentStop` keep the Subs tab up to date.
 - `PreToolUse` inside a subagent keeps that subagent listed as running on the Subs tab. It does not touch the main row or its Feed, because the main turn may already be over.
 - `PostToolUseFailure` reaches the main row's Feed.
-- `PermissionRequest` inside a subagent shows as a question on the device. Claude Code shows no terminal prompt for a background subagent, so the Flipper is the place to answer it.
+- `PermissionRequest` inside a subagent sends a Needs you alert to the device, with no Allow / Deny. You answer it in Claude Code.
 - `Notification` updates the main row.
 
 ### Privacy

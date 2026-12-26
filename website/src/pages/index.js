@@ -22,71 +22,16 @@ const steps = [
   ['You answer', 'The Flipper buzzes and shows a permission prompt or a question. The daemon sends your answer to the agent. You can also answer a permission prompt in the terminal.'],
 ];
 
-/** A closed path through the points [x, y, radius], each corner rounded by its radius. */
-function rounded(points) {
-  return (
-    points
-      .map(([x, y, r], i) => {
-        const [px, py] = points[(i + points.length - 1) % points.length];
-        const [qx, qy] = points[(i + 1) % points.length];
-        const a = Math.hypot(px - x, py - y);
-        const b = Math.hypot(qx - x, qy - y);
-        const from = [x + ((px - x) / a) * r, y + ((py - y) / a) * r];
-        const to = [x + ((qx - x) / b) * r, y + ((qy - y) / b) * r];
-        return `${i ? 'L' : 'M'}${from[0].toFixed(1)} ${from[1].toFixed(1)}Q${x} ${y} ${to[0].toFixed(1)} ${to[1].toFixed(1)}`;
-      })
-      .join('') + 'Z'
-  );
-}
-
-// The Flipper from the front: a pointed left end, a round right end, and a lower lip along the bottom.
-const SHELL = rounded([[98, 6, 18], [470, 6, 30], [470, 202, 30], [80, 202, 18], [8, 134, 12], [8, 100, 12]]);
-const FACE = rounded([[98, 6, 18], [470, 6, 30], [470, 158, 0], [33.4, 158, 0], [8, 134, 12], [8, 100, 12]]);
-const ARROWS = [0, 90, 180, 270];
-
 /** A drawing of the Flipper with a real capture of its screen. */
 function Device() {
   return (
-    <svg
+    <img
       className={styles.device}
-      viewBox="0 0 478 208"
-      role="img"
-      aria-label="A Flipper Zero. Its screen shows the home screen: Agents 6, and one row for each session, with its state and tool">
-      <defs>
-        <linearGradient id="fz-face" x1="0" y1="0" x2="0.25" y2="1">
-          <stop offset="0" className={styles.fzFaceA} />
-          <stop offset="1" className={styles.fzFaceB} />
-        </linearGradient>
-        <linearGradient id="fz-lip" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" className={styles.fzLipA} />
-          <stop offset="1" className={styles.fzLipB} />
-        </linearGradient>
-        <radialGradient id="fz-key" cx="0.36" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#ffab47" />
-          <stop offset="1" stopColor="#ee7800" />
-        </radialGradient>
-      </defs>
-      <path className={styles.fzShell} d={SHELL} fill="url(#fz-lip)" />
-      <path d={FACE} fill="url(#fz-face)" />
-      <path className={styles.fzEdge} d="M33.4 158H470" />
-      <rect className={styles.fzBezel} x="106" y="26" width="212" height="118" rx="14" />
-      <rect x="119" y="39" width="186" height="93" rx="3" fill="#ff8c00" />
-      <image href={useBaseUrl('/img/home-list.png')} x="119" y="39" width="186" height="93" style={{imageRendering: 'pixelated'}} />
-      <g className={styles.fzKeys}>
-        <circle cx="386" cy="82" r="53" fill="url(#fz-key)" />
-        {ARROWS.map((turn) => (
-          <path key={turn} d="M-8 -31L0 -43L8 -31Z" transform={`translate(386 82) rotate(${turn})`} />
-        ))}
-        <circle cx="386" cy="82" r="22" />
-        <circle cx="386" cy="82" r="17" fill="url(#fz-key)" />
-        <circle cx="443" cy="138" r="15" fill="url(#fz-key)" />
-        <path d="M437 134h8a4.5 4.5 0 0 1 0 9h-7M437 134l4 -4M437 134l4 4" />
-      </g>
-      <circle className={styles.fzLed} cx="328" cy="148" r="3.2" />
-      <text className={styles.fzName} x="252" y="188" textAnchor="middle">
-        AGENT BRIDGE
-      </text>
-    </svg>
+      src={useBaseUrl('/img/flipper-hero.svg')}
+      width="684"
+      height="336"
+      alt="A Flipper Zero. Its screen shows the home screen: Agents 6, and one row for each session, with its state and tool"
+    />
   );
 }
 
