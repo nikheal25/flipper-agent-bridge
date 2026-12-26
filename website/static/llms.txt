@@ -27,7 +27,6 @@ Other commands an owner asks for: `flipper-bridge disconnect` closes the app on 
 - [Answer permission prompts](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/questions): answer a question on the Flipper; Claude Code permission prompts in both places.
 - [Send a saved message](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/saved-messages): send the agent a saved line from the Queue tab.
 - [Browse files and git changes](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/files-and-diff): browse the session folder and read each diff, read-only.
-- [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings): alerts on the Flipper, host settings in config.json, and turning the connection off.
 
 ## Flipper tools for agents
 
@@ -44,6 +43,18 @@ Other commands an owner asks for: `flipper-bridge disconnect` closes the app on 
 - [Launch and schedule agents](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/launch-and-schedule): start a new agent session from a named template, by hand, from the Flipper, over MCP, or on a schedule.
 - [Infrared status light and TV remote](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/infrared): a lamp that shows agent state, and a remote that answers questions or starts a template.
 - [NFC tags and badge](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/nfc): a tag that starts a template, and a badge that approves commands marked as risky.
+
+## Settings
+
+- [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings): how to open Settings on the Flipper, the rows of the first page, About and Reset to defaults.
+- [Choose an alert profile](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/profiles): Loud, Normal, Quiet and Silent, and what each profile sets.
+- [Mute sound and vibration](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/silence): the Silence switch, the other ways to turn off sound, and the night hours.
+- [Set the alert for each event](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/alerts): the eleven events, the five levels, the defaults and the LED colors.
+- [Set the question reminder](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/question-reminder): the blink and the extra buzzes while a question waits.
+- [General settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/general): the twelve rows of General, with values and defaults.
+- [Change settings from the terminal](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/terminal): the settings command and every key.
+- [Settings file on your computer](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/computer): the six keys that you can add to config.json.
+- [Disconnect the Flipper](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/disconnect): disconnect on the Flipper or with a command, and connect again.
 
 ## Help
 

@@ -8,7 +8,7 @@ description: Allow or deny a Claude Code permission prompt with the Flipper's bu
 
 Claude Code asks for your permission before it runs some tools, such as a shell command. The prompt shows on the Flipper and in the terminal at the same time. You can select **Allow** or **Deny** with the Flipper's buttons, or answer in the terminal. The first answer wins.
 
-An agent's own question, such as "Commit the changes?", uses the same screen, but it does not show in the terminal. If you press **Back** or do not answer in 2 minutes, the agent continues without an answer. See [Let an agent ask you a question](ask-a-question.md).
+A question that an agent sends with the Flipper tool, such as "Commit the changes?", uses the same screen, but it does not show in the terminal. If you press **Back** or do not answer in 2 minutes, the agent continues without an answer. See [Let an agent ask you a question](ask-a-question.md).
 
 <ScreenRow>
   <Screen src="/img/permission.png" alt="The permission prompt: Allow Bash? with the command, and Allow or Deny" caption="A permission prompt from Claude Code." />
@@ -19,7 +19,7 @@ An agent's own question, such as "Commit the changes?", uses the same screen, bu
 
 Install the bridge (Flipper Agent Bridge) with the [Quickstart](getting-started.md). Turn on the Flipper and its Bluetooth, and keep the Flipper near your computer. When it is connected, the top line of the Agent Bridge app shows **Agents** and a number.
 
-Permission prompts show on the Flipper only for **Claude Code**. Cursor and pi ask for permission only on the computer.
+Permission prompts show on the Flipper only for **Claude Code**. Cursor asks for permission only in Cursor. pi has no permission prompts of its own, and a prompt from a pi extension shows only in pi.
 
 ## Answer a prompt
 
@@ -48,7 +48,7 @@ A prompt closes on the Flipper in one of these ways.
 | Press **Back** | The terminal still asks. |
 | Do nothing for 10 minutes (the default time) | The terminal still asks. |
 
-To change this time, set **permission_wait_s**, in seconds, in the [settings file on your computer](settings.md#daemon-settings-configjson). With 0, prompts stay in the terminal.
+To change this time, set **permission_wait_s**, in seconds, in the [settings file on your computer](settings/computer.md). With 0, prompts stay in the terminal.
 
 You cannot answer everything on the Flipper. In the three cases below, it only gives an alert, such as a buzz, and you answer in Claude Code:
 
@@ -62,9 +62,9 @@ A question opens over any other screen of the app.
 
 | Field | Meaning |
 |---|---|
-| **Icon** | The agent that asks, but not the project. If a permission prompt is open and you have several sessions, look for the same prompt in their terminals. |
+| **Icon** | The agent that asks. It does not show the project. If a permission prompt is open and you have several sessions, look for the same prompt in their terminals. |
 | **Title** | The question, such as **Allow Bash?** |
-| **Detail** | Details, such as the command to run. Long text scrolls by itself. |
+| **Detail** | More text about the question, such as the command to run. Long text scrolls by itself. |
 | **Options** | Up to four answers. A permission prompt has two: **Allow** and **Deny**. |
 
 | Button | Action |
@@ -82,7 +82,7 @@ While a question is open, the LED blinks for the first **5 minutes**, and the Fl
 
 <Screen src="/img/settings-reminder.png" alt="Question reminder on the Flipper: Buzz again every 2 min, Buzz at most 3, Keep blinking 5 min, Blink colour yellow" caption="Settings, Question reminder." />
 
-To change these times, see [Question reminder](settings.md#question-reminder).
+To change these times, see [Question reminder](settings/question-reminder.md).
 
 ## Approve with a badge
 

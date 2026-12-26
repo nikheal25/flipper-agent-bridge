@@ -34,11 +34,11 @@ flipper-bridge setup
 When macOS asks, **allow Bluetooth**. When the Flipper shows a pairing code, press **OK** on the Flipper.
 :::
 
-Setup can take a minute to connect to the Flipper. At the end, it prints "Setup complete". If a step fails, setup prints the reason. Correct the problem and run setup again. If the terminal cannot find the flipper-bridge command, see [Messages from the command line](troubleshooting.md#messages-from-the-command-line).
+Setup can take a minute to connect to the Flipper. At the end, it prints "Setup complete". If a step fails, setup shows **failed** and the reason, and the other steps still run. Correct the problem and run setup again. If the terminal cannot find the flipper-bridge command, see [Messages from the command line](troubleshooting.md#messages-from-the-command-line).
 
 ## Check the installation
 
-Run this command. The Flipper buzzes and shows "Hello" for 6 seconds.
+Run this command. The Flipper buzzes and shows a row with "Hello" for 6 seconds. Then the row goes away.
 
 ```sh
 flipper-bridge test
@@ -59,6 +59,8 @@ Setup installs every part. You do not need to start anything yourself.
 
 Setup skips an agent that is not installed. If you install Claude Code, Cursor or pi later, run setup again. You can run setup again at any time, and it keeps your settings.
 
+Before the bridge changes a settings file of Claude Code, Cursor or pi, it saves the old file next to it. The copy has the same name with .bak at the end.
+
 ## Update
 
 Run these commands in the flipper-agent-bridge folder that you cloned. Then start new agent sessions.
@@ -69,14 +71,37 @@ uv tool install --reinstall .
 flipper-bridge setup
 ```
 
+Sessions that are already open keep the old hooks. The [changelog](https://github.com/nikheal25/flipper-agent-bridge/blob/main/CHANGELOG.md) lists the changes of each version.
+
 ## Uninstall
 
-These commands remove the bridge from your computer and the app from the Flipper. Keep the Flipper near your computer. Your settings and logs stay. To delete them too, add --purge to the end of the first command before you run it.
+These commands remove the bridge from your computer and the app from the Flipper. Keep the Flipper near your computer.
 
 ```sh
 flipper-bridge uninstall
 uv tool uninstall flipper-agent-bridge
 ```
+
+Your own hooks and settings in Claude Code, Cursor and pi stay, and a status line that you had before comes back. Agent sessions that are open keep the bridge's hooks until you restart them, but those hooks do nothing.
+
+To change what the first command removes, add one of these options to the end of it before you run it.
+
+| Option | Effect |
+|---|---|
+| **--purge** | Also deletes your settings, launch templates, infrared setup, NFC tags and logs on the computer, and the app's settings, saved messages and log on the SD card. |
+| **--keep-app** | Leaves the app and its data on the Flipper. Use it if the Flipper is not near. |
+
+### What stays after the uninstall
+
+The uninstall does not remove these items.
+
+| What stays | How to remove it |
+|---|---|
+| **Your settings and logs**, in ~/.config/flipper-agent-bridge and on the SD card | Uninstall with --purge. |
+| **The .bak copies** of the settings files of your agents | Delete them by hand. |
+| **The Bluetooth pairing** | On macOS, remove the Flipper in System Settings, Bluetooth. On the Flipper, use Settings, Bluetooth, Forget All Paired Devices. This removes the pairing with every device. |
+| **The Bluetooth permission of macOS** | Turn it off in System Settings, Privacy & Security, Bluetooth. |
+| **A flipper entry that you added to another agent** | Delete it from the configuration file of that agent. |
 
 ## Next steps
 

@@ -57,7 +57,7 @@ The `Notification` title follows the notification type:
 - `idle_prompt`: the hook sends nothing.
 - Any other type: "Note".
 
-Tool call, New task and Session open do not signal by default. If you set Tool call to `light`, the Flipper blinks cyan, at most one time each second ([Settings](../usage/settings.md#alerts)).
+Tool call, New task and Session open do not signal by default. If you set Tool call to `light`, the Flipper blinks cyan, at most one time each second ([Settings](../usage/settings/alerts.md)).
 
 **Tool lines.** The feed line comes from the first of these fields that the call has. The hook cuts the line to 80 characters.
 
@@ -92,7 +92,7 @@ In these cases, the Flipper shows no Allow or Deny, and only Claude Code asks:
 | The request detail is larger than 48 KiB as JSON | The row shows `Allow <tool>?` with the Needs you alert. |
 | The tool is `AskUserQuestion` or `ExitPlanMode` | The `PermissionRequest` hook sends nothing, because the answer is not a yes or no. The `Notification` hook shows Needs you. |
 
-`permission_wait_s` sets how long the question waits (default 600, 0 to 600). Change it with `flipper-bridge hooks install --permission-wait N` or in [config.json](../usage/settings.md#daemon-settings-configjson), then run `flipper-bridge setup`. The hook timeout in `settings.json` is that wait plus 30 seconds.
+`permission_wait_s` sets how long the question waits (default 600, 0 to 600). Change it with `flipper-bridge hooks install --permission-wait N` or in [config.json](../usage/settings/computer.md), then run `flipper-bridge setup`. The hook timeout in `settings.json` is that wait plus 30 seconds.
 
 :::info
 The Flipper shows only one question at a time. New messages for that row wait until you answer.

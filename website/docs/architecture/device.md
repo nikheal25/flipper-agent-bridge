@@ -100,7 +100,7 @@ The app and its data are in these files.
 | Path | Contents |
 |---|---|
 | `/ext/apps/Tools/agent_bridge.fap` | The app |
-| `/ext/apps_data/agent_bridge/settings.txt` | 27 keys: master switches, list order, link lost, open alerts, banner, night, silence, event levels, reminder, NFC and IR switches. See [Settings](../usage/settings.md#set-flipper-settings-from-the-terminal). |
+| `/ext/apps_data/agent_bridge/settings.txt` | 27 keys: master switches, list order, link lost, open alerts, banner, night, silence, event levels, reminder, NFC and IR switches. See [Settings](../usage/settings/terminal.md). |
 | `/ext/apps_data/agent_bridge/messages.txt` | The saved messages, one on each line. If the file is missing or empty, the app writes the default messages. |
 | `/ext/apps_data/agent_bridge/log.txt` | The app log. At 16 KB, the app renames it to `log.1.txt` and starts a new file. See [Device log](../reference/device-log.md). |
 

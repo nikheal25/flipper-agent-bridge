@@ -55,6 +55,12 @@ If the server is not there, run setup again. This is necessary if you installed 
 flipper-bridge setup
 ```
 
+If you do not want the Flipper tools in Claude Code and pi, run setup with this option. It does not remove a server that is already there.
+
+```sh
+flipper-bridge setup --no-mcp
+```
+
 ## Add the server to another agent
 
 Add the server address to the configuration file of the agent. If the file does not exist, create it. Then restart the agent. This is the address:
@@ -116,7 +122,7 @@ If the agent asks for permission to use the tool, allow it. The Flipper buzzes a
 
 ## Available tools
 
-For the details of each tool, see [MCP tools](../reference/mcp-tools.md).
+The agent gets the description and the arguments of each tool from the server, so you do not need to know them. Tell the agent to give its name and the project folder to flipper_notify, flipper_ask and flipper_end_session. These tools then use the row of that agent and project.
 
 | The agent can | Tools | Page |
 |---|---|---|
@@ -128,7 +134,8 @@ For the details of each tool, see [MCP tools](../reference/mcp-tools.md).
 | **Start a launch template** (a saved agent, folder and prompt) | flipper_launch_list, flipper_launch_run | [Launch and schedule agents](launch-and-schedule.md) |
 | **Send an infrared signal** that you set up before | flipper_ir_send, flipper_ir_remotes | [Infrared status light and TV remote](infrared.md) |
 | **Wait for an NFC tap** | flipper_nfc_wait_tap, flipper_tags | [NFC tags and badge](nfc.md) |
-| **Check the connection** | flipper_status, flipper_ping, flipper_device_log | [MCP tools](../reference/mcp-tools.md) |
+| **Check the connection** and measure its delay | flipper_status, flipper_ping | [Bluetooth connection](troubleshooting.md#bluetooth-connection) |
+| **Read the log of the Flipper app** | flipper_device_log | [Flipper problems](troubleshooting.md#flipper-problems) |
 
 ## Troubleshooting
 

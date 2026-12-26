@@ -92,7 +92,7 @@ export default function Home() {
                     All pages →
                   </Link>
                 </div>
-                <FeatureCards group={g.id} />
+                <FeatureCards group={g.id} home />
               </div>
             ))}
           </div>

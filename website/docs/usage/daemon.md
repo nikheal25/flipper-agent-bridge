@@ -44,7 +44,7 @@ The first line shows one of these states:
 | `down_for_s`, `attempts`, `last_error`, `hint` | How long the link is down, the attempts, the reason, and what to check. |
 | `sessions` | The rows the daemon holds. |
 | `mcp_url` | `http://127.0.0.1:8420/mcp` |
-| `settings` | The effective [host settings](settings.md#daemon-settings-configjson). |
+| `settings` | The effective [host settings](settings/computer.md). |
 | `inputs` | The number of tags, badges, badge rules, IR events and IR keys that you set up. |
 | `managed_by` | `started on demand` or `login service`. The command line adds this field. |
 
@@ -90,7 +90,7 @@ flipper-bridge connect
 | `ir learn`, `nfc learn` | They fail at once with the same error text. |
 | `status` | `link: off` (JSON: `paused`). |
 
-You can also turn the link off on the Flipper: select Settings, then General, then Disconnect. See [Settings](settings.md#on-the-flipper).
+You can also turn the link off on the Flipper: select Settings, then General, then Disconnect. See [Disconnect the Flipper](settings/disconnect.md).
 
 ## Host settings
 
@@ -107,7 +107,7 @@ The daemon reads `config.json` one time, when it starts. If a value is not a who
 
 The file also holds the Flipper's `address` and `name`. After you change the file, run `flipper-bridge setup`. It restarts the daemon and writes `permission_wait_s` into the Claude Code hook. A restart of the daemon alone does not change the hook.
 
-For the steps, see [Settings](settings.md#daemon-settings-configjson). For every file that the daemon keeps, see [Files](../architecture/host.md#files).
+For the steps, see [Settings](settings/computer.md). For every file that the daemon keeps, see [Files](../architecture/host.md#files).
 
 ## Login service
 

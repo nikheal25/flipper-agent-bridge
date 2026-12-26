@@ -38,7 +38,7 @@ The top line shows the connection and the number of sessions.
 | **Agents 6** | The number of sessions. |
 | **Bluetooth icon** | The computer is connected. If you open the app without a connection, the header shows **Not linked**. |
 | **Bell** | A question is open on the Flipper. |
-| **silent** | [Silence](settings.md#silence) is on. |
+| **silent** | [Silence](settings/silence.md) is on. |
 
 ### Rows
 
@@ -101,7 +101,7 @@ The session screen has seven tabs. If a tab has content, a line shows under its 
 | **Back** | Return to the home screen. In Files and Diff, **Back** first goes up one level. |
 
 :::note
-If an alert such as Done arrives while the home screen is open, its session opens for about **6 seconds**. To stay there, press **Up** or **Down**. To change this, see Open alerts in [Settings, General](settings.md#general).
+If an alert such as Done arrives while the home screen is open, its session opens for about **6 seconds**. To stay there, press **Up** or **Down**. To change this, see Open alerts in [Settings, General](settings/general.md).
 :::
 
 ### Agent tool calls
@@ -195,7 +195,7 @@ When an alert buzzes or makes a sound, a banner at the top of the screen shows t
 | **Back** | Close the banner. |
 | **Other buttons** | Close the banner and do their normal action. |
 
-To change which alerts show a banner, see the Alert banner row in [Settings, General](settings.md#general).
+To change which alerts show a banner, see the Alert banner row in [Settings, General](settings/general.md).
 
 ### No sessions
 
@@ -213,7 +213,7 @@ Without a connection, the app closes by itself. It opens again when an agent sen
 | What happened | The app closes |
 |---|---|
 | You opened the app, and the computer did not connect. | 8 seconds after your last button press. |
-| The connection dropped. The app shows **Disconnected**. | After 30 seconds, or when you press **Back**. To change this time, see Link lost in [Settings, General](settings.md#general). |
+| The connection dropped. The app shows **Disconnected**. | After 30 seconds, or when you press **Back**. To change this time, see Link lost in [Settings, General](settings/general.md). |
 
 After 15 minutes without agent activity, the computer drops the connection on purpose. For other causes, see [Troubleshooting](troubleshooting.md#bluetooth-connection).
 

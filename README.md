@@ -63,9 +63,6 @@ See your Claude Code, Cursor and pi sessions on the Flipper. Use the Flipper's b
     <td width="33%" valign="top"><a href="https://nikheal25.github.io/flipper-agent-bridge/docs/usage/files-and-diff#git-changes"><img src="docs/images/diff-file.png" width="256" alt="Diff tab: two added lines inverted, and removed lines that start with a minus"><br><b>Git changes</b></a><br>The Diff tab lists the files that git reports as changed, and shows the diff of each file.</td>
     <td width="33%" valign="top"><a href="https://nikheal25.github.io/flipper-agent-bridge/docs/usage/the-screen#session-details"><img src="docs/images/tab-info.png" width="256" alt="Info tab on the Flipper with the Keep switch and the details of the session"><br><b>Session details</b></a><br>The Info tab shows the agent, the model and the folder of the session.</td>
   </tr>
-  <tr>
-    <td width="33%" valign="top"><a href="https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings"><img src="docs/images/settings-alerts.png" width="256" alt="Alerts on the Flipper: Question, Done, Failed and Needs you, each set to all"><br><b>Settings</b></a><br>Set the light, buzz and sound for each event. You can also turn off the connection.</td>
-  </tr>
 </table>
 
 ### [Flipper tools for agents](https://nikheal25.github.io/flipper-agent-bridge/docs/flipper-tools)
@@ -90,8 +87,6 @@ Your agent can ask you a question on the Flipper, open the Flipper's apps, and r
 - **[Monitor radio signals](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/sense#monitor-radio-signals).** Claude Code listens with the Flipper for five minutes and lists the signals that it hears.
 - **[MCP server](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/mcp).** Setup adds the server to Claude Code and pi. For Cursor, Codex or any other AI agent, you add one server address.
 
-For the scan and identify tasks, start Claude Code in the cloned folder, because that folder holds the flipper-sense skill. Only the two radio scans are tested on a real Flipper. See [Identify signals and cards](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/sense).
-
 ### [Launch, infrared and NFC](https://nikheal25.github.io/flipper-agent-bridge/docs/launch-infrared-nfc)
 
 These three features are optional. Set up each feature before you use it.
@@ -105,6 +100,26 @@ These three features are optional. Set up each feature before you use it.
 
 - **[Launch and schedule agents](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/launch-and-schedule).** Start a launch template (a saved agent, folder and prompt) from the Flipper, from the command line, or on a schedule.
 
+### [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings)
+
+Choose how the Flipper notifies you. Disconnect the Flipper when you need it for something else.
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><a href="https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/profiles"><img src="docs/images/settings.png" width="256" alt="Settings on the Flipper: Profile Normal, Silence off, General all on, Alerts Normal"><br><b>Choose an alert profile</b></a><br>Set all alerts at once: Loud, Normal, Quiet or Silent.</td>
+    <td width="33%" valign="top"><a href="https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/alerts"><img src="docs/images/settings-alerts.png" width="256" alt="Alerts on the Flipper: Question, Done, Failed and Needs you, each set to all"><br><b>Set the alert for each event</b></a><br>Choose the light, buzz and sound for each of the eleven events, such as Question and Done.</td>
+    <td width="33%" valign="top"><a href="https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/question-reminder"><img src="docs/images/settings-reminder.png" width="256" alt="Question reminder on the Flipper: Buzz again every 2 min, Buzz at most 3, Keep blinking 5 min, Blink colour yellow"><br><b>Set the question reminder</b></a><br>Choose how often the Flipper buzzes again and how long the LED blinks while a question waits.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><a href="https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/general"><img src="docs/images/settings-general.png" width="256" alt="General on the Flipper: Sound on, Vibration on, LED on, Wake screen on"><br><b>General settings</b></a><br>The order of the session list, the alert banner, NFC, the IR remote and more.</td>
+    <td width="33%" valign="top"><a href="https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/disconnect"><img src="docs/images/settings-disconnect.png" width="256" alt="Settings, General on the Flipper with the Disconnect row selected"><br><b>Disconnect the Flipper</b></a><br>Use the Flipper for its phone app or another task. The connection stays off until you turn it on.</td>
+  </tr>
+</table>
+
+- **[Mute sound and vibration](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/silence).** Silence the Flipper for a meeting, or turn off the sound at night.
+- **[Change settings from the terminal](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/terminal).** Read and change the settings of the Flipper app with one command on your computer.
+- **[Settings file on your computer](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings/computer).** Set how long the connection, the session rows and the permission prompts last.
+
 ## How it works
 
 The bridge has three parts: the hooks or the extension in your agents, the daemon on your computer and the app on the Flipper. The bridge sends your session data to the Flipper over Bluetooth. It sends nothing to the internet.
@@ -117,13 +132,7 @@ The bridge has three parts: the hooks or the extension in your agents, the daemo
 2. **The daemon updates the Flipper.** The daemon is a small background program on your computer. It keeps one row for each session and sends each change to the Flipper over Bluetooth.
 3. **You answer.** The Flipper buzzes and shows a permission prompt or a question. The daemon sends your answer to the agent. You can also answer a permission prompt in the terminal.
 
-One daemon owns the link. Hooks, the command line and AI agents all talk to it on this computer. The bridge never types into your agent's terminal. See [How it works, in detail](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/how-it-works).
-
-| Part | Where | What it is |
-|---|---|---|
-| Daemon | `bridge/` | Python. It holds the link, keeps the rows, and serves the socket and the MCP endpoint. |
-| Adapters | `bridge/` | The Claude Code hooks and status line, the Cursor hooks, the pi extension. |
-| App | `fap/` | C, for official firmware. It draws the screens and sends your button presses back. |
+One daemon owns the link. Your agents and the Flipper talk only through it. The bridge never types into your agent's terminal. See [How it works, in detail](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/how-it-works).
 
 > [!NOTE]
 > The MCP endpoint listens on 127.0.0.1 only, and only your user can open the daemon's socket. See [SECURITY.md](SECURITY.md).
@@ -190,7 +199,7 @@ A Claude Code permission prompt shows in both places at the same time: Allow / D
 | <kbd>Left</kbd> / <kbd>Right</kbd> | Open Settings / Launch | Go to the previous / next tab |
 | <kbd>Back</kbd> | Close the app | Go back to the session list (in Files and Diff: up one level first) |
 
-Hold <kbd>Back</kbd> on any screen to close the app at once. Launch starts a new agent session from a template. See [docs/launch.md](docs/launch.md).
+Hold <kbd>Back</kbd> on any screen to close the app at once. Launch starts a new agent session from a template. See [Launch and schedule agents](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/launch-and-schedule).
 
 #### Tabs
 
@@ -202,11 +211,6 @@ Hold <kbd>Back</kbd> on any screen to close the app at once. Launch starts a new
 | **Queue** | Your saved messages. Press <kbd>OK</kbd> on one, then <kbd>OK</kbd> again, to queue it for the agent. |
 | **Files**, **Diff** | The session folder and its git changes, read-only. |
 | **Info** | The agent, the session, the model, the folder and a switch that keeps the screen on. |
-
-<p>
-  <img src="docs/images/tab-files.png" width="256" alt="The Files tab on the Flipper: the folders bridge/, docs/, fap/, tests/ and website/">
-  <img src="docs/images/tab-info.png" width="256" alt="The Info tab on the Flipper: the Keep screen on switch, the agent claude, the session, the model and the folder">
-</p>
 
 ### On the computer
 
@@ -226,16 +230,11 @@ flipper-bridge messages set "Continue" "Run tests"  # set the Queue tab's messag
 | Turn it back on | `flipper-bridge connect`. The rows come back. |
 | Remove every row, or clear dead rows | `flipper-bridge reset`. It clears the Flipper and the saved rows, then restarts the daemon. The link stays as it is. |
 | Remove one row | `flipper-bridge remove --sid KEY`. The key is in `flipper-bridge status --json`. Or name the row: `flipper-bridge remove --agent claude --project my-app`. |
-| Restart the daemon | `flipper-bridge daemon stop`. On macOS, the login service starts it again at once. |
-| Stop the daemon until the next agent message or command | `flipper-bridge daemon uninstall` (macOS only). Back with `flipper-bridge daemon install`. |
 | Stop it for good | `flipper-bridge uninstall` |
 
 On the Flipper, **Settings > General > Disconnect** does the same as `flipper-bridge disconnect`. Only the computer can turn the link on again: run `flipper-bridge connect`.
 
-<p>
-  <img src="docs/images/settings-disconnect.png" width="256" alt="The General settings page on the Flipper, row 12 of 12: the Disconnect row is selected, with the help line Turn the computer link off">
-  <img src="docs/images/disconnect-confirm.png" width="256" alt="The confirm screen on the Flipper: Disconnect? Link stays off. Reconnect: flipper-bridge connect, with the hints Cancel and OK">
-</p>
+To change the alerts, the sound or the timings, see [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings).
 
 ### What happens by itself
 
@@ -250,26 +249,14 @@ On the Flipper, **Settings > General > Disconnect** does the same as `flipper-br
 
 `flipper-bridge setup` connects Claude Code and Cursor with hooks (commands that an agent runs on its own events, for example when a tool starts), and pi with an extension.
 
-| Agent | Connected by | Guide |
-|---|---|---|
-| Claude Code | Hooks, the status line (for the Stats tab) and the MCP server | [docs/hooks.md](docs/hooks.md) |
-| Cursor | Hooks, when `~/.cursor` exists. For the Flipper tools, you add the MCP server. | [docs/cursor.md](docs/cursor.md) |
-| pi | An extension and the MCP server, when pi is installed | [docs/pi.md](docs/pi.md) |
-| Codex, Gemini CLI and any other AI agent | The MCP server only: you add its URL yourself. A row shows only when the agent sends its status or a question. | [MCP tools](#mcp-tools) |
+| Agent | Connected by |
+|---|---|
+| Claude Code | Hooks, the status line (for the Stats tab) and the MCP server |
+| Cursor | Hooks, when `~/.cursor` exists. For the Flipper tools, you add the MCP server. |
+| pi | An extension and the MCP server, when pi is installed |
+| Codex, Gemini CLI and any other AI agent | The MCP server only: you add its URL yourself. A row shows only when the agent sends its status or a question. |
 
-Only Claude Code, Cursor and pi are tested. They differ in these ways:
-
-| Behaviour | Claude Code | Cursor | pi |
-|---|---|---|---|
-| Flipper tools (MCP server) | Setup adds them | You add the server | Setup adds them |
-| Permission prompt | In the terminal and on the Flipper, at the same time | Only in Cursor | None of its own |
-| Buzz when the agent waits for you on the computer | Yes | No | Yes |
-| A queued message arrives | At the end of a turn | At the end of a turn | Within 2 seconds |
-| Feed tab shows a tool call | When it starts | After it finishes | When it starts |
-| Subs tab | Yes | Yes | No |
-| Stats tab | Model, context, cost, plan usage | Model, and context after a compaction | Model, context, cost |
-
-See [Supported agents](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/supported-agents).
+Only Claude Code, Cursor and pi are tested. For the differences between them, see [Supported agents](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/supported-agents).
 
 ## Update
 
@@ -296,21 +283,7 @@ Keep the Flipper on and near, so that `uninstall` can remove the app. With no Fl
 
 Your other Claude Code, Cursor and pi entries stay. Before each edit of a settings file, the bridge saves the old file as `.bak`. A status line you had before comes back.
 
-> [!NOTE]
-> Agent sessions that are open keep their hooks until you restart them. After the uninstall those hooks do nothing, and they cannot start the daemon again.
-
-<details>
-<summary>What is left behind, and how to remove it</summary>
-
-| Left behind | How to remove it |
-|---|---|
-| `~/.config/flipper-agent-bridge/` (settings, logs) and the app's data on the SD card | Run the uninstall with `--purge`. |
-| The `.bak` copy next to each settings file that was edited | Delete it by hand. |
-| The Flipper's pairing with the computer | Remove it in System Settings > Bluetooth. On the Flipper, use Settings > Bluetooth > Forget All Paired Devices. |
-| The Bluetooth permission that macOS gave | Turn it off in System Settings > Privacy & Security > Bluetooth. |
-| A `flipper` MCP entry that you added to another agent by hand | Delete it from that agent's config file. |
-
-</details>
+For what stays on your computer after the uninstall, see [Install](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/install#uninstall).
 
 ## Troubleshooting
 
@@ -325,21 +298,7 @@ Your other Claude Code, Cursor and pi entries stay. Before each edit of a settin
 | A question shows in the terminal, not on the Flipper | The link is off, the Flipper is out of range, or an agent has opened another app on the Flipper. Check `flipper-bridge status`. It is also normal for a subagent's request, a question with choices and a plan: the Flipper only gives an alert. |
 | `link: off` in the status | The link was turned off, on the computer or on the Flipper. Run `flipper-bridge connect`. |
 
-<details>
-<summary>Less common problems</summary>
-
-| Problem | What to do |
-|---|---|
-| No row for Cursor | Cursor was not installed when you ran `setup`. Install it, then run `flipper-bridge setup` again. |
-| Cursor asks for permission on the computer | Normal. Only Claude Code sends its permission prompts to the Flipper. |
-| The Flipper shows its desktop, not the app | Normal after 15 minutes without an agent message, or after the link drops. The next agent message opens the app again. |
-| `the bridge daemon holds the Bluetooth link` | You ran a direct command while the link is on. Use `flipper-bridge notify` or `flipper-bridge ask`, or run `flipper-bridge disconnect` first. |
-| `the bridge is not set up on this computer` | The bridge was uninstalled, or never set up. Run `flipper-bridge setup`. |
-| The Flipper's NFC app does not start | It may not start while the link is on. Run `flipper-bridge disconnect` first. |
-
-</details>
-
-For anything else, run `flipper-bridge log` and `flipper-bridge device-log`, then read [docs/running.md](docs/running.md#troubleshooting).
+For other problems, see [Troubleshooting](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/troubleshooting). The daemon log is `flipper-bridge log`, and the log of the Flipper app is `flipper-bridge device-log`.
 
 ## Commands
 
@@ -361,46 +320,9 @@ For anything else, run `flipper-bridge log` and `flipper-bridge device-log`, the
 | `flipper-bridge --version` | Print the installed version. |
 | `flipper-bridge --help` | List every command, in groups. The bare `flipper-bridge` prints the same. |
 
-<details>
-<summary>Single parts of the setup</summary>
+Launch, infrared and NFC have their own commands: see [Launch and schedule agents](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/launch-and-schedule), [Infrared status light and TV remote](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/infrared) and [NFC tags and badge](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/nfc). The commands for single parts of the setup and for debugging are in [Troubleshooting](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/troubleshooting#all-commands).
 
-| Command | Does |
-|---|---|
-| `flipper-bridge daemon status\|start\|stop\|log\|install\|uninstall` | Manage the daemon and its login service. |
-| `flipper-bridge hooks install\|uninstall\|show [--permission-wait N]` | Manage the Claude Code hooks. |
-| `flipper-bridge statusline install\|uninstall\|show` | Manage the Claude Code status line. |
-| `flipper-bridge pi install\|uninstall\|show [--no-mcp]` | Manage the pi extension. |
-| `flipper-bridge install` | Upload the app to the Flipper. |
-
-</details>
-
-<details>
-<summary>Launch, infrared and NFC (off until you set them up)</summary>
-
-| Command | Does | Guide |
-|---|---|---|
-| `flipper-bridge launch list\|show\|add\|remove\|run\|runs\|enable\|disable\|on\|off` | Manage the launch templates and their schedule. | [docs/launch.md](docs/launch.md) |
-| `flipper-bridge ir list\|on\|off\|send\|learn\|remove\|remotes\|reload` | Manage the infrared status light and the TV remote. | [docs/hardware.md](docs/hardware.md) |
-| `flipper-bridge nfc list\|learn\|remove\|rules` | Manage the NFC tags, also the tag that approves commands. | [docs/hardware.md](docs/hardware.md) |
-
-</details>
-
-<details>
-<summary>Direct to the Flipper, for debugging</summary>
-
-Run `flipper-bridge disconnect` first and `flipper-bridge connect` when you are done.
-
-| Command | Does |
-|---|---|
-| `flipper-bridge scan`, `ping`, `info` | Find the Flipper, measure the link, print the firmware details. |
-| `flipper-bridge ls`, `read`, `write` | List, read and write files on the SD card. |
-| `flipper-bridge start`, `exit` | Start an app, close it. |
-| `flipper-bridge press`, `screen` | Press a button, capture the screen. |
-| `flipper-bridge send`, `alert` | Show a message without the daemon, buzz the Flipper. |
-
-</details>
-
-For every flag, run `flipper-bridge COMMAND --help` or read [docs/running.md](docs/running.md).
+For every flag, run `flipper-bridge COMMAND --help`.
 
 ## MCP tools
 
@@ -430,29 +352,7 @@ An AI agent that cannot use an HTTP server runs the command `flipper-bridge-mcp`
 | `flipper_launch_list`, `flipper_launch_run` | List and start launch templates. |
 | `flipper_ir_send`, `flipper_ir_remotes`, `flipper_nfc_wait_tap`, `flipper_tags` | Use infrared and NFC. |
 
-Pass `agent` and `project` to `flipper_notify`, `flipper_ask` and `flipper_end_session`, so the session gets its own row. For arguments and return values, see [docs/running.md](docs/running.md#the-mcp-tools).
-
-## Configuration
-
-| Where | What | Change it with |
-|---|---|---|
-| On the Flipper | Alerts, profiles, Silence, night mode, list order, what happens when the link is lost | The app's Settings screen, or `flipper-bridge settings set key=value` (profiles: on the Flipper only) |
-| On the Flipper | The Queue tab's messages (up to 8) | `flipper-bridge messages set "Continue" "Run the tests"` |
-| `~/.config/flipper-agent-bridge/config.json` | The computer side, see the keys below | Edit the file, then run `flipper-bridge setup` |
-
-<p>
-  <img src="docs/images/settings.png" width="256" alt="The Settings screen on the Flipper, row 1 of 7: Profile Normal, Silence off, General all on and Alerts Normal">
-</p>
-
-The keys of `config.json`:
-
-| Key | Default | Meaning |
-|---|---|---|
-| `idle_disconnect_s` | 900 | Seconds without an agent message before the daemon drops the link. With 0, it never drops the link. |
-| `session_ttl_s` | 21600 | Seconds a row stays without an update. |
-| `permission_wait_s` | 600 | How many seconds a Claude Code permission prompt stays on the Flipper as Allow / Deny. The terminal prompt shows at the same time, and an answer in either place ends it. With 0, the Flipper does not ask: it plays the Needs you alert and only the terminal asks. After you change it, run `flipper-bridge setup`. |
-| `night_mode` | 0 | 1 turns the sound off between the two hours below. |
-| `night_start_h`, `night_end_h` | 22, 6 | The night hours, by the computer clock. |
+Pass `agent` and `project` to `flipper_notify`, `flipper_ask` and `flipper_end_session`, so the session gets its own row.
 
 ## Documentation
 
@@ -467,24 +367,12 @@ The documentation site has these pages, and a search:
 | [Agent sessions](https://nikheal25.github.io/flipper-agent-bridge/docs/agent-sessions) | The home screen, the session tabs, permission prompts, saved messages, files and git changes. |
 | [Flipper tools for agents](https://nikheal25.github.io/flipper-agent-bridge/docs/flipper-tools) | The MCP server, questions from an agent, agent status, Flipper apps, signals and cards. |
 | [Launch, infrared and NFC](https://nikheal25.github.io/flipper-agent-bridge/docs/launch-infrared-nfc) | Launch templates and schedules, the infrared status light, the TV remote, NFC tags and the badge. |
-| [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings) | Alerts, profiles, Silence, the question reminder and `config.json`. |
+| [Settings](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/settings) | Profiles, sound and buzz, the alert for each event, the question reminder, `config.json` and how to turn off the connection. |
 | [Troubleshooting](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/troubleshooting) | Common problems, and how to report a bug. |
 | [FAQ](https://nikheal25.github.io/flipper-agent-bridge/docs/usage/faq) | Short answers about cost, the phone app, USB, range, privacy, firmware, Linux and Windows. |
 | [For developers](https://nikheal25.github.io/flipper-agent-bridge/docs/developers) | The architecture and the reference pages. |
 
-These guides are in the repository:
-
-| Read | For |
-|---|---|
-| [docs/running.md](docs/running.md) | Every command, what you should see, troubleshooting. |
-| [docs/hooks.md](docs/hooks.md) | The Claude Code hooks and the status line. |
-| [docs/cursor.md](docs/cursor.md) | The Cursor adapter. |
-| [docs/pi.md](docs/pi.md) | The pi extension. |
-| [docs/launch.md](docs/launch.md) | Launch templates and the scheduler. |
-| [docs/hardware.md](docs/hardware.md) | Infrared and NFC. |
-| [docs/protocol.md](docs/protocol.md) | The Flipper text protocol and the daemon socket. |
-| [docs/faq.md](docs/faq.md) | Short answers. |
-| [llms.txt](website/static/llms.txt) | An index of the site for agents. |
+An index of the site for agents is in [llms.txt](website/static/llms.txt).
 
 ## Contributing
 

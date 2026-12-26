@@ -53,6 +53,24 @@ const paths = {
       <path d="M19 40h10M21 45h6" />
     </>
   ),
+  mute: (
+    <>
+      <path d="M6 18h8l10-9v30l-10-9H6z" />
+      <path d="M32 19l10 10M42 19L32 29" />
+    </>
+  ),
+  terminal: (
+    <>
+      <rect x="4" y="8" width="40" height="32" rx="4" />
+      <path d="M12 19l7 5-7 5M24 30h11" />
+    </>
+  ),
+  computer: (
+    <>
+      <rect x="5" y="7" width="38" height="26" rx="3" />
+      <path d="M17 42h14M24 33v9" />
+    </>
+  ),
   nfc: (
     <>
       <rect x="5" y="10" width="38" height="28" rx="4" />
@@ -99,11 +117,12 @@ export function Cards({children, className}) {
   return <div className={['fcards', className].filter(Boolean).join(' ')}>{children}</div>;
 }
 
-/** All the cards of one feature group from src/data/features.js: agents, tools or extras. */
-export function FeatureCards({group: id}) {
+/** All the cards of one feature group from src/data/features.js. `home` leaves out the cards marked `home: false`. */
+export function FeatureCards({group: id, home = false}) {
+  const items = group(id).items.filter((f) => !home || f.home !== false);
   return (
-    <Cards className={group(id).items.length === 3 ? 'fcards--features fcards--three' : 'fcards--features'}>
-      {group(id).items.map((f) => (
+    <Cards className={items.length === 3 ? 'fcards--features fcards--three' : 'fcards--features'}>
+      {items.map((f) => (
         <Card key={f.title} title={f.title} href={f.to} img={f.img} alt={f.alt} icon={f.icon}>
           {f.text}
         </Card>

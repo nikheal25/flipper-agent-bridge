@@ -72,4 +72,4 @@ While a question waits, the LED blinks and the Flipper vibrates again. The remin
 | Keep blinking | 5 min |
 | Blink colour | yellow |
 
-A [profile](../usage/settings.md#profile) sets Sound, Vibration, LED, Wake screen and all the levels at one time. The levels in the events table are those of the Normal profile. To change a level, a switch or the reminder, see [Settings](../usage/settings.md#on-the-flipper).
+A [profile](../usage/settings/profiles.md) sets Sound, Vibration, LED, Wake screen and all the levels at one time. The levels in the events table are those of the Normal profile. To change a level, a switch or the reminder, see [Settings](../usage/settings.md#on-the-flipper).

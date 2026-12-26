@@ -187,7 +187,7 @@ For other problems, see [Troubleshooting](troubleshooting.md).
 | **No key in 30 s** | Turn IR remote on. Keep the Agent Bridge app open. Use a common TV remote. |
 | **this remote key is already ...** | You already taught the bridge this key under another name. Remove that name first. |
 | **Nothing to approve**, **No open question**, **No option ... to pick** | No question is open that this key can answer. |
-| **IR not available** | The infrared hardware is busy, or the Flipper has too little free memory. In [Settings, General](settings.md#general), turn IR remote off and on again. |
+| **IR not available** | The infrared hardware is busy, or the Flipper has too little free memory. In [Settings, General](settings/general.md), turn IR remote off and on again. |
 
 If **the lamp does not react** and you see no error, move the Flipper nearer and point its top at the lamp.
 

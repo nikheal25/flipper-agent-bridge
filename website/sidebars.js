@@ -32,7 +32,22 @@ const sidebars = {
       link: {type: 'doc', id: 'launch-infrared-nfc'},
       items: ['usage/launch-and-schedule', 'usage/infrared', 'usage/nfc'],
     },
-    'usage/settings',
+    {
+      type: 'category',
+      label: 'Settings',
+      collapsed: false,
+      link: {type: 'doc', id: 'usage/settings'},
+      items: [
+        'usage/settings/profiles',
+        'usage/settings/silence',
+        'usage/settings/alerts',
+        'usage/settings/question-reminder',
+        'usage/settings/general',
+        'usage/settings/terminal',
+        'usage/settings/computer',
+        'usage/settings/disconnect',
+      ],
+    },
     'usage/troubleshooting',
     'usage/faq',
     {

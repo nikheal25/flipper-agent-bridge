@@ -139,7 +139,7 @@ The Flipper shows no badge question in these cases:
 
 - Your Claude Code settings already allow the command, or no rule matches it.
 - An agent uses another Flipper app at that moment.
-- You set **permission_wait_s** to **0** in the settings of the daemon, the [bridge's background program](settings.md#daemon-settings-configjson).
+- You set **permission_wait_s** to **0** in the settings of the daemon, the [bridge's background program](settings/computer.md).
 
 ## Problems
 

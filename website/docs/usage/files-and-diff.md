@@ -35,7 +35,7 @@ When you open a file, the tab shows its first 600 characters, without empty line
 | **Left, Right** | Go to the previous or next tab. |
 
 :::warning
-The tab does not hide private files, such as .env. A person who holds your Flipper can open them while it is connected. To prevent this, [turn off the connection](settings.md#turn-off-the-connection).
+The tab does not hide private files, such as .env. A person who holds your Flipper can open them while it is connected. To prevent this, [turn off the connection](settings/disconnect.md).
 :::
 
 ## Git changes

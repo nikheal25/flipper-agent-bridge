@@ -63,6 +63,14 @@ To make the agent ask each time, put the instruction in your project instruction
 When the work is done, call flipper_ask with the title "Commit the changes?" and the options "Commit and push", "Commit only" and "Not yet". Do what I pick. If I do not answer, do not commit.
 ```
 
+## Ask from a script
+
+A script can ask a question too. The command waits 120 seconds, or the time that you set, and prints the answer as JSON. Its exit code is 0 if you select an option and 3 if you do not. Any other code means an error.
+
+```sh
+flipper-bridge ask "Deploy?" --opts "Yes|No" --body "Version 2 to production" --timeout 300 --agent build --project my-app
+```
+
 ## When the question is not shown
 
 The bridge opens the Agent Bridge app on the Flipper when a question arrives. If the Flipper cannot show the question, the agent gets the reason.
@@ -71,7 +79,7 @@ The bridge opens the Agent Bridge app on the Flipper when a question arrives. If
 |---|---|
 | **An agent [controls another Flipper app](drive-flipper-apps.md)** | The question does not show. Tell the agent to close the app and ask again. |
 | **You use another Flipper app yourself** | The bridge tries to close it with a long **Back** press. If the app stays open, the agent gets an error. Close the app and tell the agent to ask again. |
-| **You turned the Bluetooth connection off** | The question does not show. To turn the connection on, see [Turn off the connection](settings.md#turn-off-the-connection). |
+| **You turned the Bluetooth connection off** | The question does not show. To turn the connection on, see [Turn off the connection](settings/disconnect.md). |
 | **The Flipper is off or too far away** | The bridge searches for the Flipper. This can take about 40 seconds. Then the agent gets an error. See [Bluetooth connection](troubleshooting.md#bluetooth-connection). |
 | **A question is already open** | The new question replaces it. You can no longer answer the first one. |
 

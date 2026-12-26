@@ -22,7 +22,7 @@ Point at a session in the diagram, or click the Flipper, to see the messages mov
 | **The daemon** | Keeps one row (one line on the Flipper's home screen) for each session and sends each change to the Flipper. On macOS, it **starts when you log in**. On Linux, it starts with the next agent session. |
 | **The app** | Shows the rows, buzzes, and sends your button presses back. It is a normal Flipper app on the SD card. The Flipper keeps its **official firmware**. |
 
-The daemon also gives agents the **Flipper tools**. They let an agent ask you a question or use the Flipper.
+The daemon also gives agents the **Flipper tools**. They let an agent ask you a question or use the Flipper. The agents and the Flipper talk only through the daemon. The bridge never types into your agent's terminal.
 
 - **Claude Code and pi:** after setup, the sessions show on the Flipper and the agent has the tools.
 - **Cursor:** after setup, the sessions show on the Flipper. To get the tools, you add the [MCP server](mcp.md).
@@ -30,7 +30,7 @@ The daemon also gives agents the **Flipper tools**. They let an agent ask you a 
 
 ## How a permission prompt is answered
 
-This applies to **Claude Code**. Cursor and pi ask for permission only on the computer. In this example, Claude Code wants to run a command. It asks on the Flipper **and in the terminal** at the same time.
+This applies to **Claude Code**. Cursor asks for permission only in Cursor. pi has no permission prompts of its own, and a prompt from a pi extension shows only in pi. In this example, Claude Code wants to run a command. It asks on the Flipper **and in the terminal** at the same time.
 
 ```mermaid
 sequenceDiagram
@@ -94,7 +94,7 @@ sequenceDiagram
 
 If the turn fails, the row shows **Failed**.
 
-You can send a [saved message](saved-messages.md), such as "Run the tests", from the Flipper during a turn. Claude Code and Cursor get the message when the turn ends, and then **continue to work**. pi gets the message immediately, during the turn.
+You can send a [saved message](saved-messages.md), such as "Run the tests", from the Flipper during a turn. Claude Code and Cursor get the message when the turn ends, and then **continue to work**. pi gets the message within 2 seconds, during the turn.
 
 ## When Bluetooth is connected
 
@@ -106,9 +106,11 @@ The daemon connects automatically, and only while your agents are active.
 | **15 minutes without agent activity** | The daemon **disconnects to save the battery**. It connects again when an agent sends an update. |
 | **The connection is lost**, for example when you walk away | The app waits 30 seconds and then closes. When the Flipper is nearby again, the next agent update opens it. |
 | **You open another Flipper app** | The next agent update can close that app and open Agent Bridge. To prevent this, turn off the connection first (next row). |
-| **You [turn off the connection](settings.md#turn-off-the-connection)** | The connection **stays off until you turn it on** from the computer, even after a restart. |
+| **You [turn off the connection](settings/disconnect.md)** | The connection **stays off until you turn it on** from the computer, even after a restart. |
 
-To change the 15 minutes, see [Daemon settings](settings.md#daemon-settings-configjson). To change the 30 seconds, change **Link lost** in [Settings, General](settings.md#general) on the Flipper.
+The daemon **keeps the rows** while the Flipper is off, out of range or disconnected, and also after a restart of the computer. When the connection is back, the rows show again.
+
+To change the 15 minutes, see [Daemon settings](settings/computer.md). To change the 30 seconds, change **Link lost** in [Settings, General](settings/general.md) on the Flipper.
 
 ## Privacy
 
@@ -135,7 +137,7 @@ Through the hooks and the pi extension, an agent gets only your Allow or Deny an
 Text that you type into an agent, including secrets, can appear on the Flipper's screen. Keep the Flipper where only you can see it.
 :::
 
-For details, see [Security](../architecture/security.md).
+The hooks, the pi extension and the commands reach the daemon through a private file that only your user account can open. The MCP server accepts calls only from your own computer, but any program on it can call the server.
 
 ## Next steps
 

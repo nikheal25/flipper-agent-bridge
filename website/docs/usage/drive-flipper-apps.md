@@ -49,7 +49,7 @@ The Flipper's buttons still work while an agent uses an app, but **Back** does n
 
 If no agent closes the app, it stays open. The agent reserves the Flipper for 5 minutes, or up to 30 if it asks for more. After that time, the next message from any agent closes the app and brings back the home screen.
 
-To stop all agents from using the Flipper, [turn off the connection](settings.md#turn-off-the-connection).
+To stop all agents from using the Flipper, [turn off the connection](settings/disconnect.md).
 
 ## Apps an agent can open
 

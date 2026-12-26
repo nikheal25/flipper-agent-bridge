@@ -67,7 +67,7 @@ If a new session has no row, see [Session rows](troubleshooting.md#session-rows)
 
 ## Step 3: Answer a permission prompt
 
-This step is for **Claude Code**. Cursor and pi ask for permission only on the computer. A permission prompt is the question that Claude Code asks before it runs a tool, such as a command or a file edit.
+This step is for **Claude Code**. Cursor asks for permission only in Cursor. pi has no permission prompts of its own, and a prompt from a pi extension shows only in pi. A permission prompt is the question that Claude Code asks before it runs a tool, such as a command or a file edit.
 
 Give Claude Code a task that needs your permission, such as this prompt:
 

@@ -21,7 +21,7 @@ Each agent gets the message at a different time. A turn is one prompt and everyt
 | Agent | While the agent works | After the agent finished |
 |---|---|---|
 | **Claude Code, Cursor** | The agent gets the message when the turn ends, and continues with it. | The message waits until you type a prompt on the computer and that turn ends. |
-| **pi** | At once. | At once. pi starts a new turn. |
+| **pi** | Within 2 seconds. | Within 2 seconds. pi starts a new turn. |
 
 ## Send a message
 

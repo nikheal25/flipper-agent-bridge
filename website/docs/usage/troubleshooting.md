@@ -30,7 +30,7 @@ Find your output in this table.
 |---|---|---|
 | **link: up**, app running | The computer and the Flipper are connected. | If a session is missing, see [Session rows](#session-rows). |
 | **link: up**, app not running | The Agent Bridge app is closed on the Flipper. | Close any other app on the Flipper. Then [connect again](#two-commands). |
-| **link: idle** | No agent sent a message for 15 minutes, so the daemon closed the connection. | Nothing. The next agent message connects again. To change the time, see the [daemon settings](settings.md#daemon-settings-configjson). |
+| **link: idle** | No agent sent a message for 15 minutes, so the daemon closed the connection. | Nothing. The next agent message connects again. To change the time, see the [daemon settings](settings/computer.md). |
 | **link: off** | You turned the connection off. | [Connect again](#two-commands). |
 | **link: down** | The computer cannot reach the Flipper. | See [Bluetooth connection](#bluetooth-connection). |
 | **daemon: not running** | The background program is stopped. | [Connect again](#two-commands). If that fails, [run setup](#two-commands). |
@@ -63,6 +63,12 @@ If it prints **not shown** and a reason, find the reason in the tables below, or
 flipper-bridge log
 ```
 
+To see new lines while you test, add -f. Press **Ctrl+C** to stop.
+
+```sh
+flipper-bridge log -f
+```
+
 ## Bluetooth connection
 
 These problems stop the connection between the computer and the Flipper.
@@ -71,7 +77,7 @@ These problems stop the connection between the computer and the Flipper.
 |---|---|
 | **The Flipper is not found** | On the Flipper, turn Bluetooth on (Settings, Bluetooth). Close the Flipper phone app, because the Flipper accepts only one connection. Move the Flipper nearer to the computer. Then [connect again](#two-commands). If it still fails, restart the Flipper. |
 | **macOS never asked for Bluetooth** | Open System Settings, Privacy & Security, Bluetooth, and turn on your terminal app. Then [run setup](#two-commands). |
-| **No pairing code, or pairing fails** | On the Flipper, open Settings, Bluetooth, and forget the computer. On macOS, remove the Flipper in System Settings, Bluetooth. Then [run setup](#two-commands). |
+| **No pairing code, or pairing fails** | On the Flipper, use Settings, Bluetooth, Forget All Paired Devices. On macOS, remove the Flipper in System Settings, Bluetooth. Then [run setup](#two-commands). |
 | **"another app is open on the Flipper"** | Press **Back** on the Flipper until its desktop shows. |
 | **"Agent Bridge app is not installed"** | [Run setup](#two-commands). |
 
@@ -82,13 +88,13 @@ A bridge command shows one of these messages when it cannot do its task.
 | The command says | Fix |
 |---|---|
 | **command not found: flipper-bridge** | Run the command below this table, then open a new terminal. If the message returns, [install the bridge](getting-started.md) again. |
-| **the bridge is not set up on this computer** | [Run setup](#two-commands). |
+| **the bridge is not set up on this computer** | The bridge was uninstalled, or never set up. [Run setup](#two-commands). |
 | **the daemon is not running** | [Connect again](#two-commands). If that fails, [run setup](#two-commands). |
 | **bridge daemon did not come up**, **bridge daemon did not answer** | [Run setup](#two-commands). If the message returns, another program may be using the bridge's port. See [The port is in use](mcp.md#the-port-is-in-use). |
 | **Connection refused** (from an agent that uses the Flipper tools) | The daemon is stopped. [Connect again](#two-commands). If that fails, [run setup](#two-commands). |
 | **The Flipper is not advertising** | The computer cannot find the Flipper. See [Bluetooth connection](#bluetooth-connection). |
 | **not shown: the link is off** | [Connect again](#two-commands). |
-| **the Flipper is in use** | An agent has another Flipper app open. Tell the agent to close it, or wait. It closes after 30 minutes at most. |
+| **the Flipper is in use** | An agent has another Flipper app open. Tell the agent to close it. If no agent closes it, the first agent message after 5 minutes closes it. The time is up to 30 minutes if the agent asked for more. |
 | **the bridge daemon holds the Bluetooth link** | Some commands, such as flipper-bridge ping, connect to the Flipper directly. Run flipper-bridge disconnect, then the same command again. Then [connect again](#two-commands). |
 | **Setup is done with failures** | Find the step with **failed** in the output and correct the problem that it names. Then [run setup](#two-commands) again. |
 
@@ -116,7 +122,7 @@ The Agent Bridge app shows these messages.
 | **NFC not available** | The NFC chip is busy, or the Flipper has too little free memory. Go back to the home screen of the app. The Flipper then tries again. |
 | **IR not available** | The infrared hardware is busy, or the Flipper has too little free memory. On the home screen, press **Left** to open Settings. In General, turn IR remote off and on again. |
 
-After an NFC tap or a key of a TV remote, the app shows one of these short messages for a moment.
+After an NFC tap or a button press on a TV remote, the app shows one of these short messages for a moment.
 
 | The Flipper says | What it means |
 |---|---|
@@ -146,11 +152,11 @@ A permission prompt is a request from the agent to use a tool. If it does not ap
 
 | Cause | Fix |
 |---|---|
-| **The agent is Cursor or pi** | This is normal. Their permission prompts stay on the computer. See [Supported agents](supported-agents.md#differences-between-agents). |
+| **The agent is Cursor or pi** | This is normal. Cursor asks only in Cursor. pi has no permission prompts of its own, and a prompt from a pi extension shows only in pi. See [Supported agents](supported-agents.md#differences-between-agents). |
 | **A subagent asks, or Claude Code asks a question with choices or shows a plan** | This is normal. The Flipper only alerts you. Answer in Claude Code. See [Permission prompts](questions.md#permission-prompts). |
 | **Claude Code already has permission for the tool** | This is normal. Claude Code does not ask, so there is no prompt. |
 | **The connection is off or lost** | [Connect again](#two-commands). |
-| **The setting permission_wait_s is 0** | Prompts then stay in the terminal. Set a number from 1 to 600 in ~/.config/flipper-agent-bridge/config.json. See the [steps](settings.md#daemon-settings-configjson). |
+| **The setting permission_wait_s is 0** | Prompts then stay in the terminal. Set a number from 1 to 600 in ~/.config/flipper-agent-bridge/config.json. See the [steps](settings/computer.md). |
 | **Another Flipper app is open** | Press **Back** on the Flipper until the app closes. |
 | **The session was open before setup** | Start a new session. |
 
@@ -168,7 +174,7 @@ A row is one line on the home screen of the Agent Bridge app. Each agent session
 | **No plan usage on the Stats tab** | Plan usage needs a **Claude Pro, Max or Ultra** plan. It shows after the first reply. Cursor and pi do not send it. |
 | **An old row stays** | A row stays for 6 hours after the last update. To remove it now, use a command below this table. |
 | **The LED continues to blink** | A question is open. On the home screen, select its row, press **OK** and answer. |
-| **The Flipper buzzes too much** | On the home screen, press **Left** to open Settings. Select the Quiet [profile](settings.md#profile), or turn [Silence](settings.md#silence) on. |
+| **The Flipper buzzes too much** | On the home screen, press **Left** to open Settings. Select the Quiet [profile](settings/profiles.md), or turn [Silence](settings/silence.md) on. |
 
 To remove one row, give the name of the agent and the name of the project folder:
 
@@ -176,11 +182,40 @@ To remove one row, give the name of the agent and the name of the project folder
 flipper-bridge remove --agent claude --project my-app
 ```
 
-To clear every row:
+If two rows have the same agent and project, remove one by its key. The first command shows the keys, under **sessions**. In the second command, replace the example key with yours.
+
+```sh
+flipper-bridge status --json
+flipper-bridge remove --sid claude:1a2b3c4d
+```
+
+To clear every row, use this command. It clears the Flipper and the saved rows, and then restarts the daemon. If the connection was off, it stays off.
 
 ```sh
 flipper-bridge reset
 ```
+
+## Stop or restart the daemon
+
+You rarely need these commands. On macOS, this command restarts the daemon, because the login service starts it again by itself. On Linux, it stops the daemon until an agent or a command needs it.
+
+```sh
+flipper-bridge daemon stop
+```
+
+On macOS, this command stops the daemon and removes the login service. The daemon then starts only when an agent or a command needs it, not when you log in.
+
+```sh
+flipper-bridge daemon uninstall
+```
+
+This command brings the login service back and starts the daemon:
+
+```sh
+flipper-bridge daemon install
+```
+
+To stop only the Bluetooth connection, [turn off the connection](settings/disconnect.md).
 
 ## Optional features
 
@@ -192,8 +227,8 @@ These features work only after you set them up.
 | **A launch template does not start** | Read the message on the Flipper. See [the messages of the Launch screen](launch-and-schedule.md#from-the-flipper). |
 | **A headless run fails** | A headless run has no window, so the agent cannot ask for permission. Allow the tools in the agent first, or use terminal mode. See [Modes](launch-and-schedule.md#modes). |
 | **The lamp does not react** | Make sure that the Flipper is connected and that you [mapped the event to a button of the lamp's remote](infrared.md#2-map-events-to-buttons). Point the top of the Flipper at the lamp. See [Infrared: problems](infrared.md#problems). |
-| **The TV remote does nothing** | Turn on **IR remote** in [Settings](settings.md#general) and [teach the bridge the key](infrared.md#2-learn-the-remotes-buttons). |
-| **The tag does nothing** | Turn on **NFC** in [Settings](settings.md#general), and open the home screen of Agent Bridge. See [NFC: problems](nfc.md#problems). |
+| **The TV remote does nothing** | Turn on **IR remote** in [Settings](settings/general.md) and [teach the bridge the key](infrared.md#2-learn-the-remotes-buttons). |
+| **The tag does nothing** | Turn on **NFC** in [Settings](settings/general.md), and open the home screen of Agent Bridge. See [NFC: problems](nfc.md#problems). |
 
 To list the templates with their next run and errors:
 
@@ -208,6 +243,8 @@ These problems are on the Flipper itself.
 | Problem | Fix |
 |---|---|
 | **The Flipper froze** | Hold **Left** and **Back** for 5 seconds to restart it. |
+| **The Flipper shows its desktop, not the app** | This is normal after 15 minutes without agent activity, or after the connection drops. The next agent message opens the app again. |
+| **The Flipper's own NFC app does not start** | It may not start while Bluetooth is connected. [Turn off the connection](settings/disconnect.md) first. |
 | **The app shows unexpected content** | Print the Flipper log (command below) and add it to a [bug report](#report-a-bug). |
 
 To print the Flipper log:
@@ -215,6 +252,32 @@ To print the Flipper log:
 ```sh
 flipper-bridge device-log
 ```
+
+This prints the last 8 KB. To print the whole log, add --all.
+
+## All commands
+
+The first command lists every command, with one line about each. The second shows the options of one command, in this example ask.
+
+```sh
+flipper-bridge --help
+flipper-bridge ask --help
+```
+
+This table shows the commands that you rarely need. The commands in the last five rows connect to the Flipper directly. [Turn off the connection](settings/disconnect.md) before you use them, and turn it on again when you are done.
+
+| Command | What it does |
+|---|---|
+| **daemon** status, start, stop, log, install, uninstall | Manages the daemon and its login service. |
+| **hooks** install, uninstall, show | Manages the Claude Code hooks. With install, the option --permission-wait sets how many seconds a prompt stays on the Flipper. |
+| **statusline** install, uninstall, show | Manages the Claude Code status line. |
+| **pi** install, uninstall, show | Manages the pi extension. With install, the option --no-mcp leaves out the Flipper tools. |
+| **install** | Puts the app on the Flipper again. |
+| **scan**, **ping**, **info** | Find the Flipper, measure the delay of the connection, show the firmware details. |
+| **ls**, **read**, **write** | List, read and write files on the SD card. |
+| **start**, **exit** | Start a Flipper app, close it. |
+| **press**, **screen** | Press a button, capture the screen. |
+| **send**, **alert** | Show a message without the daemon, make the Flipper blink, buzz and beep. |
 
 ## Report a bug
 

@@ -31,7 +31,7 @@ The setup command in the Quickstart connects these three agents. Some features d
 |---|---|---|---|
 | **Session row, tool calls, files and git changes** | Yes | Yes | Yes |
 | **Saved messages** | Yes | Yes | Yes |
-| **Permission prompts on the Flipper** | Yes | No, answer in Cursor | No, answer in pi |
+| **Permission prompts on the Flipper** | Yes | No, answer in Cursor | pi has none of its own. Answer a prompt from a pi extension in pi. |
 | **Subagents** (helper agents that the agent starts) | Yes | Yes | No |
 | **Plan usage** (how much of your subscription limit is used) | Yes | No | No |
 

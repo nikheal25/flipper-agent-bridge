@@ -47,7 +47,9 @@ Press **OK** on the row to open its details, which include the Feed and Stats ta
 | **State idle**, when it waits for you | Idle, with light, buzz and sound. |
 | **The model and its context use**, if you ask for them | Both on the Stats tab. |
 
-To change these alerts, see [Alerts](settings.md#alerts).
+To change these alerts, see [Alerts](settings/alerts.md).
+
+The bridge cuts text that is too long: the agent name and the model after 12 characters, the project after 24, the title after 60 and the answer after 600.
 
 ## Remove the row
 
@@ -67,7 +69,15 @@ The tool **flipper_alert** makes the Flipper blink, buzz and beep. Unlike flippe
 Run all the tests. When they end, call flipper_alert.
 ```
 
-The [settings](settings.md) on the Flipper do not change this alert. For the text limits of both tools, see [MCP tools](../reference/mcp-tools.md#session-tools).
+The [settings](settings.md) on the Flipper do not change this alert.
+
+## Send a status from a script
+
+A script or a terminal can also show a message on a row. The state is idle, running, done or failed. Without a state, it is running. The agent and the project name the row.
+
+```sh
+flipper-bridge notify "Build done" "All tests pass" --state done --agent build --project my-app
+```
 
 ## Next steps
 

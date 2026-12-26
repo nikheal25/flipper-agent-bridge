@@ -15,18 +15,18 @@ For all three agents, the Flipper shows the sessions, the project files and the 
 | | Claude Code | Cursor | pi |
 |---|---|---|---|
 | **Flipper tools**, which let the agent ask you a question or use the Flipper | Setup adds them | You [add the MCP server](mcp.md#cursor), which provides the tools | Setup adds them |
-| **Answer [permission prompts](questions.md) on the Flipper** | Yes, or in the terminal | No, only in Cursor | No, only in pi |
+| **Answer [permission prompts](questions.md) on the Flipper** | Yes, or in the terminal | No, only in Cursor | pi has no permission prompts of its own. A prompt from a pi extension shows only in pi. |
 | **The Flipper buzzes when the agent waits for you on the computer** | Yes | No | Yes |
-| **The agent gets a [saved message](saved-messages.md)** that you send from the Flipper | When the turn ends | When the turn ends | At once |
+| **The agent gets a [saved message](saved-messages.md)** that you send from the Flipper | When the turn ends | When the turn ends | Within 2 seconds |
 | **Feed tab** shows a tool call | When it starts | After it finishes | When it starts |
 | **Subs tab** shows the agent's subagents (helper agents) | Yes | Yes | No |
 | **Stats tab** | Model, context, cost and plan usage | Model, and context after Cursor summarizes the conversation | Model, context and cost |
 
-Plan usage is the share of your Claude subscription limits that you have used.
+Plan usage is the share of your Claude subscription limits that you have used. For Claude Code, cost and plan usage come from the status line that setup adds.
 
 ## Other agents
 
-Codex, Gemini and other AI agents can use the Flipper tools if they support MCP (Model Context Protocol), the standard way to give tools to an AI agent. Do these steps once:
+Only Claude Code, Cursor and pi are tested. Codex, Gemini and other AI agents can use the Flipper tools if they support MCP (Model Context Protocol), the standard way to give tools to an AI agent. Do these steps once:
 
 1. Add the bridge's [MCP server](mcp.md) to the agent. That page has the lines to copy.
 2. In the agent's project instructions, tell it to [show its status](agent-status.md) on the Flipper. That page has the text to copy. Each new session then gets a row.

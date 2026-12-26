@@ -1,6 +1,7 @@
 // Every feature, in one place. The home page and the section pages draw their cards from this list.
 // A card's `title` is the heading of the page or section that `to` opens, word for word.
 // `img` is a real capture from the Flipper (static/img). A feature that has no screen of its own has an `icon`.
+// `home: false` keeps a card off the home page, where its own group already shows.
 
 export const groups = [
   {
@@ -78,6 +79,7 @@ export const groups = [
         img: 'settings-alerts.png',
         alt: 'Alerts on the Flipper: Question, Done, Failed and Needs you, each set to all',
         to: '/docs/usage/settings',
+        home: false,
       },
     ],
   },
@@ -180,6 +182,67 @@ export const groups = [
         img: 'settings-nfc.png',
         alt: 'Settings, General on the Flipper with the NFC row selected: Read tags, home and Launch',
         to: '/docs/usage/nfc',
+      },
+    ],
+  },
+  {
+    id: 'settings',
+    title: 'Settings',
+    lead: 'Choose how the Flipper notifies you. Disconnect the Flipper when you need it for something else.',
+    to: '/docs/usage/settings',
+    items: [
+      {
+        title: 'Choose an alert profile',
+        text: 'Set all alerts at once: Loud, Normal, Quiet or Silent.',
+        img: 'settings.png',
+        alt: 'Settings on the Flipper: Profile Normal, Silence off, General all on, Alerts Normal',
+        to: '/docs/usage/settings/profiles',
+      },
+      {
+        title: 'Mute sound and vibration',
+        text: 'Silence the Flipper for a meeting, or turn off the sound at night.',
+        icon: 'mute',
+        to: '/docs/usage/settings/silence',
+      },
+      {
+        title: 'Set the alert for each event',
+        text: 'Choose the light, buzz and sound for each of the eleven events, such as Question and Done.',
+        img: 'settings-alerts.png',
+        alt: 'Alerts on the Flipper: Question, Done, Failed and Needs you, each set to all',
+        to: '/docs/usage/settings/alerts',
+      },
+      {
+        title: 'Set the question reminder',
+        text: 'Choose how often the Flipper buzzes again and how long the LED blinks while a question waits.',
+        img: 'settings-reminder.png',
+        alt: 'Question reminder on the Flipper: Buzz again every 2 min, Buzz at most 3, Keep blinking 5 min, Blink colour yellow',
+        to: '/docs/usage/settings/question-reminder',
+      },
+      {
+        title: 'General settings',
+        text: 'The order of the session list, the alert banner, NFC, the IR remote and more.',
+        img: 'settings-general.png',
+        alt: 'General on the Flipper: Sound on, Vibration on, LED on, Wake screen on',
+        to: '/docs/usage/settings/general',
+      },
+      {
+        title: 'Change settings from the terminal',
+        text: 'Read and change the settings of the Flipper app with one command on your computer.',
+        icon: 'terminal',
+        to: '/docs/usage/settings/terminal',
+      },
+      {
+        title: 'Settings file on your computer',
+        text: 'Set how long the connection, the session rows and the permission prompts last.',
+        icon: 'computer',
+        to: '/docs/usage/settings/computer',
+      },
+      {
+        title: 'Disconnect the Flipper',
+        text: 'Use the Flipper for its phone app or another task. The connection stays off until you turn it on.',
+        img: 'settings-disconnect.png',
+        alt: 'Settings, General on the Flipper with the Disconnect row selected',
+        to: '/docs/usage/settings/disconnect',
       },
     ],
   },

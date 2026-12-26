@@ -44,13 +44,17 @@ Yes. The daemon, the bridge's background program, holds the Bluetooth connection
 
 No. The Flipper keeps its official firmware. On the Flipper, the bridge is a normal app on the SD card.
 
+## What is the bridge made of?
+
+The daemon and the agent hooks are written in Python, in the folder **bridge** of the [repository](https://github.com/nikheal25/flipper-agent-bridge). The pi extension is written in TypeScript, in the same folder. The Flipper app is written in C, in the folder **fap**.
+
 ## Does it send my code anywhere?
 
 The bridge itself sends nothing to the internet. It sends session data, such as the start of your prompts, the commands and the answers, only to the Flipper over Bluetooth. It sends the text of a file only when you open the file or its diff on the Flipper. An agent with the Flipper tools (from the bridge's MCP server) can read the Flipper's screen and SD card, and what it reads can go to its AI service. See [Privacy](how-it-works.md#privacy).
 
 ## Can I keep permission prompts in the terminal?
 
-Yes. By default, a Claude Code permission prompt shows in the terminal and on the Flipper, and you can answer in either place. To answer only in the terminal, set **permission_wait_s** to **0** in **~/.config/flipper-agent-bridge/config.json** (see [Daemon settings](settings.md#daemon-settings-configjson)) and run the command below. The Flipper then only gives an alert. You always answer Cursor and pi permission prompts on the computer.
+Yes. By default, a Claude Code permission prompt shows in the terminal and on the Flipper, and you can answer in either place. To answer only in the terminal, set **permission_wait_s** to **0** in **~/.config/flipper-agent-bridge/config.json** (see [Daemon settings](settings/computer.md)) and run the command below. The Flipper then only gives an alert. Cursor asks only in Cursor. pi has no permission prompts of its own, and a prompt from a pi extension shows only in pi.
 
 ```sh
 flipper-bridge setup
@@ -58,7 +62,7 @@ flipper-bridge setup
 
 ## Can the connection stay on all the time?
 
-Yes. By default, the bridge disconnects after 15 minutes without agent activity and connects again at the next update. To keep the connection on, set **idle_disconnect_s** to **0** in **~/.config/flipper-agent-bridge/config.json** (see [Daemon settings](settings.md#daemon-settings-configjson)) and run the command below. This uses more of the Flipper's battery.
+Yes. By default, the bridge disconnects after 15 minutes without agent activity and connects again at the next update. To keep the connection on, set **idle_disconnect_s** to **0** in **~/.config/flipper-agent-bridge/config.json** (see [Daemon settings](settings/computer.md)) and run the command below. This uses more of the Flipper's battery.
 
 ```sh
 flipper-bridge setup
