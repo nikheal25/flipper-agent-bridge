@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.20] - 2026-12-29
+
+- A new version on `main` gets its GitHub release by itself. CI makes the tag `v<version>` and publishes the release with `agent_bridge.fap`. Before, the release waited for a tag that someone pushed, so versions 1.0.18 and 1.0.19 had no release.
+- Tests check that `uv.lock` and `CHANGELOG.md` name the version in `pyproject.toml`, and that the release job runs for a push to `main`.
+
 ## [1.0.19] - 2026-12-28
 
 - The screenshots in `fap/catalog/screenshots/` use the Flipper Apps Catalog's orange (254, 138, 44). The catalog accepts only that orange and black.
@@ -162,7 +167,8 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.19...HEAD
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.20...HEAD
+[1.0.20]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.20
 [1.0.19]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.19
 [1.0.18]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.18
 [1.0.17]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.17
