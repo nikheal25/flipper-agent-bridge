@@ -8,10 +8,10 @@ here="$(cd "$(dirname "$0")" && pwd)"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 
-# The app's version has one home: `version` in pyproject.toml (ufbt gets it through application.fam).
-version="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/../../pyproject.toml")"
+# The app's version has one home: `fap_version` in application.fam.
+version="$(sed -n 's/^ *fap_version="\(.*\)",$/\1/p' "$here/../application.fam")"
 if [ -z "$version" ]; then
-    echo "FAIL version: no version in pyproject.toml" >&2
+    echo "FAIL version: no fap_version in application.fam" >&2
     exit 1
 fi
 

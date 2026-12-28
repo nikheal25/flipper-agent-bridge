@@ -604,8 +604,12 @@ def png(grid: list[list[int]]) -> bytes:
             struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
         )
 
-    raw = b"".join(b"\x00" + bytes(0 if v else 255 for v in row) for row in grid)
-    ihdr = struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)
+    # 1-bit grayscale (0 is black), the format the Flipper Apps Catalog asks for.
+    raw = b""
+    for row in grid:
+        bits = "".join("0" if v else "1" for v in row).ljust((w + 7) // 8 * 8, "0")
+        raw += b"\x00" + int(bits, 2).to_bytes(len(bits) // 8, "big")
+    ihdr = struct.pack(">IIBBBBB", w, h, 1, 0, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", ihdr)

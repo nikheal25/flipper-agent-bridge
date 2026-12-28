@@ -34,8 +34,8 @@
 
 #include "bridge_msg.h" /* State, SessionOrder, MsgEv */
 
-/* The app's version, shown on Settings > About. It has one home: `version` in pyproject.toml.
- * application.fam reads it there and ufbt passes it as FAP_VERSION; tests/run.sh passes the same. */
+/* The app's version, shown on Settings > About. It has one home: `fap_version` in
+ * application.fam. ufbt passes it as FAP_VERSION; tests/run.sh passes the same. */
 #ifndef FAP_VERSION
 #error "FAP_VERSION is not set: build with ufbt or with fap/tests/run.sh"
 #endif

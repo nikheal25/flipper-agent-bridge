@@ -1,24 +1,32 @@
-"""The version has one home: `version` in pyproject.toml. Everything else takes it from there."""
+"""Each version has one home: the package's in pyproject.toml, the Flipper app's in fap/application.fam."""
 
 import re
-import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+FAP = ROOT / "fap"
 
 
-def test_the_flipper_app_source_holds_no_version_of_its_own():
-    for name in ("application.fam", "bridge_settings.h"):
-        assert not re.search(r'"\d+\.\d+', (ROOT / "fap" / name).read_text()), name
-    assert "fap_version=_version" in (ROOT / "fap" / "application.fam").read_text()
+def app_version() -> str:
+    return re.search(r'fap_version="([^"]+)"', (FAP / "application.fam").read_text()).group(1)
 
 
-def test_the_shipped_flipper_app_shows_the_package_version():
-    """Settings > About shows "v" + the version. After a version bump, rebuild with `make fap`."""
-    fap = (ROOT / "fap" / "dist" / "agent_bridge.fap").read_bytes()
-    assert f"v{VERSION}\0".encode() in fap, (
-        f"fap/dist/agent_bridge.fap is not built from {VERSION}: run `make fap`"
+def test_the_flipper_app_version_fits_the_apps_catalog():
+    """The catalog takes "major.minor" only, and builds fap/ without the rest of the repository."""
+    assert re.fullmatch(r"\d+\.\d+", app_version())
+    assert "pyproject" not in (FAP / "application.fam").read_text()
+    assert not re.search(r'"\d+\.\d+', (FAP / "bridge_settings.h").read_text())
+
+
+def test_the_catalog_changelog_starts_with_the_app_version():
+    assert (FAP / "catalog" / "changelog.md").read_text().startswith(f"v{app_version()}:\n")
+
+
+def test_the_shipped_flipper_app_shows_its_version():
+    """Settings > About shows "v" + the version. After a version change, rebuild with `make fap`."""
+    fap = (FAP / "dist" / "agent_bridge.fap").read_bytes()
+    assert f"v{app_version()}\0".encode() in fap, (
+        f"fap/dist/agent_bridge.fap is not built from {app_version()}: run `make fap`"
     )
 
 

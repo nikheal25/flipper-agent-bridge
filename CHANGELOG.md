@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.0.18] - 2026-12-28
+
+- The Flipper app is ready for the Flipper Apps Catalog: its own version (1.0), 1-bit icons, and a description, changelog and screenshots in `fap/catalog/`.
+
 ## [1.0.17] - 2026-12-13
 
 - CODEOWNERS: every pull request asks the maintainer for a review.
@@ -153,7 +157,8 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.17...HEAD
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.18...HEAD
+[1.0.18]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.18
 [1.0.17]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.17
 [1.0.16]: https://github.com/nikheal25/flipper-agent-bridge/commit/f4183ec
 [1.0.15]: https://github.com/nikheal25/flipper-agent-bridge/commit/ed9cb5a

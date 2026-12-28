@@ -35,6 +35,7 @@ Users clone the repository, run `uv tool install .` and use `flipper-bridge`. Co
 | `fap/agent_bridge.c` | Screens (home, detail tabs, question, Settings, Disconnect confirm, Disconnected), input, `fire_notification`, device log and settings file I/O, RPC callback (furi code). |
 | `fap/application.fam` | App manifest (id `agent_bridge`, category Tools). |
 | `fap/images/` | Agent marks (`agent_<name>.png` 24x24, `agent_<name>_s.png` 10x10: the ones on the home rows and in the detail header), 10x10 badges, 8x8 link icons. |
+| `fap/catalog/` | The app's page in the Flipper Apps Catalog: description, changelog and screenshots. |
 | `fap/tools/make_icons.py` | ASCII art to PNGs. Edit the art here, not the PNGs. |
 | `fap/tools/preview_icons.py` | Prints every PNG in `images/` as ASCII, to check them without a device. |
 | `fap/tests/` | Host tests: `run.sh` builds five binaries: `test_bridge_msg.c`, `test_bridge_log.c`, `test_bridge_settings.c`, `test_bridge_canned.c` and `test_bridge_hw.c`. |
@@ -180,7 +181,7 @@ A release is a `v*` tag on `main`; CI builds the app again and attaches `agent_b
 
 1. `make test` and `make lint` pass. `make wheel` builds, and `pnpm run build` in `website/` builds the site with no warning.
 2. Rebuild the app with `make fap`, upload it with `./flipper-bridge setup`, and run the hardware checks above on a real Flipper.
-3. Set `version` in `pyproject.toml`. It is the only place the version is written. Then run `uv lock` and `make fap`: the lock file and the Flipper app (Settings > About) take it from there, and a test fails when the app was not rebuilt.
+3. Set `version` in `pyproject.toml`. Then run `uv lock`. The Flipper app has its own version, `fap_version` in `fap/application.fam` (Settings > About). When the app changes, raise it, add it to `fap/catalog/changelog.md` and run `make fap`; a test fails when the app was not rebuilt.
 4. In `CHANGELOG.md`, rename `## [Unreleased]` to the version with the date, add a fresh `## [Unreleased]` above it, and update the two links at the bottom.
 5. Commit, push, and wait for the `all-green` check.
 6. Tag and push the tag:
