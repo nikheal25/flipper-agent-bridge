@@ -35,7 +35,7 @@ Users clone the repository, run `uv tool install .` and use `flipper-bridge`. Co
 | `fap/agent_bridge.c` | Screens (home, detail tabs, question, Settings, Disconnect confirm, Disconnected), input, `fire_notification`, device log and settings file I/O, RPC callback (furi code). |
 | `fap/application.fam` | App manifest (id `agent_bridge`, category Tools). |
 | `fap/images/` | Agent marks (`agent_<name>.png` 24x24, `agent_<name>_s.png` 10x10: the ones on the home rows and in the detail header), 10x10 badges, 8x8 link icons. |
-| `fap/catalog/` | The app's page in the Flipper Apps Catalog: description, changelog and screenshots. |
+| `fap/catalog/` | The app's page in the Flipper Apps Catalog: description, changelog and screenshots. The catalog accepts 512x256 screenshots in two colours only: orange (254, 138, 44) and black. `flipper-bridge screen -o` saves a different orange (255, 130, 0), so change it before you add a screenshot. `tests/test_catalog_screenshots.py` checks every file. |
 | `fap/tools/make_icons.py` | ASCII art to PNGs. Edit the art here, not the PNGs. |
 | `fap/tools/preview_icons.py` | Prints every PNG in `images/` as ASCII, to check them without a device. |
 | `fap/tests/` | Host tests: `run.sh` builds five binaries: `test_bridge_msg.c`, `test_bridge_log.c`, `test_bridge_settings.c`, `test_bridge_canned.c` and `test_bridge_hw.c`. |
