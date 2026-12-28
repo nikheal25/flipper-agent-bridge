@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.19] - 2026-12-28
+
+- The screenshots in `fap/catalog/screenshots/` use the Flipper Apps Catalog's orange (254, 138, 44). The catalog accepts only that orange and black.
+- A test checks the size and the two colours of every catalog screenshot.
+
 ## [1.0.18] - 2026-12-28
 
 - The Flipper app is ready for the Flipper Apps Catalog: its own version (1.0), 1-bit icons, and a description, changelog and screenshots in `fap/catalog/`.
@@ -157,7 +162,8 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.18...HEAD
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.19...HEAD
+[1.0.19]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.19
 [1.0.18]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.18
 [1.0.17]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.17
 [1.0.16]: https://github.com/nikheal25/flipper-agent-bridge/commit/f4183ec
