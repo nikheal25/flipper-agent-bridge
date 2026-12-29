@@ -141,12 +141,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job did not succeed
+        # Only "success" passes. GitHub has more results than failure, cancelled and skipped:
+        # a job that it never started on a machine ends as "abandoned".
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           echo "$RESULTS"
-          if echo "$RESULTS" | grep -Eq '"result": *"(failure|cancelled|skipped)"'; then
-            echo "A required job failed, was cancelled or was skipped."
+          not_green="$(echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"')"
+          if [ -n "$not_green" ]; then
+            echo "These jobs did not succeed:"
+            echo "$not_green"
             exit 1
           fi
 
