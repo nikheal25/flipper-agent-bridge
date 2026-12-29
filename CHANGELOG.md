@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.21] - 2026-12-29
+
+- CI runs a job again by itself when GitHub had no free machine for it and cancelled it before it started. Before, the run stayed red although no test failed, and on `main` the release was skipped. A job that ran and failed is not run again.
+- The `all-green` check passes only when every job succeeded. Before, it passed when GitHub never started the macOS tests.
+
 ## [1.0.20] - 2026-12-29
 
 - A new version on `main` gets its GitHub release by itself. CI makes the tag `v<version>` and publishes the release with `agent_bridge.fap`. Before, the release waited for a tag that someone pushed, so versions 1.0.18 and 1.0.19 had no release.
@@ -167,7 +172,8 @@ First public release.
 - One question is on the screen at a time.
 - A queued message reaches a Claude Code session when its turn ends; the bridge never types into a terminal.
 
-[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.20...HEAD
+[Unreleased]: https://github.com/nikheal25/flipper-agent-bridge/compare/v1.0.21...HEAD
+[1.0.21]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.21
 [1.0.20]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.20
 [1.0.19]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.19
 [1.0.18]: https://github.com/nikheal25/flipper-agent-bridge/releases/tag/v1.0.18
