@@ -46,7 +46,8 @@ Users clone the repository, run `uv tool install .` and use `flipper-bridge`. Co
 | `website/` | Docusaurus documentation site (usage, architecture, reference). |
 | `.claude/skills/` | `flipper-sense`: the agent skill the Launch sensing templates use. |
 | `Makefile` | `sync`, `test`, `lint`, `fmt`, `fap`, `icons`, `wheel`, `setup`, `install-fap`. |
-| `.github/workflows/ci.yml` | Python tests (Ubuntu and macOS), the wheel build and its check, lint, the C host tests (gcc and clang), the app build and the docs site build on every push, summarised in one check, `all-green`; merges a Dependabot update that passes; a new version on `main` also gets a GitHub release with the built app. |
+| `.github/workflows/ci.yml` | Python tests (Ubuntu and macOS), the wheel build and its check, lint, the C host tests (gcc and clang), the app build and the docs site build on every push, summarised in one check, `all-green`, which passes only when every job succeeded; merges a Dependabot update that passes; a new version on `main` also gets a GitHub release with the built app. |
+| `.github/workflows/ci-retry.yml` | Runs a CI run's failed jobs again when GitHub had no free machine for a job (mostly macOS) and cancelled it before it started. It stops after 3 re-runs. A run where every job started is not run again, so a real failure stays red. |
 | `.github/workflows/docs.yml` | Publishes the documentation site to GitHub Pages from `main`. |
 | `.github/dependabot.yml` | One grouped update per week (Python) or month (docs site, actions). |
 | `flipper-bridge` | The launcher for a clone: `uv run python -m bridge.cli`. |
@@ -183,7 +184,7 @@ A new version on `main` is released by itself. When a commit reaches `main` and 
 2. Rebuild the app with `make fap`, upload it with `./flipper-bridge setup`, and run the hardware checks above on a real Flipper.
 3. Set `version` in `pyproject.toml`. Then run `uv lock`. The Flipper app has its own version, `fap_version` in `fap/application.fam` (Settings > About). When the app changes, raise it, add it to `fap/catalog/changelog.md` and run `make fap`; a test fails when the app was not rebuilt.
 4. In `CHANGELOG.md`, rename `## [Unreleased]` to the version with the date, add a fresh `## [Unreleased]` above it, and update the two links at the bottom.
-5. Commit and open a pull request. After the merge, wait for the `all-green` check and the `GitHub release` job on `main`.
+5. Commit and open a pull request. After the merge, wait for the `all-green` check and the `GitHub release` job on `main`. A red macOS job with the message "The job was not acquired by Runner" is GitHub having no free machine: `ci-retry.yml` runs it again, so wait.
 
 The tests fail on the pull request when `uv.lock`, the first section of `CHANGELOG.md` or its two links do not name the version in `pyproject.toml`. The `GitHub release` job fails when `CHANGELOG.md` has no section for the version. When the release exists, the job does nothing. A `v*` tag that you push is still released, and it must equal the version.
 
