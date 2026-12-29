@@ -46,7 +46,7 @@ Users clone the repository, run `uv tool install .` and use `flipper-bridge`. Co
 | `website/` | Docusaurus documentation site (usage, architecture, reference). |
 | `.claude/skills/` | `flipper-sense`: the agent skill the Launch sensing templates use. |
 | `Makefile` | `sync`, `test`, `lint`, `fmt`, `fap`, `icons`, `wheel`, `setup`, `install-fap`. |
-| `.github/workflows/ci.yml` | Python tests (Ubuntu and macOS), the wheel build and its check, lint, the C host tests (gcc and clang), the app build and the docs site build on every push, summarised in one check, `all-green`; merges a Dependabot update that passes; a `v*` tag also publishes a GitHub release with the built app. |
+| `.github/workflows/ci.yml` | Python tests (Ubuntu and macOS), the wheel build and its check, lint, the C host tests (gcc and clang), the app build and the docs site build on every push, summarised in one check, `all-green`; merges a Dependabot update that passes; a new version on `main` also gets a GitHub release with the built app. |
 | `.github/workflows/docs.yml` | Publishes the documentation site to GitHub Pages from `main`. |
 | `.github/dependabot.yml` | One grouped update per week (Python) or month (docs site, actions). |
 | `flipper-bridge` | The launcher for a clone: `uv run python -m bridge.cli`. |
@@ -177,19 +177,14 @@ pnpm update
 
 ## Releasing
 
-A release is a `v*` tag on `main`; CI builds the app again and attaches `agent_bridge.fap` to the GitHub release.
+A new version on `main` is released by itself. When a commit reaches `main` and the version in `pyproject.toml` has no GitHub release, CI makes the tag `v<version>` on that commit, builds the app again and publishes the release with `agent_bridge.fap` and the notes from `CHANGELOG.md`. You do not push a tag.
 
 1. `make test` and `make lint` pass. `make wheel` builds, and `pnpm run build` in `website/` builds the site with no warning.
 2. Rebuild the app with `make fap`, upload it with `./flipper-bridge setup`, and run the hardware checks above on a real Flipper.
 3. Set `version` in `pyproject.toml`. Then run `uv lock`. The Flipper app has its own version, `fap_version` in `fap/application.fam` (Settings > About). When the app changes, raise it, add it to `fap/catalog/changelog.md` and run `make fap`; a test fails when the app was not rebuilt.
 4. In `CHANGELOG.md`, rename `## [Unreleased]` to the version with the date, add a fresh `## [Unreleased]` above it, and update the two links at the bottom.
-5. Commit, push, and wait for the `all-green` check.
-6. Tag and push the tag:
+5. Commit and open a pull request. After the merge, wait for the `all-green` check and the `GitHub release` job on `main`.
 
-```sh
-v=$(uv version --short)
-git tag -a "v$v" -m "v$v"
-git push origin "v$v"
-```
+The tests fail on the pull request when `uv.lock`, the first section of `CHANGELOG.md` or its two links do not name the version in `pyproject.toml`. The `GitHub release` job fails when `CHANGELOG.md` has no section for the version. When the release exists, the job does nothing. A `v*` tag that you push is still released, and it must equal the version.
 
 Versions follow [Semantic Versioning](https://semver.org/). What counts as the public interface: the `flipper-bridge` commands and flags, the keys in `config.json`, `settings.txt`, `launch.json`, `ir.json` and `tags.json`, the MCP tool names, arguments and return shapes, the daemon socket ops, and the device message keys in `docs/protocol.md`.
