@@ -22,6 +22,7 @@
   <img src="https://img.shields.io/badge/python-3.12-blue.svg" alt="Python 3.12">
   <img src="https://img.shields.io/badge/platform-macOS-lightgrey.svg" alt="Platform: macOS">
   <a href="https://nikheal25.github.io/flipper-agent-bridge/"><img src="https://img.shields.io/badge/docs-site-orange.svg" alt="Documentation site"></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-nikheal25-flipper-agent-bridge-d09cafe9"><img src="https://mcp-index.tensorblock.co/v1/servers/github-nikheal25-flipper-agent-bridge-d09cafe9/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center">Works with <b>Claude Code</b> · <b>Cursor</b> · <b>pi</b> · any AI agent</p>
